@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
+import { cleanBlogHtml, cleanBlogText } from '@/lib/blog-text';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }) {
   const p = await loadPost(slug);
   if (!p) return { title: 'Not found · Salt World Blog' };
   const title = `${p.title} · Salt World Blog`;
-  const description = p.excerpt || p.title;
+  const description = cleanBlogText(p.excerpt) || p.title;
   const url = `${process.env.NEXT_PUBLIC_BASE_URL || ''}/journal/${slug}`;
   return {
     title,
@@ -66,17 +67,19 @@ export default async function JournalPost({ params }) {
           </h1>
           {post.excerpt && (
             <p className="mt-5 text-[17px] md:text-[19px] leading-[1.55] text-muted-foreground">
-              {post.excerpt}
+              {cleanBlogText(post.excerpt)}
             </p>
           )}
           {post.coverUrl && (
-            <div className="mt-8 md:mt-10 rounded-2xl overflow-hidden aspect-[16/9] bg-muted">
+            // Covers are designed artwork (text baked in), mostly square, some
+            // portrait/landscape — show the whole image at its own shape, never crop.
+            <div className="mt-8 md:mt-10 flex justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={post.coverUrl} alt={post.title} className="h-full w-full object-cover" />
+              <img src={post.coverUrl} alt={post.title} className="block max-w-full h-auto max-h-[85vh] rounded-2xl" />
             </div>
           )}
           <div className="prose prose-lg max-w-none mt-8 md:mt-10 [&_h2]:font-serif [&_h2]:mt-8 [&_h3]:font-serif [&_h3]:mt-6 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 [&_img]:rounded-xl [&_blockquote]:border-l-2 [&_blockquote]:border-brand [&_blockquote]:pl-4 [&_blockquote]:italic [&_table]:w-full [&_table]:border-collapse [&_th]:text-left [&_th]:border [&_th]:border-border [&_th]:p-2 [&_th]:bg-muted/40 [&_td]:border [&_td]:border-border [&_td]:p-2 text-[16.5px] md:text-[17.5px] leading-[1.75] text-foreground/90"
-               dangerouslySetInnerHTML={{ __html: post.body || '' }} />
+               dangerouslySetInnerHTML={{ __html: cleanBlogHtml(post.body) }} />
           {post.author && (
             <div className="mt-10 pt-8 border-t border-border text-[13px] text-muted-foreground">
               Written by <span className="text-foreground font-medium">{post.author}</span>

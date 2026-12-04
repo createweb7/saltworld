@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
+import { cleanBlogText } from '@/lib/blog-text';
 
 export const metadata = {
   title: 'Blog · Salt World',
@@ -93,16 +94,18 @@ export default async function JournalIndex({ searchParams }) {
               {posts.map((p) => (
                 <article key={p.id} className="group">
                   {p.coverUrl ? (
-                    <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-muted">
+                    // Square card to match the (mostly square) cover artwork;
+                    // object-contain so portrait/landscape covers aren't cropped.
+                    <div className="aspect-square rounded-2xl overflow-hidden bg-muted">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={p.coverUrl}
                         alt={p.title}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                     </div>
                   ) : (
-                    <div className="aspect-[4/3] rounded-2xl bg-gradient-to-br from-brand/10 to-muted flex items-center justify-center">
+                    <div className="aspect-square rounded-2xl bg-gradient-to-br from-brand/10 to-muted flex items-center justify-center">
                       <BookOpen className="h-8 w-8 text-brand/40" />
                     </div>
                   )}
@@ -119,7 +122,7 @@ export default async function JournalIndex({ searchParams }) {
                   </h2>
                   {p.excerpt && (
                     <p className="mt-3 text-[14px] leading-[1.6] text-muted-foreground line-clamp-3">
-                      {p.excerpt}
+                      {cleanBlogText(p.excerpt)}
                     </p>
                   )}
                   <Link

@@ -300,6 +300,8 @@ test('held sessions — hold 2 of 3, rooms freed, rebook one at ₹0 on another 
   assert.equal(rb.json.rebooked.status, 'confirmed');
   assert.equal(rb.json.rebooked.carriedOverFrom.ref, r.json.ref);
   assert.deepEqual(rb.json.rebooked.therapies.map((t) => t.slug), ['red-light-therapy']);
+  // The email's "Session" line uses this label — it must name only the rebooked session.
+  assert.equal(rb.json.rebooked.outcomeLabel, redLight.label);
   const after = Object.fromEntries(rb.json.booking.heldSessions.map((x) => [x.slug, x.status]));
   assert.deepEqual(after, { 'red-light-therapy': 'rebooked', 'infrared-sauna': 'held' });
 
