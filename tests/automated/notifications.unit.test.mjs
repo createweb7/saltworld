@@ -27,8 +27,8 @@ test('gallabox — sends the documented template shape with named bodyValues', a
     assert.deepEqual(body.recipient, { name: 'Deepthi Babu', phone: '919944298399' });
     assert.equal(body.channelId, 'ch1'); assert.equal(body.channelType, 'whatsapp');
     assert.equal(body.whatsapp.type, 'template');
-    assert.equal(body.whatsapp.template.templateName, 'sw_booking_confirmed');
-    assert.deepEqual(body.whatsapp.template.bodyValues, { name: 'Deepthi', session: 'Infrared Sauna', date: 'Sat, 28 Nov 2026', time: '10:30 am', ref: 'SW-1' });
+    assert.equal(body.whatsapp.template.templateName, 'timestart');
+    assert.deepEqual(body.whatsapp.template.bodyValues, { name: 'Deepthi', variable_2: '10:30 am on Sat, 28 Nov 2026 (Infrared Sauna).' });
   } finally { globalThis.fetch = realFetch; }
 });
 
