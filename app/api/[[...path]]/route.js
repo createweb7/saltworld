@@ -1161,6 +1161,25 @@ async function handle(req, method, segs) {
               atIso: startIso || new Date().toISOString(),
             });
           }
+          // Tell the member what was used and what's left (WhatsApp + email).
+          const { data: after } = await supabase.from('member_subscriptions').select('*').eq('id', membershipApplied.subscriptionId).maybeSingle();
+          if (after) {
+            const sub = toSubscription(after);
+            const isSessions = (sub.planSnapshot?.type || 'sessions') === 'sessions';
+            const n = therapySlugs.length;
+            import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) => emit(NOTIFY_EVENTS.MEMBERSHIP_SESSION_USED, {
+              to: { phone: doc.contact?.phone, email: doc.contact?.email, name: doc.contact?.name },
+              customerId: doc.customerId, bookingId: doc.id, branchId: doc.branchId,
+              context: {
+                name: doc.contact?.name || 'there', ref: doc.ref,
+                plan: sub.planName || sub.planSnapshot?.name || 'Salt World',
+                session: doc.therapyLabel || doc.outcomeLabel || '',
+                usedLabel: `${n} session${n === 1 ? '' : 's'}`,
+                remaining: isSessions ? Math.max(0, Number(sub.sessionsRemaining) || 0) : 'Unlimited',
+                expiresAt: sub.endAt,
+              },
+            })).catch(() => {});
+          }
         } catch (e) { console.error('consumeForBooking failed', e); }
       }
 
