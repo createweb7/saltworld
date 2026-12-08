@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -15,6 +15,7 @@ import { OUTCOMES, getOutcome, primaryOutcomeForTherapy } from '@/lib/outcomes';
 import { resolveComboPrice } from '@/lib/combo-pricing';
 import { groupConfig, kidsAllowed, GROUP_MIN_GUESTS, KIDS_SLOT_MAX_PEOPLE } from '@/lib/group-booking';
 import { isContrastPair, hasContrastPair, contrastBookingSlugs, CONTRAST_SLUG, SAUNA_SLUG, COLD_SLUG } from '@/lib/contrast';
+import { getPricingPackage } from '@/lib/pricing-packages';
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                          */
@@ -505,7 +506,7 @@ function fmtVisit(mins) {
   return `${mins}m`;
 }
 
-function StepSlot({ therapies, therapyMeta, value, onChange, sessionMode, floatDurationMin, setFloatDurationMin, guests, setGuests, children, setChildren, totalRupees = 0, onReorderTherapies, partyType = 'solo',
+function StepSlot({ isDirectMode = false, therapies, therapyMeta, value, onChange, sessionMode, floatDurationMin, setFloatDurationMin, guests, setGuests, children, setChildren, totalRupees = 0, onReorderTherapies, partyType = 'solo',
   contrast = false, contrastOption = null, setContrastOption = () => {} }) {
   const days = useMemo(() => {
     // Auto-rollover: if IST wall-clock is past 20:00 (branch close) we hide
@@ -710,7 +711,7 @@ function StepSlot({ therapies, therapyMeta, value, onChange, sessionMode, floatD
 
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Step 3 of 4</div>
+      <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{isDirectMode ? 'Step 2 of 3' : 'Step 3 of 4'}</div>
       <h1 className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
         Plan your <span className="italic">wellness journey.</span>
       </h1>
@@ -1850,20 +1851,30 @@ export default function BookingClient({ initialOutcome }) {
   // -----------------------------------------------------------------
   const rawTherapyParam    = searchParams.get('therapy');
   const rawOutcomeParam    = searchParams.get('outcome');
-  const isDirectTherapyMode = !!rawTherapyParam && !rawOutcomeParam && !initialOutcome;
+  // `/book?package=<slug>` — an "Experience Now" card on /pricing
+  // (lib/pricing-packages.js): its therapies, Solo/Couple and float length
+  // come pre-chosen and the booking opens on the Date & time step.
+  const pkg                 = getPricingPackage(searchParams.get('package'));
+  const isDirectTherapyMode = (!!rawTherapyParam || !!pkg) && !rawOutcomeParam && !initialOutcome;
+  const usePkg              = isDirectTherapyMode && !!pkg;
   // `/book?therapy=hot-cold-contrast` opens Sauna + Cold Plunge with the
   // Hot & Cold Contrast options (lib/contrast.js).
-  const directContrast      = rawTherapyParam === CONTRAST_SLUG;
-  const primaryOutcome      = isDirectTherapyMode ? primaryOutcomeForTherapy(directContrast ? SAUNA_SLUG : rawTherapyParam) : null;
+  const directContrast      = !usePkg && rawTherapyParam === CONTRAST_SLUG;
+  // A package borrows an outcome that lists all of its therapies, so none
+  // of them drop out of the booked lines.
+  const primaryOutcome      = !isDirectTherapyMode ? null
+    : usePkg ? (OUTCOMES.find((o) => pkg.therapies.every((sl) => (o.protocol?.therapies || []).some((t) => t.slug === sl))) || primaryOutcomeForTherapy(pkg.therapies[0]))
+    : primaryOutcomeForTherapy(directContrast ? SAUNA_SLUG : rawTherapyParam);
 
   const initialResolvedOutcome = initialOutcome
     || (isDirectTherapyMode ? primaryOutcome?.slug : null);
-  const initialTherapies       = isDirectTherapyMode && rawTherapyParam ? (directContrast ? [SAUNA_SLUG, COLD_SLUG] : [rawTherapyParam]) : [];
+  const initialTherapies       = usePkg ? [...pkg.therapies]
+    : isDirectTherapyMode && rawTherapyParam ? (directContrast ? [SAUNA_SLUG, COLD_SLUG] : [rawTherapyParam]) : [];
 
   // Direct mode → start at step 0 of a 3-step wizard (Therapy).
   // Normal mode: start at step 1 (Therapy) if outcome came in via SSR, else step 0.
   const [stepIdx, setStepIdx] = useState(
-    isDirectTherapyMode ? 0 : (initialResolvedOutcome ? 1 : 0),
+    usePkg ? 1 : isDirectTherapyMode ? 0 : (initialResolvedOutcome ? 1 : 0),
   );
   const [outcome, setOutcome]     = useState(initialResolvedOutcome);
   const [therapies, setTherapies] = useState(initialTherapies);
@@ -1884,24 +1895,30 @@ export default function BookingClient({ initialOutcome }) {
   const [payCfg, setPayCfg] = useState({ configured: false, keyId: null });
   const [outcomeMap, setOutcomeMap] = useState(null); // admin-configured overrides
   const [therapyMeta, setTherapyMeta] = useState({}); // slug → {name, durationMin, ...} from DB
-  const [sessionMode, setSessionMode] = useState(initialResolvedOutcome === 'couple-activities' ? 'couple' : 'single'); // float-therapy: single | couple
+  const [sessionMode, setSessionMode] = useState(usePkg ? (pkg.mode === 'couple' ? 'couple' : 'single') : initialResolvedOutcome === 'couple-activities' ? 'couple' : 'single'); // float-therapy: single | couple
   // Whether the guest has actively picked solo/couple (vs. just inheriting
   // the 'single' default) — gates the therapy step's price display and its
   // Continue button, since solo/couple prices differ significantly and we
   // don't want to silently assume 'single' for the guest.
-  const [sessionModeTouched, setSessionModeTouched] = useState(initialResolvedOutcome === 'couple-activities');
+  const [sessionModeTouched, setSessionModeTouched] = useState(usePkg || initialResolvedOutcome === 'couple-activities');
   // Re-require an explicit solo/couple confirmation whenever the therapy
   // selection changes — a different combo can change what solo/couple even
   // applies to, and pricing must never silently carry over a stale choice.
+  // Compared against the last selection so a package's pre-chosen Solo /
+  // Couple survives the first render.
+  const lastTherapiesRef = useRef(initialTherapies.join(','));
   useEffect(() => {
+    const key = therapies.join(',');
+    if (key === lastTherapiesRef.current) return;
+    lastTherapiesRef.current = key;
     if (outcome !== 'couple-activities') setSessionModeTouched(false);
   }, [therapies]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [floatDurationMin, setFloatDurationMin] = useState(initialResolvedOutcome === 'couple-activities' ? 90 : 60); // float-therapy: 60 | 90
+  const [floatDurationMin, setFloatDurationMin] = useState(usePkg && pkg.floatMin ? pkg.floatMin : initialResolvedOutcome === 'couple-activities' ? 90 : 60); // float-therapy: 60 | 90
   const [guests, setGuests] = useState(1); // adult headcount for shared-capacity therapies (e.g. Salt Cave)
   const [children, setChildren] = useState(0); // charged children joining, max 3, 1 free accompanying adult each
   // Session type beyond Solo/Couple: 'group' (3+ people, one therapy on its
   // own) and 'kids' (Salt Cave with children). Both drive guests/children.
-  const [partyType, setPartyType] = useState(initialResolvedOutcome === 'couple-activities' ? 'couple' : 'solo');
+  const [partyType, setPartyType] = useState(usePkg ? pkg.mode : initialResolvedOutcome === 'couple-activities' ? 'couple' : 'solo');
   const [groupSize, setGroupSize] = useState(GROUP_MIN_GUESTS);
   const [kidsCount, setKidsCount] = useState(1);
   const [kidsAdults, setKidsAdults] = useState(1);
@@ -2542,7 +2559,7 @@ export default function BookingClient({ initialOutcome }) {
         {stepId === 'therapy' && <StepTherapy outcome={outcome} values={therapies} onChange={setTherapies} mappingOverride={outcomeMap?.therapies} therapyMeta={therapyMeta} isDirectMode={isDirectTherapyMode}
           sessionMode={sessionMode} setSessionMode={setSessionMode} sessionModeTouched={sessionModeTouched} setSessionModeTouched={setSessionModeTouched} party={party}
           totalRupees={totalRupees} />}
-        {stepId === 'slot'    && <StepSlot therapies={bookTherapies} contrast={isContrast} contrastOption={contrastOption}
+        {stepId === 'slot'    && <StepSlot isDirectMode={isDirectTherapyMode} therapies={bookTherapies} contrast={isContrast} contrastOption={contrastOption}
           setContrastOption={(v) => { setContrastOption(v); setSlot(null); }} therapyMeta={therapyMeta} value={slot} onChange={setSlot} sessionMode={sessionMode}
           floatDurationMin={floatDurationMin} setFloatDurationMin={setFloatDurationMin} guests={guests} setGuests={setGuests} children={children} setChildren={setChildren} totalRupees={totalRupees} partyType={partyType}
           onReorderTherapies={isContrast ? undefined : (idx, dir) => {
