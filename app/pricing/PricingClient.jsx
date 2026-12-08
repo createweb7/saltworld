@@ -21,6 +21,7 @@ const THERAPY_CHIPS = [
 
 const GROUP_TITLES = { 1: 'Single therapies', 2: 'Two therapies', 3: 'Three therapies', 4: 'Four therapies', 5: 'All five therapies' };
 
+// Popular cards use the old site's orange (#FF9933), as the client asked.
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 export default function PricingClient({ packages = [], plans = [] }) {
@@ -125,9 +126,9 @@ export default function PricingClient({ packages = [], plans = [] }) {
 
 function PackageCard({ p }) {
   return (
-    <div className={`relative rounded-2xl border p-5 flex flex-col ${p.popular ? 'border-brand bg-brand-soft/30' : 'border-border bg-card'}`}>
+    <div className={`relative rounded-2xl border p-5 flex flex-col ${p.popular ? 'border-[#FF9933] bg-[#FFF6EC]' : 'border-border bg-card'}`}>
       {p.popular && (
-        <div className="absolute -top-2.5 left-5 h-5 px-2.5 rounded-full bg-brand text-white text-[10px] font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-1">
+        <div className="absolute -top-2.5 left-5 h-5 px-2.5 rounded-full bg-[#FF9933] text-white text-[10px] font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-1">
           <Sparkles className="h-2.5 w-2.5" /> Popular
         </div>
       )}
@@ -144,7 +145,7 @@ function PackageCard({ p }) {
         ))}
       </ul>
       <Link href={`/book?package=${p.slug}`}
-        className={`mt-5 h-10 rounded-full text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${p.popular ? 'bg-brand text-white hover:bg-brand/90' : 'bg-foreground text-background hover:bg-foreground/90'}`}>
+        className={`mt-5 h-10 rounded-full text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${p.popular ? 'bg-[#FF9933] text-white hover:bg-[#F0861F]' : 'bg-foreground text-background hover:bg-foreground/90'}`}>
         Experience Now <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </div>
