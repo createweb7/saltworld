@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after as afterResponse } from 'next/server';
 import { getSupabase } from '@/lib/supabase';
 import { toBooking, toBookingFull, toPage, toTherapy } from '@/lib/db-mappers';
 import { TEMPLATES, getTemplate, emptyPage } from '@/lib/templates';
@@ -13,9 +13,17 @@ import {
 } from '@/lib/razorpay';
 import { sendWhatsappTemplate, whatsappIsConfigured } from '@/lib/whatsapp';
 
-// Booking-confirmed WhatsApp + email (fire-and-forget — never blocks the response).
+// Work that runs after the response is sent (messages, loyalty). On Vercel
+// the function is frozen once it responds, so plain fire-and-forget promises
+// could be cut off; after() keeps it alive until they finish.
+function background(fn) {
+  const run = () => Promise.resolve().then(fn).catch((e) => console.error('background task failed', e));
+  try { afterResponse(run); } catch { run(); }
+}
+
+// Booking-confirmed WhatsApp + email (after the response — never blocks it).
 function sendBookingConfirmation(doc) {
-  import('@/lib/notifications')
+  background(() => import('@/lib/notifications')
     .then(({ emit, NOTIFY_EVENTS }) =>
       emit(NOTIFY_EVENTS.BOOKING_CONFIRMATION, {
         to: { phone: doc.contact?.phone, email: doc.contact?.email },
@@ -31,7 +39,7 @@ function sendBookingConfirmation(doc) {
           time:     doc.slotTime || '',
         },
       }))
-    .catch(() => {});
+    );
 }
 
 
@@ -1167,7 +1175,7 @@ async function handle(req, method, segs) {
             const sub = toSubscription(after);
             const isSessions = (sub.planSnapshot?.type || 'sessions') === 'sessions';
             const n = therapySlugs.length;
-            import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) => emit(NOTIFY_EVENTS.MEMBERSHIP_SESSION_USED, {
+            background(() => import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) => emit(NOTIFY_EVENTS.MEMBERSHIP_SESSION_USED, {
               to: { phone: doc.contact?.phone, email: doc.contact?.email, name: doc.contact?.name },
               customerId: doc.customerId, bookingId: doc.id, branchId: doc.branchId,
               context: {
@@ -1178,21 +1186,21 @@ async function handle(req, method, segs) {
                 remaining: isSessions ? Math.max(0, Number(sub.sessionsRemaining) || 0) : 'Unlimited',
                 expiresAt: sub.endAt,
               },
-            })).catch(() => {});
+            })));
           }
         } catch (e) { console.error('consumeForBooking failed', e); }
       }
 
       // Loyalty: award earn points for signed-in customers.
       if (doc.customerId && Number(doc.total) > 0) {
-        import('@/lib/loyalty').then(({ awardBookingEarn }) => awardBookingEarn({ customerId: doc.customerId, totalInr: doc.total, bookingRef: doc.ref })).catch(() => {});
+        background(() => import('@/lib/loyalty').then(({ awardBookingEarn }) => awardBookingEarn({ customerId: doc.customerId, totalInr: doc.total, bookingRef: doc.ref })));
       }
 
       // Referral code applied at booking?
       if (body.referralCode && doc.customerId) {
-        import('@/lib/loyalty').then(({ applyReferralOnBooking }) =>
+        background(() => import('@/lib/loyalty').then(({ applyReferralOnBooking }) =>
           applyReferralOnBooking({ code: body.referralCode, bookingRef: doc.ref, bookingCustomerId: doc.customerId, totalInr: doc.total })
-        ).catch(() => {});
+        ));
       }
 
       // Confirmation message only once the booking is actually confirmed. An
@@ -1798,7 +1806,7 @@ async function handle(req, method, segs) {
         const giftTitle = gd.kind === 'experience'
           ? `${gd.outcomeTitle} — ${(gd.therapies || []).map((t) => t.name).join(' + ')}`
           : 'Gift card';
-        import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) =>
+        background(() => import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) =>
           emit(NOTIFY_EVENTS.GIFT_CARD_PURCHASED, {
             to: { email: gd.from?.email, phone: gd.from?.phone },
             customerId: gd.purchasedByCustomerId || null,
@@ -1808,7 +1816,7 @@ async function handle(req, method, segs) {
               expiresAt: giftRow.expires_at ? new Date(giftRow.expires_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '',
             },
           })
-        ).catch(() => {});
+        ));
 
         return NextResponse.json({ success: true });
       }
@@ -1834,7 +1842,7 @@ async function handle(req, method, segs) {
         }).eq('id', orderId);
 
         const { data: orderItemRows } = await supabase.from('order_items').select('name, price, qty').eq('order_id', orderId);
-        import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) =>
+        background(() => import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) =>
           emit(NOTIFY_EVENTS.ORDER_CONFIRMATION, {
             to: { email: orderRow.contact_email, phone: orderRow.contact_phone },
             customerId: orderRow.customer_id,
@@ -1844,7 +1852,7 @@ async function handle(req, method, segs) {
               orderId,
             },
           })
-        ).catch(() => {});
+        ));
 
         return NextResponse.json({ success: true });
       }
