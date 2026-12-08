@@ -1849,12 +1849,19 @@ export default function BookingClient({ initialOutcome }) {
   // date/time, then contact). Pricing still borrows the primary outcome's
   // single-session rate silently — no separate therapy-price table exists yet.
   // -----------------------------------------------------------------
-  const rawTherapyParam    = searchParams.get('therapy');
-  const rawOutcomeParam    = searchParams.get('outcome');
+  // Read once: the URL can change mid-booking (Google sign-in returns to
+  // /book?resume=1, and the resume step then tidies the URL), and the
+  // booking must keep the mode it started in — otherwise a package or
+  // therapy-page booking is saved under the outcome's name.
+  const [entryParams] = useState(() => ({
+    therapy: searchParams.get('therapy'), outcome: searchParams.get('outcome'), package: searchParams.get('package'),
+  }));
+  const rawTherapyParam    = entryParams.therapy;
+  const rawOutcomeParam    = entryParams.outcome;
   // `/book?package=<slug>` — an "Experience Now" card on /pricing
   // (lib/pricing-packages.js): its therapies, Solo/Couple and float length
   // come pre-chosen and the booking opens on the Date & time step.
-  const pkg                 = getPricingPackage(searchParams.get('package'));
+  const pkg                 = getPricingPackage(entryParams.package);
   const isDirectTherapyMode = (!!rawTherapyParam || !!pkg) && !rawOutcomeParam && !initialOutcome;
   const usePkg              = isDirectTherapyMode && !!pkg;
   // `/book?therapy=hot-cold-contrast` opens Sauna + Cold Plunge with the
@@ -2013,7 +2020,9 @@ export default function BookingClient({ initialOutcome }) {
       const idx = steps.findIndex((s) => s.id === draft.stepId);
       if (idx >= 0) setStepIdx(idx);
     }
-    window.history.replaceState(null, '', window.location.pathname);
+    const tidy = new URLSearchParams(window.location.search);
+    tidy.delete('resume');
+    window.history.replaceState(null, '', `${window.location.pathname}${tidy.toString() ? `?${tidy}` : ''}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -2028,7 +2037,11 @@ export default function BookingClient({ initialOutcome }) {
         partyType, groupSize, kidsCount, kidsAdults, contrastOption,
       }));
     } catch { /* storage unavailable — Google flow will just land on /account instead */ }
-    const returnTo = `${window.location.pathname}?resume=1`;
+    // Keep how the booking was started (package / therapy / outcome).
+    const keep = new URLSearchParams();
+    for (const k of ['package', 'therapy', 'outcome']) if (entryParams[k]) keep.set(k, entryParams[k]);
+    keep.set('resume', '1');
+    const returnTo = `${window.location.pathname}?${keep.toString()}`;
     window.location.href = `/api/customer/auth/google-start?return=${encodeURIComponent(returnTo)}`;
   };
 
