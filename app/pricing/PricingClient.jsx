@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Sparkles, User, Users, Crown } from 'lucide-react';
 import { PlanCard } from '@/components/site/plan-card';
 
 const TABS = [
-  { id: 'solo',   label: 'Solo' },
-  { id: 'couple', label: 'Couple' },
-  { id: 'plans',  label: 'Subscription Plans' },
+  { id: 'solo',   label: 'Solo',        sub: 'Just you',     icon: User },
+  { id: 'couple', label: 'Couple',      sub: 'For two',      icon: Users },
+  { id: 'plans',  label: 'Memberships', sub: 'Come often',   icon: Crown },
 ];
 
 const THERAPY_CHIPS = [
@@ -50,28 +50,37 @@ export default function PricingClient({ packages = [], plans = [] }) {
     <>
       <div className="sticky top-16 z-30 bg-background/90 backdrop-blur-xl border-b border-border">
         <div className="max-w-[1180px] mx-auto px-5 md:px-8 py-3 flex flex-col gap-3">
-          <div role="tablist" aria-label="Pricing" className="flex justify-center gap-1.5">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => choose(t.id)}
-                className={`h-10 px-5 rounded-full text-[13.5px] font-semibold transition-colors ${tab === t.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}>
-                {t.label}
-              </button>
-            ))}
+          {/* Segmented switch: one bar, three equal parts; the active part lifts. */}
+          <div role="tablist" aria-label="Pricing" className="mx-auto w-full max-w-[520px] grid grid-cols-3 gap-1 p-1 rounded-2xl bg-muted border border-border">
+            {TABS.map((t) => {
+              const on = tab === t.id;
+              const Icon = t.icon;
+              return (
+                <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => choose(t.id)}
+                  className={`rounded-xl border px-2 py-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 transition-all ${on ? 'bg-card shadow-sm border-brand text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+                  <Icon className={`h-4 w-4 shrink-0 ${on ? 'text-brand' : ''}`} />
+                  <span className="flex flex-col items-center sm:items-start leading-tight">
+                    <span className="text-[13px] font-semibold">{t.label}</span>
+                    <span className="text-[10.5px] text-muted-foreground">{t.sub}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
           {tab !== 'plans' && (
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              <span className="text-[11.5px] text-muted-foreground mr-1">Includes:</span>
+            <div className="-mx-5 px-5 md:mx-0 md:px-0 flex items-center md:justify-center gap-1.5 overflow-x-auto md:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <span className="text-[11.5px] text-muted-foreground mr-1 shrink-0">Includes:</span>
               {THERAPY_CHIPS.map((c) => {
                 const on = only.includes(c.slug);
                 return (
                   <button key={c.slug} type="button" aria-pressed={on} onClick={() => toggle(c.slug)}
-                    className={`h-8 px-3 rounded-full border text-[12px] font-medium inline-flex items-center gap-1 transition-colors ${on ? 'border-brand bg-brand-soft/60 text-foreground' : 'border-border text-muted-foreground hover:text-foreground'}`}>
+                    className={`h-8 px-3 shrink-0 whitespace-nowrap rounded-full border text-[12px] font-medium inline-flex items-center gap-1 transition-colors ${on ? 'border-brand bg-brand-soft text-foreground' : 'border-border text-muted-foreground hover:text-foreground'}`}>
                     {on && <Check className="h-3 w-3 text-brand" />} {c.label}
                   </button>
                 );
               })}
               {only.length > 0 && (
-                <button type="button" onClick={() => setOnly([])} className="h-8 px-2 text-[12px] text-muted-foreground underline underline-offset-2 hover:text-foreground">Clear</button>
+                <button type="button" onClick={() => setOnly([])} className="h-8 px-2 shrink-0 text-[12px] text-muted-foreground underline underline-offset-2 hover:text-foreground">Clear</button>
               )}
             </div>
           )}
