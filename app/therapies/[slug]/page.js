@@ -122,6 +122,11 @@ export default async function TherapyLandingPage({ params }) {
               <span className="font-mono">{t.price}</span>
             </div>
           </div>
+          {t.slug === 'float-therapy' && (
+            <Link href="/couple-float" className="mt-5 inline-flex items-center gap-2 text-[13.5px] font-medium text-brand hover:underline">
+              Floating with your partner? See Couple Float <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </div>
       </section>
 

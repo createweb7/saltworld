@@ -1117,7 +1117,9 @@ async function handle(req, method, segs) {
         coupon_id: doc.couponId, coupon_code: doc.couponCode, coupon_discount: doc.couponDiscount,
         primary_resource_id: doc.resourceId, primary_resource_name: doc.resourceName,
         created_at: doc.createdAt, updated_at: doc.createdAt,
-        data: { ...Object.fromEntries(Object.entries(doc).filter(([k]) => !usedKeys.includes(k))), slotDate: doc.slotDate, slotTime: doc.slotTime, priceLine: doc.priceLine },
+        data: { ...Object.fromEntries(Object.entries(doc).filter(([k]) => !usedKeys.includes(k))), slotDate: doc.slotDate, slotTime: doc.slotTime, priceLine: doc.priceLine,
+          // The guest's "Anything we should know?" note (e.g. occasion add-ons) — contact columns hold only name/phone/email.
+          ...(doc.contact?.notes ? { notes: String(doc.contact.notes).slice(0, 1000) } : {}) },
       });
       if (insertErr) {
         console.error('booking insert failed', insertErr);

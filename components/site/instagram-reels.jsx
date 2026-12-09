@@ -17,7 +17,7 @@ const REELS = [
   'https://www.instagram.com/reel/CyQfBHpLA9G/',
 ];
 
-export default function InstagramReels() {
+export default function InstagramReels({ reels = REELS, title = 'Some feel-good gifting stories' } = {}) {
   useEffect(() => {
     function process() {
       if (window.instgrm?.Embeds) window.instgrm.Embeds.process();
@@ -43,10 +43,10 @@ export default function InstagramReels() {
     <section className="py-14 md:py-20 border-t border-border">
       <div className="max-w-6xl mx-auto px-4 md:px-8">
         <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
-          <Instagram className="h-3.5 w-3.5" /> Some feel-good gifting stories
+          <Instagram className="h-3.5 w-3.5" /> {title}
         </div>
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-          {REELS.map((url) => (
+          {reels.map((url) => (
             <blockquote
               key={url}
               className="instagram-media"

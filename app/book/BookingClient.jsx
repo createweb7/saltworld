@@ -1855,6 +1855,8 @@ export default function BookingClient({ initialOutcome }) {
   // therapy-page booking is saved under the outcome's name.
   const [entryParams] = useState(() => ({
     therapy: searchParams.get('therapy'), outcome: searchParams.get('outcome'), package: searchParams.get('package'),
+    // Pre-filled "Anything we should know?" note, e.g. add-ons picked on /couple-float.
+    note: (searchParams.get('note') || '').slice(0, 500),
   }));
   const rawTherapyParam    = entryParams.therapy;
   const rawOutcomeParam    = entryParams.outcome;
@@ -1888,7 +1890,7 @@ export default function BookingClient({ initialOutcome }) {
   const steps = isDirectTherapyMode ? STEPS_DIRECT : STEPS;
   const stepId = steps[stepIdx]?.id;
   const [slot, setSlot] = useState(null);
-  const [contact, setContact] = useState({});
+  const [contact, setContact] = useState(() => (entryParams.note ? { notes: entryParams.note } : {}));
   const [customerId, setCustomerId] = useState(null);
   const [payment, setPayment] = useState('online');
   // Staff mode — enabled via `?staff=1` on the URL (set by admin's "New booking"
@@ -2039,7 +2041,7 @@ export default function BookingClient({ initialOutcome }) {
     } catch { /* storage unavailable — Google flow will just land on /account instead */ }
     // Keep how the booking was started (package / therapy / outcome).
     const keep = new URLSearchParams();
-    for (const k of ['package', 'therapy', 'outcome']) if (entryParams[k]) keep.set(k, entryParams[k]);
+    for (const k of ['package', 'therapy', 'outcome', 'note']) if (entryParams[k]) keep.set(k, entryParams[k]);
     keep.set('resume', '1');
     const returnTo = `${window.location.pathname}?${keep.toString()}`;
     window.location.href = `/api/customer/auth/google-start?return=${encodeURIComponent(returnTo)}`;
