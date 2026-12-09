@@ -55,11 +55,19 @@ export default async function CoupleFloatPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
 
       {/* Hero */}
-      <section className="relative min-h-[88vh] md:min-h-[92vh] flex items-end overflow-hidden bg-[#0b1a1f]">
+      <section className="relative md:min-h-[92vh] md:flex md:items-end overflow-hidden bg-[#0b1a1f]">
+        {/* Mobile: clear photo block on top, text below */}
+        <div className="relative md:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/couple-float/hero-mobile.webp" alt="Couple floating together in Salt World's float tank" className="block w-full aspect-[4/3] object-cover" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b1a1f] to-transparent" />
+        </div>
+        {/* Desktop: full-bleed banner */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/couple-float/hero-tank.webp" alt="Couple floating together in Salt World's float tank" className="absolute inset-0 h-full w-full object-cover opacity-70" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b1a1f] via-[#0b1a1f]/50 to-[#0b1a1f]/10" />
-        <div className="relative w-full max-w-[1180px] mx-auto px-5 md:px-8 pb-14 md:pb-20 pt-32">
+        <img src="/couple-float/hero-tank.webp" alt="" aria-hidden="true" className="hidden md:block absolute inset-0 h-full w-full object-cover opacity-70" />
+        <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0b1a1f] via-[#0b1a1f]/50 to-[#0b1a1f]/10" />
+        <div className="relative w-full max-w-[1180px] mx-auto px-5 md:px-8 pb-12 md:pb-20 pt-2 md:pt-32">
           <div className="max-w-[640px] text-white">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1 text-[11px] uppercase tracking-[0.2em] font-semibold">
               <Sparkles className="h-3 w-3" /> Couple Float · HSR Layout
