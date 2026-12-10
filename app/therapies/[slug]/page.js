@@ -7,6 +7,16 @@ import { getOutcome } from '@/lib/outcomes';
 import { getSupabase } from '@/lib/supabase';
 import { toTherapy } from '@/lib/db-mappers';
 
+// Each therapy's full guide + packages page (the old site's landing URLs).
+const GUIDES = {
+  'salt-therapy':      { href: '/salt-therapy',             label: 'Everything about salt therapy' },
+  'float-therapy':     { href: '/sensory-deprivation-tank', label: 'Everything about floating' },
+  'cold-plunge':       { href: '/ice-cold-plunge',          label: 'Everything about the ice cold plunge' },
+  'red-light-therapy': { href: '/red-light-therapy',        label: 'Everything about red light therapy' },
+  'infrared-sauna':    { href: '/far-infrared-sauna',       label: 'Everything about the infrared sauna' },
+  'hot-cold-contrast': { href: '/contrast-therapy',         label: 'Everything about contrast therapy' },
+};
+
 // Merge DB-configured ops fields (duration/price/description/images/SEO/heroImage)
 // with the dev-controlled rich content in lib/therapies.js (whoFor, benefits,
 // science, howItWorks, FAQs, gallery, related). DB is the source of truth for
@@ -122,11 +132,18 @@ export default async function TherapyLandingPage({ params }) {
               <span className="font-mono">{t.price}</span>
             </div>
           </div>
-          {t.slug === 'float-therapy' && (
-            <Link href="/couple-float" className="mt-5 inline-flex items-center gap-2 text-[13.5px] font-medium text-brand hover:underline">
-              Floating with your partner? See Couple Float <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          )}
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+            {GUIDES[t.slug] && (
+              <Link href={GUIDES[t.slug].href} className="inline-flex items-center gap-2 text-[13.5px] font-medium text-brand hover:underline">
+                {GUIDES[t.slug].label} <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+            {t.slug === 'float-therapy' && (
+              <Link href="/couple-float" className="inline-flex items-center gap-2 text-[13.5px] font-medium text-brand hover:underline">
+                Floating with your partner? See Couple Float <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
         </div>
       </section>
 

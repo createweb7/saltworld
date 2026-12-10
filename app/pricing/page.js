@@ -1,7 +1,5 @@
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
-import { getSupabase } from '@/lib/supabase';
-import { toTherapy } from '@/lib/db-mappers';
-import { PRICING_PACKAGES, packagePrice } from '@/lib/pricing-packages';
+import { loadTherapyMeta, pricedPackages } from '@/lib/priced-packages';
 import { loadActivePlans } from '@/lib/membership-plans';
 import PricingClient from './PricingClient';
 
@@ -14,25 +12,9 @@ export const metadata = {
   alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/pricing` },
 };
 
-async function loadTherapyMeta() {
-  const { data: rows } = await getSupabase().from('therapies').select('*');
-  const meta = {};
-  for (const r of rows || []) { const t = toTherapy(r); meta[t.slug] = t; }
-  return meta;
-}
-
 export default async function PricingPage() {
   const [meta, plans] = await Promise.all([loadTherapyMeta(), loadActivePlans()]);
-  const packages = PRICING_PACKAGES
-    .map((p) => {
-      const price = packagePrice(p, meta);
-      return {
-        slug: p.slug, mode: p.mode, name: p.name, therapies: p.therapies, floatMin: p.floatMin,
-        includes: p.includes, popular: !!p.popular, price,
-        was: p.was && price != null && p.was > price ? p.was : null,
-      };
-    })
-    .filter((p) => p.price != null && p.price > 0);
+  const packages = pricedPackages(meta);
 
   return (
     <div className="min-h-screen bg-background">

@@ -1,0 +1,360 @@
+import Link from 'next/link';
+import { AlertTriangle, ArrowRight, Check, ChevronDown, FlaskConical, Quote, Sparkles, Star } from 'lucide-react';
+import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
+import { loadTherapyMeta } from '@/lib/priced-packages';
+import LandingBookingCard from './LandingBookingCard';
+
+// Shared template for the old site's therapy landing pages (salt-therapy,
+// sensory-deprivation-tank, ice-cold-plunge, …), in the /couple-float look.
+// Each page is a content file in lib/landing-pages/; prices come from the
+// therapy catalog, and every Book button opens the booking system
+// (/book?therapy=…) with all of that therapy's options.
+
+const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+const BASE = process.env.NEXT_PUBLIC_BASE_URL || '';
+
+export function landingMetadata(page) {
+  return {
+    title: page.seo.title,
+    description: page.seo.description,
+    alternates: { canonical: `${BASE}/${page.slug}` },
+    openGraph: { title: page.seo.title, description: page.seo.description, images: [page.hero.img] },
+  };
+}
+
+const Eyebrow = ({ children }) => (
+  <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{children}</div>
+);
+const H2 = ({ children, className = '' }) => (
+  <h2 className={`mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight ${className}`}>{children}</h2>
+);
+
+/** The therapy's options and prices as admin set them in the catalog. */
+function therapyRates(t) {
+  if (!t) return { options: [], from: null };
+  const opts = Array.isArray(t.durationOptions) ? t.durationOptions : [];
+  if (opts.length) {
+    const options = opts.map((o) => ({
+      label: o.label || `${o.durationMin} min`,
+      solo: Number(o.priceSingle) || null,
+      couple: Number(o.priceCouple) || null,
+      coupleWas: Number(o.priceCoupleOriginal) || null,
+    }));
+    const all = options.flatMap((o) => [o.solo, o.couple]).filter(Boolean);
+    return { options, from: all.length ? Math.min(...all) : null };
+  }
+  const first = Number(t.defaultPrice) || null;
+  return {
+    options: [],
+    perPerson: first ? { first, mins: t.durationMin, max: Number(t.maxCapacity) || 1, extra: t.additionalGuestPriceInr != null ? Number(t.additionalGuestPriceInr) : null } : null,
+    from: first,
+  };
+}
+
+export default async function TherapyLanding({ page }) {
+  const meta = await loadTherapyMeta();
+  const rates = therapyRates(meta[page.therapy]);
+  const from = rates.from;
+
+  const faqLd = {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: page.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  };
+  const h = page.hero;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <TopNav transparentHero />
+      {/* eslint-disable-next-line react/no-danger */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+
+      {/* Hero */}
+      <section className="relative md:min-h-[88vh] md:flex md:items-end overflow-hidden bg-[#0b1a1f]">
+        <div className="relative md:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={h.imgMobile} alt={h.alt} className="block w-full aspect-[4/3] object-cover" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0b1a1f] to-transparent" />
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={h.img} alt="" aria-hidden="true" className="hidden md:block absolute inset-0 h-full w-full object-cover opacity-70" style={h.position ? { objectPosition: h.position } : undefined} />
+        <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0b1a1f] via-[#0b1a1f]/50 to-[#0b1a1f]/10" />
+        <div className="relative w-full max-w-[1180px] mx-auto px-5 md:px-8 pb-12 md:pb-20 pt-2 md:pt-32">
+          <div className="max-w-[680px] text-white">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1 text-[11px] uppercase tracking-[0.2em] font-semibold">
+              <Sparkles className="h-3 w-3" /> {h.eyebrow}
+            </div>
+            <h1 className="mt-4 font-serif text-[44px] md:text-[72px] leading-[0.98] tracking-tight text-balance">
+              {h.title} {h.titleEm && <em className="italic font-normal">{h.titleEm}</em>}
+            </h1>
+            <p className="mt-5 text-[16px] md:text-[18px] leading-8 text-white/85 max-w-[560px]">{h.body}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href="#book" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/90">
+                {h.cta || 'Book a session'}{from ? ` · from ${inr(from)}` : ''} <ArrowRight className="h-4 w-4" />
+              </a>
+              <Link href={`/gifts?therapy=${page.therapy}`} className="h-12 px-6 rounded-full border border-white/40 text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/10">
+                Gift it
+              </Link>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-white/80">
+              <span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5 fill-current text-[#FF9933]" /> Rated top on Google &amp; TripAdvisor</span>
+              {(h.badges || []).map((b) => <span key={b}>{b}</span>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* What it is + booking card */}
+      <section className="py-14 md:py-20">
+        <div className="max-w-[1180px] mx-auto px-5 md:px-8 grid lg:grid-cols-[1fr_400px] gap-10 lg:gap-14 items-start">
+          <div>
+            <Eyebrow>{page.intro.eyebrow}</Eyebrow>
+            <H2>{page.intro.h}</H2>
+            {page.intro.paras.map((p) => (
+              <p key={p.slice(0, 40)} className="mt-4 text-[15.5px] leading-8 text-muted-foreground max-w-[620px]">{p}</p>
+            ))}
+            {page.intro.tiles?.length > 0 && (
+              <div className="mt-8 grid sm:grid-cols-2 gap-3">
+                {page.intro.tiles.map((z) => {
+                  const Icon = z.icon;
+                  return (
+                    <div key={z.title} className="rounded-2xl border border-border bg-card p-5">
+                      <div className="h-10 w-10 rounded-xl bg-brand-soft flex items-center justify-center"><Icon className="h-5 w-5 text-brand" /></div>
+                      <div className="mt-3 font-serif text-[20px] tracking-tight">{z.title}</div>
+                      <p className="mt-1 text-[13.5px] leading-6 text-muted-foreground">{z.body}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {page.intro.photos?.length > 0 && (
+              <div className={`mt-8 grid gap-3 ${page.intro.photos.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {page.intro.photos.map((ph) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={ph.src} src={ph.src} alt={ph.alt} className="rounded-2xl aspect-[4/3] object-cover w-full" loading="lazy" />
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="lg:sticky lg:top-24">
+            <LandingBookingCard
+              title={page.booking.title}
+              therapy={page.therapy}
+              rates={rates}
+              note={page.booking.note}
+              link={page.booking.link}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits */}
+      <section className="py-14 md:py-20 bg-card border-y border-border">
+        <div className="max-w-[1180px] mx-auto px-5 md:px-8">
+          <Eyebrow>{page.benefits.eyebrow || 'Benefits'}</Eyebrow>
+          <H2 className="max-w-[760px]">{page.benefits.h}</H2>
+          {page.benefits.intro && <p className="mt-4 text-[15px] leading-7 text-muted-foreground max-w-[680px]">{page.benefits.intro}</p>}
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {page.benefits.items.map((b) => {
+              const Icon = b.icon || Check;
+              return (
+                <div key={b.title} className="rounded-2xl border border-border bg-background p-5">
+                  <Icon className="h-5 w-5 text-brand" />
+                  <div className="mt-3 text-[15px] font-semibold">{b.title}</div>
+                  <p className="mt-1 text-[13.5px] leading-6 text-muted-foreground">{b.body}</p>
+                </div>
+              );
+            })}
+          </div>
+          {page.benefits.list?.length > 0 && (
+            <div className="mt-10">
+              {page.benefits.listTitle && <div className="text-[13px] font-semibold mb-3">{page.benefits.listTitle}</div>}
+              <div className="flex flex-wrap gap-2">
+                {page.benefits.list.map((x) => (
+                  <span key={x} className="h-8 px-3 rounded-full border border-border bg-background text-[12.5px] inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-brand" /> {x}</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* How it works */}
+      {page.how && (
+        <section className="py-14 md:py-20">
+          <div className="max-w-[1180px] mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-10 items-start">
+            <div>
+              <Eyebrow>{page.how.eyebrow || 'How it works'}</Eyebrow>
+              <H2>{page.how.h}</H2>
+              {page.how.paras.map((p) => (
+                <p key={p.slice(0, 40)} className="mt-4 text-[15px] leading-8 text-muted-foreground">{p}</p>
+              ))}
+            </div>
+            {page.how.steps?.length > 0 && (
+              <ol className="rounded-3xl border border-border bg-card p-6 md:p-7 space-y-4">
+                {page.how.stepsTitle && <div className="text-[10.5px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">{page.how.stepsTitle}</div>}
+                {page.how.steps.map((s, i) => (
+                  <li key={s} className="flex gap-4">
+                    <span className="h-8 w-8 shrink-0 rounded-full bg-brand-soft text-brand text-[13px] font-semibold flex items-center justify-center">{i + 1}</span>
+                    <span className="text-[14.5px] leading-7 pt-0.5">{s}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Videos */}
+      {page.videos?.length > 0 && (
+        <section className="py-14 md:py-20 bg-[#0b1a1f] text-white">
+          <div className="max-w-[1180px] mx-auto px-5 md:px-8">
+            <div className="text-[11px] uppercase tracking-[0.2em] text-white/60 font-semibold">Watch</div>
+            <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">{page.videosTitle || 'See it for yourself.'}</h2>
+            <div className={`mt-8 grid gap-4 ${page.videos.length > 1 ? 'md:grid-cols-2' : 'max-w-[860px]'}`}>
+              {page.videos.map((v) => (
+                <div key={v} className="aspect-video rounded-2xl overflow-hidden border border-white/10 bg-black">
+                  <iframe src={`https://www.youtube-nocookie.com/embed/${v}?rel=0`} title="Salt World video" loading="lazy"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="h-full w-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Science */}
+      {page.science && (
+        <section className="py-14 md:py-20">
+          <div className="max-w-[1180px] mx-auto px-5 md:px-8">
+            <Eyebrow>{page.science.eyebrow || 'The research'}</Eyebrow>
+            <H2 className="max-w-[760px]">{page.science.h}</H2>
+            <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {page.science.items.map((s) => (
+                <div key={s.title} className="rounded-2xl border border-border bg-card p-5">
+                  <FlaskConical className="h-5 w-5 text-brand" />
+                  <div className="mt-3 text-[15px] font-semibold">{s.title}</div>
+                  <p className="mt-1 text-[13.5px] leading-6 text-muted-foreground">{s.body}</p>
+                  {s.href && <a href={s.href} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[12.5px] underline underline-offset-2 text-muted-foreground hover:text-foreground">Read the study</a>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Experts */}
+      {page.experts?.length > 0 && (
+        <section className="py-14 md:py-20 bg-card border-y border-border">
+          <div className="max-w-[1180px] mx-auto px-5 md:px-8">
+            <Eyebrow>Insights from the pros</Eyebrow>
+            <H2>What experts say.</H2>
+            <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {page.experts.map((e) => (
+                <figure key={e.name} className="rounded-2xl border border-border bg-background p-5 flex flex-col">
+                  <Quote className="h-5 w-5 text-brand" />
+                  <blockquote className="mt-3 text-[14px] leading-7 flex-1">{e.quote}</blockquote>
+                  <figcaption className="mt-4 text-[12.5px] text-muted-foreground"><span className="font-semibold text-foreground">{e.name}</span> · {e.role}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Testimonials */}
+      {page.reviews?.length > 0 && (
+        <section className="py-14 md:py-20">
+          <div className="max-w-[1180px] mx-auto px-5 md:px-8">
+            <Eyebrow>Testimonials</Eyebrow>
+            <H2>{page.reviewsTitle || 'What our guests say.'}</H2>
+            <div className="mt-8 grid md:grid-cols-2 gap-4">
+              {page.reviews.map((r) => (
+                <figure key={r.author} className="rounded-2xl border border-border bg-card p-5 flex flex-col">
+                  <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((k) => <Star key={k} className="h-3.5 w-3.5 fill-current text-[#FF9933]" />)}</div>
+                  <blockquote className="mt-3 text-[14px] leading-7 flex-1">&ldquo;{r.quote}&rdquo;</blockquote>
+                  <figcaption className="mt-4 text-[12.5px] text-muted-foreground"><span className="font-semibold text-foreground">{r.author}</span>{r.role ? ` · ${r.role}` : ''}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Who should avoid */}
+      {page.avoid && (
+        <section className="py-14 md:py-20 border-t border-border">
+          <div className="max-w-[1180px] mx-auto px-5 md:px-8">
+            <Eyebrow>Your safety</Eyebrow>
+            <H2>{page.avoid.h}</H2>
+            {page.avoid.intro && <p className="mt-4 text-[15px] leading-7 text-muted-foreground max-w-[700px]">{page.avoid.intro}</p>}
+            <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {page.avoid.items.map((a) => (
+                <div key={a.title} className="rounded-2xl border border-border bg-card p-4 flex gap-3">
+                  <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-[#FF9933]" />
+                  <div>
+                    <div className="text-[14px] font-semibold">{a.title}</div>
+                    {a.body && <p className="mt-1 text-[13px] leading-6 text-muted-foreground">{a.body}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 text-[13px] text-muted-foreground">Not sure? Tell us about your health when you book, or message us on WhatsApp — our team will advise you.</p>
+          </div>
+        </section>
+      )}
+
+      {/* FAQs */}
+      <section className="py-14 md:py-20 bg-card border-y border-border">
+        <div className="max-w-[820px] mx-auto px-5 md:px-8">
+          <Eyebrow>FAQs</Eyebrow>
+          <H2>{page.faqTitle || 'Questions, answered.'}</H2>
+          <div className="mt-8 divide-y divide-border border-y border-border">
+            {page.faqs.map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="cursor-pointer list-none flex items-start justify-between gap-4 text-[15px] font-semibold">
+                  {f.q} <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
+                </summary>
+                <p className="mt-2 text-[14.5px] leading-7 text-muted-foreground whitespace-pre-line">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={`/book?therapy=${page.therapy}`} className="h-11 px-5 rounded-full bg-foreground text-background text-[13.5px] font-semibold inline-flex items-center gap-2">Book a session <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/contact" className="h-11 px-5 rounded-full border border-border text-[13.5px] font-semibold inline-flex items-center">Ask us a question</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* SEO copy */}
+      {page.seoSections?.length > 0 && (
+        <section className="py-14 md:py-16">
+          <div className="max-w-[820px] mx-auto px-5 md:px-8 space-y-8">
+            {page.seoSections.map((s) => (
+              <div key={s.h}>
+                <h2 className="font-serif text-[24px] tracking-tight">{s.h}</h2>
+                {(Array.isArray(s.p) ? s.p : [s.p]).map((p) => (
+                  <p key={p.slice(0, 40)} className="mt-2 text-[14.5px] leading-7 text-muted-foreground">{p}</p>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <SiteFooter />
+      <WhatsAppFab message={page.whatsapp} />
+
+      {/* Mobile booking bar */}
+      <div className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-xl">
+        <div className="px-4 h-16 flex items-center justify-between gap-3">
+          <div>
+            <div className="text-[11px] text-muted-foreground">{page.name} from</div>
+            <div className="font-serif text-[20px] leading-none">{from ? inr(from) : ''}</div>
+          </div>
+          <Link href={`/book?therapy=${page.therapy}`} className="h-11 px-6 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2">Book <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+      </div>
+    </div>
+  );
+}
