@@ -4,7 +4,7 @@ import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { OUTCOMES } from '@/lib/outcomes';
 
 export const metadata = {
-  title: 'Therapies · Salt World',
+  title: 'Experiences',
   description:
     'Five modalities under one roof — halotherapy, floatation, infrared sauna, cold plunge, and red-light therapy. Sequenced for a specific outcome.',
   alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/therapies` },

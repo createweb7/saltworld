@@ -147,7 +147,7 @@ export function Wordmark({ inverted }) {
 
 const NAV_LINKS = [
   { href: '/outcomes',    label: 'Outcomes' },
-  { href: '/therapies',   label: 'Therapies' },
+  { href: '/therapies',   label: 'Experiences' },
   { href: '/couple-float', label: 'Couple Float' },
   { href: '/pricing',     label: 'Pricing' },
   { href: '/products',    label: 'Shop' },
@@ -265,7 +265,7 @@ export function SiteFooter() {
         </div>
         {[
           { h: 'Outcomes', l: [['Stress Relief','/outcomes/stress-relief'],['Sleep & Clarity','/outcomes/sleep-mental-clarity'],['Performance & Recovery','/outcomes/muscle-recovery'],['Couple Activities','/outcomes/couple-activities'],['Skin & Glow','/outcomes/skin-rejuvenation']] },
-          { h: 'Therapies', l: [['All therapies','/therapies'],['Couple Float','/couple-float'],['Memberships','/memberships'],['Pricing','/pricing'],['Gift cards','/gifts'],['Book a session','/book']] },
+          { h: 'Experiences', l: [['All experiences','/therapies'],['Couple Float','/couple-float'],['Memberships','/memberships'],['Pricing','/pricing'],['Gift cards','/gifts'],['Book a session','/book']] },
           { h: 'Company', l: [['Blog','/journal'],['Shop','/products'],['Gifts','/gifts'],['For teams','/for-teams'],['Contact','/contact']] },
         ].map((col) => (
           <div key={col.h} className="md:col-span-2">
