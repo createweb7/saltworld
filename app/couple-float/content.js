@@ -65,13 +65,8 @@ export const FAQS = [
   { q: 'Can I gift a Couple Float?', a: 'Yes. Buy a gift card online and the couple books their own date and time when it suits them.' },
 ];
 
-export const POLICY = [
-  'All sales are final and non-refundable.',
-  'Reschedule up to 48 hours before your session. For high fever, periods or other health reasons, reschedule up to 3 hours before.',
-  'Reschedule requests outside these windows count as a session availed.',
-  'Cancellations for unavoidable reasons received 3+ hours before the session get a credit note valid for one year.',
-  'A cancelled session can be re-availed on weekdays only (not weekends or public holidays).',
-];
+// Same policy the customer accepts at checkout.
+export { BOOKING_POLICY as POLICY } from '@/lib/booking-policy';
 
 export const SEO_SECTIONS = [
   { h: 'Couple float therapy in Bangalore', p: 'Couple Float at Salt World is a specially designed experience where couples float together in one big, spacious float tank. Floating effortlessly in zero gravity with no outside stimuli leaves you both in a blissful, deeply relaxed state. For couples in Bengaluru looking for the best place to relax and relieve stress together, couple float therapy is the go-to experience — pair it with our other wellness therapies for a full day out.' },

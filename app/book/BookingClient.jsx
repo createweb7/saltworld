@@ -6,7 +6,7 @@ import Script from 'next/script';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft, ArrowRight, Check, Loader2, Clock, Calendar as Cal,
-  MapPin, Sparkles, ChevronUp, ChevronDown, Users,
+  MapPin, Sparkles, ChevronUp, ChevronDown, Users, ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/components/ss/utils';
 import { Wordmark } from '@/components/site/shell';
@@ -16,6 +16,7 @@ import { resolveComboPrice } from '@/lib/combo-pricing';
 import { groupConfig, kidsAllowed, GROUP_MIN_GUESTS, KIDS_SLOT_MAX_PEOPLE } from '@/lib/group-booking';
 import { isContrastPair, hasContrastPair, contrastBookingSlugs, CONTRAST_SLUG, SAUNA_SLUG, COLD_SLUG } from '@/lib/contrast';
 import { getPricingPackage } from '@/lib/pricing-packages';
+import { BOOKING_POLICY, POLICY_VERSION } from '@/lib/booking-policy';
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                          */
@@ -1289,10 +1290,53 @@ function ManualJourneyPicker({ therapies, therapyMeta, date, value, onChange, on
 }
 
 /* ------------------------------------------------------------------ */
+/* Cancellation & reschedule policy — must be ticked before paying     */
+/* ------------------------------------------------------------------ */
+
+function PolicyConsent({ accepted, onChange, invalid, required }) {
+  return (
+    <div id="booking-policy"
+      className={cn('scroll-mt-28 rounded-2xl border p-4 md:p-5 transition-colors',
+        invalid ? 'border-destructive bg-destructive/5 ring-2 ring-destructive/15' : accepted ? 'border-brand bg-brand-soft' : 'border-border bg-card')}>
+      <div className="flex items-center gap-2">
+        <ShieldCheck className={cn('h-4 w-4 shrink-0', invalid ? 'text-destructive' : 'text-brand')} />
+        <div className="text-[13.5px] font-semibold">Cancellation &amp; reschedule policy</div>
+      </div>
+      <ol className="mt-3 space-y-2 text-[12.5px] leading-[1.55] text-muted-foreground">
+        {BOOKING_POLICY.map((line, i) => (
+          <li key={line} className="flex gap-2.5">
+            <span className="h-5 w-5 shrink-0 rounded-full bg-muted text-foreground/70 text-[10.5px] font-semibold flex items-center justify-center">{i + 1}</span>
+            <span className={i === 0 ? 'text-foreground font-medium' : ''}>{line}</span>
+          </li>
+        ))}
+      </ol>
+      <label htmlFor="booking-policy-check" className="mt-4 pt-4 border-t border-border flex items-start gap-3 cursor-pointer select-none">
+        <input id="booking-policy-check" type="checkbox" checked={accepted} onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={invalid || undefined} aria-describedby={invalid ? 'booking-policy-error' : undefined}
+          className="peer sr-only" />
+        <span aria-hidden="true"
+          className={cn('mt-0.5 h-5 w-5 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40',
+            accepted ? 'border-brand bg-brand text-white' : invalid ? 'border-destructive bg-background' : 'border-foreground/30 bg-background')}>
+          {accepted && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+        </span>
+        <span className="text-[13px] leading-[1.5]">
+          I have read and agree to the cancellation &amp; reschedule policy{required && <span className="text-destructive"> *</span>}
+        </span>
+      </label>
+      {invalid && (
+        <div id="booking-policy-error" className="mt-2 ml-8 text-[12px] font-medium text-destructive">
+          Please tick the box to confirm you&rsquo;ve read the policy.
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Step 4 — Contact & confirm                                         */
 /* ------------------------------------------------------------------ */
 
-function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot, contact, setContact, payment, setPayment, submitting, onSubmit, error, canPayOnline, slotConflict, onPickSuggestion, coupon, setCoupon, subtotalInr, guests = 1, children = 0, customerId, branchId, isStaff = false, isDirectMode = false, eligibleMemberships = [], selectedMembershipId = null, onSelectMembership = () => {}, bookingFor = 'self', onChangeBookingFor = () => {}, showBookingForToggle = false, quote = null, walletUseInr = 0, setWalletUseInr = () => {}, walletAvailableInr = 0, giftCardCode = '', setGiftCardCode = () => {}, giftCardPin = '', setGiftCardPin = () => {}, giftCardApplied = null, onSignedIn = () => {}, onGoogleStart = () => {} }) {
+function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot, contact, setContact, payment, setPayment, submitting, onSubmit, error, canPayOnline, slotConflict, onPickSuggestion, coupon, setCoupon, subtotalInr, guests = 1, children = 0, customerId, branchId, isStaff = false, isDirectMode = false, eligibleMemberships = [], selectedMembershipId = null, onSelectMembership = () => {}, bookingFor = 'self', onChangeBookingFor = () => {}, showBookingForToggle = false, quote = null, walletUseInr = 0, setWalletUseInr = () => {}, walletAvailableInr = 0, giftCardCode = '', setGiftCardCode = () => {}, giftCardPin = '', setGiftCardPin = () => {}, giftCardApplied = null, onSignedIn = () => {}, onGoogleStart = () => {}, policyAccepted = false, onPolicyChange = () => {}, policyError = false, policyRequired = true }) {
   const o = getOutcome(outcome);
   const th = o?.protocol?.therapies?.find((x) => x.slug === therapy);
   const isMulti = therapies.length > 1 && slot?.plan?.length > 1;
@@ -1587,7 +1631,9 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
           </div>
           )}
 
-          {error && <div className="rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-[13px] px-3 py-2">{error}</div>}
+          <PolicyConsent accepted={policyAccepted} onChange={onPolicyChange} invalid={policyError} required={policyRequired} />
+
+          {error && <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-[13px] px-3 py-2">{error}</div>}
 
           <button type="submit" disabled={submitting}
             className="w-full inline-flex items-center justify-center gap-2 h-12 rounded-full bg-foreground text-background text-[14.5px] font-semibold hover:bg-foreground/90 disabled:opacity-60 transition-colors">
@@ -1900,6 +1946,9 @@ export default function BookingClient({ initialOutcome }) {
   // fight the customer-facing Razorpay flow.
   useEffect(() => { if (isStaff) setPayment('at-visit'); }, [isStaff]);
   const [submitting, setSubmitting] = useState(false);
+  // Cancellation & reschedule policy checkbox on the confirm step.
+  const [policyAccepted, setPolicyAccepted] = useState(false);
+  const [policyError, setPolicyError] = useState(false);
   const [error, setError] = useState(null);
   const [payCfg, setPayCfg] = useState({ configured: false, keyId: null });
   const [outcomeMap, setOutcomeMap] = useState(null); // admin-configured overrides
@@ -2452,6 +2501,15 @@ export default function BookingClient({ initialOutcome }) {
       return;
     }
     if (therapies.length === 0) { setError('Please pick at least one therapy.'); return; }
+    // Customers must accept the cancellation & reschedule policy (the API
+    // checks this too). Staff pay-at-visit bookings are exempt.
+    if (payment !== 'at-visit' && !policyAccepted) {
+      setPolicyError(true);
+      setError('Please read and accept the cancellation & reschedule policy to continue.');
+      document.getElementById('booking-policy')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('booking-policy-check')?.focus({ preventScroll: true });
+      return;
+    }
     setSubmitting(true);
     try {
       const o = getOutcome(outcome);
@@ -2500,6 +2558,7 @@ export default function BookingClient({ initialOutcome }) {
           // Booked-for-other flag — useful for reception + record-keeping.
           // customerId still points at the booker/paying account.
           bookedForOther: bookingFor === 'other',
+          policyAccepted, policyVersion: POLICY_VERSION,
         }),
       });
       if (r.status === 409) {
@@ -2524,6 +2583,9 @@ export default function BookingClient({ initialOutcome }) {
           setError(j.message || 'Please enter a valid email address with a domain extension (e.g., name@example.com).');
         } else if (j?.error === 'below_min_lead_time' || j?.error === 'same_day_late_cutoff' || j?.error === 'next_day_early_cutoff') {
           setError(j.message || 'This time is no longer available under our booking rules. Please pick another slot.');
+        } else if (j?.error === 'policy_not_accepted') {
+          setPolicyError(true);
+          setError(j.message || 'Please read and accept the cancellation & reschedule policy to continue.');
         } else if (j?.error === 'login_required_for_online_payment') {
           setError('Please sign in to pay online.');
         } else {
@@ -2596,6 +2658,10 @@ export default function BookingClient({ initialOutcome }) {
             payment={payment} setPayment={setPayment}
             canPayOnline={payCfg.configured}
             submitting={submitting} error={error} onSubmit={submit}
+            policyAccepted={policyAccepted}
+            onPolicyChange={(v) => { setPolicyAccepted(v); if (v) { setPolicyError(false); setError((e) => (e && /policy/i.test(e) ? null : e)); } }}
+            policyError={policyError}
+            policyRequired={payment !== 'at-visit'}
             slotConflict={slotConflict}
             coupon={coupon} setCoupon={setCoupon}
             subtotalInr={totalRupees}

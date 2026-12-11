@@ -793,6 +793,12 @@ async function handle(req, method, segs) {
       if (body.payment === 'online' && !body.customerId) {
         return NextResponse.json({ error: 'login_required_for_online_payment' }, { status: 401 });
       }
+      // Customers must accept the cancellation & reschedule policy before
+      // paying (checkbox on the confirm step). Pay-at-visit is the staff
+      // flow, where reception explains the policy in person.
+      if (body.payment !== 'at-visit' && body.policyAccepted !== true) {
+        return NextResponse.json({ error: 'policy_not_accepted', message: 'Please read and accept the cancellation & reschedule policy to continue.' }, { status: 400 });
+      }
       const now = new Date();
       const yy = String(now.getFullYear()).slice(2);
       const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -987,6 +993,10 @@ async function handle(req, method, segs) {
       const doc = {
         id: bookingId,
         ref,
+        // When and which version of the cancellation policy the guest accepted.
+        policyAccepted: body.policyAccepted === true
+          ? { at: new Date().toISOString(), version: String(body.policyVersion || '').slice(0, 20) || null }
+          : null,
         outcome:      body.outcome      || null,
         outcomeLabel: body.outcomeLabel || null,
         therapy:      body.therapy      || null,
