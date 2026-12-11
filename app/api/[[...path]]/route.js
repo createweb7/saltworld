@@ -1181,11 +1181,12 @@ async function handle(req, method, segs) {
               atIso: startIso || new Date().toISOString(),
             });
           }
-          // Tell the member what was used and what's left (WhatsApp + email).
+          // Session packs: tell the member what was used and what's left
+          // (WhatsApp + email). Unlimited Salt Cave members get their update
+          // every 15 days instead (lib/reminders.js runUnlimitedMembershipUpdates).
           const { data: after } = await supabase.from('member_subscriptions').select('*').eq('id', membershipApplied.subscriptionId).maybeSingle();
-          if (after) {
-            const sub = toSubscription(after);
-            const isSessions = (sub.planSnapshot?.type || 'sessions') === 'sessions';
+          const sub = after ? toSubscription(after) : null;
+          if (sub && (sub.planSnapshot?.type || 'sessions') === 'sessions') {
             const n = therapySlugs.length;
             background(() => import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) => emit(NOTIFY_EVENTS.MEMBERSHIP_SESSION_USED, {
               to: { phone: doc.contact?.phone, email: doc.contact?.email, name: doc.contact?.name },
@@ -1195,7 +1196,7 @@ async function handle(req, method, segs) {
                 plan: sub.planName || sub.planSnapshot?.name || 'Salt World',
                 session: doc.therapyLabel || doc.outcomeLabel || '',
                 usedLabel: `${n} session${n === 1 ? '' : 's'}`,
-                remaining: isSessions ? Math.max(0, Number(sub.sessionsRemaining) || 0) : 'Unlimited',
+                remaining: Math.max(0, Number(sub.sessionsRemaining) || 0),
                 expiresAt: sub.endAt,
               },
             })));
@@ -1356,7 +1357,9 @@ async function handle(req, method, segs) {
         });
       }
       const { data: after } = await supabase.from('bookings').select('*').eq('id', bid).single();
-      return NextResponse.json({ ok: true, booking: await toBookingFull(supabase, after) });
+      const rescheduled = await toBookingFull(supabase, after);
+      background(() => import('@/lib/booking-notices').then(({ notifyRescheduled }) => notifyRescheduled(rescheduled)));
+      return NextResponse.json({ ok: true, booking: rescheduled });
     }
 
     // Customer self-service Solo -> Couple conversion (same date/time, pay

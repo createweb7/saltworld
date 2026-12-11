@@ -2,8 +2,8 @@
 // and when the 12-hour booking reminder / wallet-expiry reminders are due.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WHATSAPP_TEMPLATES, friendlyDate, friendlyTime } from '../../lib/notifications/whatsapp-templates.js';
-import { bookingsDueReminder, creditsDueReminder, istDateOf } from '../../lib/reminders.js';
+import { WHATSAPP_TEMPLATES, friendlyDate, friendlyTime, couponLine, packageName } from '../../lib/notifications/whatsapp-templates.js';
+import { bookingsDueReminder, creditsDueReminder, groupCreditReminders, unlimitedDueUpdate, istDateOf } from '../../lib/reminders.js';
 
 const H = 3600e3;
 
@@ -34,7 +34,7 @@ test('gallabox — sends the documented template shape with named bodyValues', a
 
 test('whatsapp templates — every variable in the suggested wording gets a value', () => {
   const ctx = { name: 'Asha K', ref: 'SW-2', outcome: 'Salt Therapy', session: 'Salt Therapy', date: '2026-12-10', time: '18:00',
-    amount: 500, balance: 800, expiresAt: '2026-12-12T06:00:00Z', plan: 'Float 10', usedLabel: '2 sessions', remaining: 3 };
+    amount: 500, balance: 800, expiresAt: '2026-12-12T06:00:00Z', plan: 'Float 10', usedLabel: '2 sessions', remaining: 3, daysLeft: 11 };
   for (const [event, t] of Object.entries(WHATSAPP_TEMPLATES)) {
     const vars = [...t.sample.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]);
     const vals = t.values(ctx);
@@ -82,12 +82,65 @@ test('wallet credit — 7 days before and on the expiry day (IST), from 09:00, o
 
 test('emails — reminder, wallet and membership emails render and escape names', async () => {
   const { EMAIL_TEMPLATES } = await import('../../lib/email-templates.js');
-  const ctx = { name: '<b>Asha</b>', ref: 'SW-2', session: 'Salt Therapy', date: '2026-12-10', time: '18:00', amount: 500, balance: 800, expiresAt: '2026-12-17T10:00:00Z', plan: 'Float 10', usedLabel: '1 session', remaining: 3 };
-  for (const ev of ['booking_reminder_12h', 'wallet_credit_expiry_7d', 'wallet_credit_expiry_today', 'membership_session_used']) {
+  const ctx = { name: '<b>Asha</b>', ref: 'SW-2', session: 'Salt Therapy', date: '2026-12-10', time: '18:00', amount: 500, balance: 800, expiresAt: '2026-12-17T10:00:00Z', plan: 'Float 10', usedLabel: '1 session', remaining: 3, daysLeft: 11 };
+  for (const ev of ['booking_reminder_12h', 'booking_rescheduled', 'wallet_credit_expiry_7d', 'wallet_credit_expiry_2d', 'wallet_credit_expiry_today', 'membership_session_used', 'membership_unlimited_update']) {
     const { subject, html } = EMAIL_TEMPLATES[ev].customer(ctx);
     assert.ok(subject && html.includes('SALT') || html.length > 500, ev);
     assert.ok(!html.includes('<b>Asha</b>'), `${ev} must escape the name`);
   }
   assert.match(EMAIL_TEMPLATES.booking_reminder_12h.customer(ctx).subject, /Thu, 10 Dec 2026 at 6:00 pm/);
-  assert.match(EMAIL_TEMPLATES.wallet_credit_expiry_today.customer(ctx).subject, /Last day: ₹500/);
+  assert.match(EMAIL_TEMPLATES.wallet_credit_expiry_today.customer(ctx).subject, /Last day: your Salt World coupon expires today/);
+  assert.match(EMAIL_TEMPLATES.booking_rescheduled.customer(ctx).subject, /Rescheduled: .*Thu, 10 Dec 2026 at 6:00 pm/);
+});
+
+test('coupon reminders — 2 days before too, and one message per customer per day', () => {
+  const now = new Date('2026-12-10T04:00:00Z'); // 09:30 IST, 10 Dec
+  const g = (id, cust, exp, data = {}) => ({ id, customer_id: cust, points: 500, data: { expiresAt: exp, ...data } });
+  const grants = [
+    g('a1', 'A', '2026-12-12T10:00:00Z'), g('a2', 'A', '2026-12-12T12:00:00Z'), // A: two coupons, 2 days out
+    g('a2-sent', 'A', '2026-12-12T10:00:00Z', { expiryReminders: { d2: 'x' } }),
+    g('b1', 'B', '2026-12-17T10:00:00Z'),                                     // B: 7 days out
+  ];
+  const due = creditsDueReminder(grants, now);
+  assert.deepEqual(due.map((d) => `${d.grant.id}:${d.kind}`), ['a1:2d', 'a2:2d', 'b1:7d']);
+  const groups = groupCreditReminders(due, { A: 1500, B: 200 });
+  const byCust = Object.fromEntries(groups.map((x) => [x.customerId, x]));
+  assert.equal(groups.length, 2);
+  assert.equal(byCust.A.amount, 1000); assert.equal(byCust.A.grants.length, 2);
+  assert.equal(byCust.B.amount, 200, 'capped at the wallet balance');
+});
+
+test('coupon + package wording follows the client sheet', () => {
+  const t = WHATSAPP_TEMPLATES;
+  assert.equal(couponLine({ amount: 1000 }), '2 Coupons of worth ₹500 each. You have the option to redeem the coupon before the expiry date and still book the session within a year at your convenience');
+  assert.match(couponLine({ amount: 500 }), /^1 Coupon of worth ₹500 each\./);
+  assert.match(couponLine({ amount: 300 }), /^coupons worth ₹300\./);
+  assert.deepEqual(t.wallet_credit_expiry_2d.values({ name: 'Ankit Rao', amount: 1000, expiresAt: '2026-12-29T06:00:00Z' }).variable_2, 'coupon');
+  assert.equal(packageName('Float · 4-Session Pack'), 'Float · 4-Session Pack');
+  assert.equal(packageName('Salt Cave · 3 Months'), 'Salt Cave · 3 Months Package');
+  const used = t.membership_session_used.values({ name: 'Vamshi', plan: 'Float · 4-Session Pack', expiresAt: '2026-12-22T06:00:00Z', remaining: 1 });
+  assert.equal(used.variable_4, '1 Session(s) remaining in your package');
+  assert.equal(t.membership_session_used.templateName, 'package_reminder_cc');
+  const unl = t.membership_unlimited_update.values({ name: 'Vamshi', plan: 'Salt Cave · 3 Months', expiresAt: '2026-12-22T06:00:00Z', daysLeft: 11 });
+  assert.equal(unl.variable_4, '11 days remaining in your package');
+  assert.equal(t.booking_rescheduled.templateName, 'timestart');
+});
+
+test('unlimited salt cave — update every 15 days from the start date, once each, from 09:00 IST', () => {
+  const now = new Date('2026-12-10T04:00:00Z'); // 09:30 IST, 10 Dec
+  const sub = (id, start, o = {}) => ({ id, status: 'active', plan_snapshot: { type: 'unlimited' }, starts_at: start, expires_at: '2027-02-01T00:00:00Z', data: {}, ...o });
+  const subs = [
+    sub('day15', '2026-11-25T05:00:00Z'),
+    sub('day14', '2026-11-26T05:00:00Z'),
+    sub('day30', '2026-11-10T05:00:00Z'),
+    sub('day30-sent', '2026-11-10T05:00:00Z', { data: { unlimitedUpdates: { lastMark: 2 } } }),
+    sub('day31-mark2-pending', '2026-11-09T05:00:00Z', { data: { unlimitedUpdates: { lastMark: 1 } } }),
+    sub('sessions-plan', '2026-11-25T05:00:00Z', { plan_snapshot: { type: 'sessions' } }),
+    sub('frozen', '2026-11-25T05:00:00Z', { status: 'frozen' }),
+    sub('expired', '2026-11-25T05:00:00Z', { expires_at: '2026-12-09T00:00:00Z' }),
+  ];
+  const due = unlimitedDueUpdate(subs, now);
+  assert.deepEqual(due.map((d) => `${d.sub.id}:${d.mark}`), ['day15:1', 'day30:2', 'day31-mark2-pending:2']);
+  assert.equal(due[0].daysLeft, 53); // 10 Dec → 1 Feb
+  assert.deepEqual(unlimitedDueUpdate(subs, new Date('2026-12-10T02:00:00Z')), [], 'nothing before 09:00 IST');
 });

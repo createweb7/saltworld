@@ -1,5 +1,5 @@
-// Scheduled customer reminders (lib/reminders.js): 12-hour booking reminders
-// and wallet-credit expiry reminders. Called every 30 min by the GitHub
+// Scheduled customer reminders (lib/reminders.js): 12-hour booking reminders,
+// wallet-credit ("coupon") expiry reminders and Unlimited Salt Cave 15-day updates. Called every 30 min by the GitHub
 // Actions workflow .github/workflows/notification-reminders.yml (Vercel's own
 // cron is once a day on the Hobby plan — too coarse for a 12-hour reminder).
 // Authenticated with CRON_SECRET as a Bearer token. ?dryRun=1 lists what
@@ -15,11 +15,13 @@ export async function GET(req) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
   const dryRun = new URL(req.url).searchParams.get('dryRun') === '1';
-  const { runBookingReminders, runWalletExpiryReminders } = await import('@/lib/reminders');
+  const { runBookingReminders, runWalletExpiryReminders, runUnlimitedMembershipUpdates } = await import('@/lib/reminders');
   const out = { ok: true, dryRun };
   try { out.bookingReminders = await runBookingReminders({ dryRun }); }
   catch (e) { out.ok = false; out.bookingRemindersError = String(e?.message || e); }
   try { out.walletExpiryReminders = await runWalletExpiryReminders({ dryRun }); }
   catch (e) { out.ok = false; out.walletExpiryRemindersError = String(e?.message || e); }
+  try { out.unlimitedMembershipUpdates = await runUnlimitedMembershipUpdates({ dryRun }); }
+  catch (e) { out.ok = false; out.unlimitedMembershipUpdatesError = String(e?.message || e); }
   return NextResponse.json(out, { status: out.ok ? 200 : 500 });
 }
