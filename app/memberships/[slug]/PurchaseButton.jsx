@@ -56,6 +56,11 @@ export default function PurchaseButton({ plan, initialCustomer }) {
         body: JSON.stringify({ planId: plan.id }),
       });
       const orderJson = await orderRes.json();
+      if (orderRes.status === 403 && orderJson.error === 'first_visit_required') {
+        toast.error(orderJson.message);
+        setLoading(false);
+        return;
+      }
       if (!orderRes.ok) throw new Error(orderJson.error || 'order_failed');
 
       if (typeof window.Razorpay !== 'function') throw new Error('checkout_not_ready');

@@ -1,994 +1,518 @@
-'use client';
-
-import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight, ArrowUpRight, Wind, Moon, Dumbbell, Activity, Heart,
-  Infinity as InfinityIcon, Sun, Users, Star, Sparkles, ChevronDown,
-  MessageCircle, Check, Phone, ShieldCheck, Droplets, Award, MapPin, Clock,
-  BadgeCheck, Gift, Building2, ChevronRight, Loader2,
+  ArrowRight, ArrowUpRight, Clock, Gift, MapPin, MessageCircle, Phone, Sparkles, Building2,
 } from 'lucide-react';
-import { cn } from '@/components/ss/utils';
-import {
-  TopNav, SiteFooter, StickyBookingBar, AnnouncementBar, WhatsAppFab, useRise,
-} from '@/components/site/shell';
+import { TopNav, SiteFooter, StickyBookingBar, WhatsAppFab } from '@/components/site/shell';
 import GiftCardPreview from '@/components/site/gift-card-preview';
+import { RatingBadges } from '@/components/site/rating-badges';
+import Reveal from '@/components/site/home/Reveal';
+import PackagesShowcase from '@/components/site/home/PackagesShowcase';
+import CorporateEnquiry from '@/components/site/home/CorporateEnquiry';
+import SaltNotes from '@/components/site/home/SaltNotes';
+import { loadTherapyMeta, pricedPackages } from '@/lib/priced-packages';
+import { REVIEWS as COUPLE_REVIEWS } from '@/app/couple-float/content';
+import floatPage from '@/lib/landing-pages/sensory-deprivation-tank';
+import saltPage from '@/lib/landing-pages/salt-therapy';
+import saunaPage from '@/lib/landing-pages/far-infrared-sauna';
+import icePage from '@/lib/landing-pages/ice-cold-plunge';
+import lightPage from '@/lib/landing-pages/red-light-therapy';
+import contrastPage from '@/lib/landing-pages/contrast-therapy';
 
-/* Homepage content ------------------------------------------------------- */
+// Home page. Everything on it is real: photos from the therapy landing pages,
+// prices from the live therapy catalog and package engine,
+// and reviews guests left on Google / TripAdvisor.
+export const revalidate = 300;
 
-const IMG = {
-  hero:     'https://images.unsplash.com/photo-1580291339839-e2d207553b81?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHw0fHxtaW5pbWFsaXN0JTIwcG9vbHxlbnwwfHx8d2hpdGV8MTc4MzUxMjI5Mnww&ixlib=rb-4.1.0&q=85&w=2400&h=1600&fit=crop',
-  featured: 'https://images.unsplash.com/photo-1615529328331-f8917597711f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwxfHx3YXRlciUyMHN1cmZhY2V8ZW58MHx8fHdoaXRlfDE3ODM1MTIyNzN8MA&ixlib=rb-4.1.0&q=85&w=1600&h=1200&fit=crop',
-  j1:       'https://images.unsplash.com/photo-1609940170579-60f916a78e56?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwyfHxtb3JuaW5nJTIwYmVkfGVufDB8fHx3aGl0ZXwxNzgzNTEyMjgyfDA&ixlib=rb-4.1.0&q=85&w=1200&h=800&fit=crop',
-  j2:       'https://images.unsplash.com/photo-1486382630970-831dcf080d6f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwxfHxoYW5kcyUyMHJlY292ZXJ5fGVufDB8fHx3aGl0ZXwxNzgzNTEyMjgyfDA&ixlib=rb-4.1.0&q=85&w=1200&h=800&fit=crop',
-  j3:       'https://images.unsplash.com/photo-1635425291333-8484fc42dc13?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwyfHxjb3VwbGUlMjBzaWxob3VldHRlfGVufDB8fHx3aGl0ZXwxNzgzNTEyMjczfDA&ixlib=rb-4.1.0&q=85&w=1200&h=800&fit=crop',
-  corp:     'https://images.unsplash.com/photo-1486382630970-831dcf080d6f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwxfHxoYW5kcyUyMHJlY292ZXJ5fGVufDB8fHx3aGl0ZXwxNzgzNTEyMjgyfDA&ixlib=rb-4.1.0&q=85&w=1200&h=800&fit=crop',
+export const metadata = {
+  title: { absolute: 'Salt World · Float, Salt Cave, Sauna, Ice Plunge & Red Light in Bengaluru' },
+  description: 'Salt World, HSR Layout, Bengaluru: Asia’s largest float tank, a natural salt cave, far infrared sauna, ice cold plunge, red light therapy and hot & cold contrast. Solo or couple. Book online.',
+  alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/` },
 };
 
-const OUTCOMES = [
-  { slug: 'stress-relief',        icon: Wind,         title: 'Stress Relief',        line: 'Forty-five quiet minutes back to yourself.', dur: '45 min', from: 1499, cadence: '2×/wk · 4 wks' },
-  { slug: 'sleep-mental-clarity', icon: Moon,         title: 'Sleep & Clarity',      line: 'Deeper nights, a quieter mind.',             dur: '60 min', from: 1999, cadence: '1–2×/wk · 4 wks' },
-  { slug: 'muscle-recovery',      icon: Dumbbell,     title: 'Performance & Recovery', line: 'Faster reset for athletes and weekenders.', dur: '90 min', from: 2499, cadence: '1–2×/wk' },
-  { slug: 'pain-relief',          icon: Activity,     title: 'Pain Relief',           line: 'Gentle, drug-free relief for chronic pain.', dur: '75 min', from: 2199, cadence: '2×/wk · 6 wks' },
-  { slug: 'couple-activities',    icon: Heart,        title: 'Couple Activities',    line: 'A shared wellness date, done right.',        dur: '90 min', from: 2999, cadence: 'On request' },
-  { slug: 'longevity',            icon: InfinityIcon, title: 'Longevity',            line: 'Small habits, compounded over years.',       dur: '75 min', from: 1999, cadence: '1–2×/wk' },
-  { slug: 'skin-rejuvenation',    icon: Sun,          title: 'Skin & Glow',          line: 'Red-light protocols for glow and repair.',   dur: '60 min', from: 1799, cadence: '2×/wk · 6 wks' },
-  { slug: 'detox-circulation',    icon: Droplets,     title: 'Detox & Circulation',  line: 'Sweat it out, flow it forward.',             dur: '75 min', from: 1799, cadence: '1–2×/wk' },
-  { slug: 'unique-experience',    icon: Sparkles,     title: 'Just Curious',         line: 'All five therapies, one guided journey.',    dur: '2.5–3 hr', from: 2499, cadence: 'One-time' },
-  { slug: 'corporate-wellness',   icon: Users,        title: 'Corporate Wellness',   line: 'Programmes for teams that ship.',            dur: 'Custom', from: null, cadence: 'Cohort' },
-];
-
-const REVIEWS = [
-  { quote: "The team knows me by name. Sunday sessions have become non-negotiable.",          author: 'Rohan Menon',    role: 'Product Manager · Koramangala' },
-  { quote: "My five-year-old\u2019s inhaler use is down to almost zero. This place is real.", author: 'Priya Nair',     role: 'Parent · Indiranagar' },
-  { quote: "I sleep the same night as my session. I don\u2019t know a faster reset.",          author: 'Sneha Kulkarni', role: 'Founder · HSR Layout' },
-];
-
-const JOURNAL = [
-  { slug: 'four-weeks-to-deeper-sleep',   cat: 'Better Sleep',      title: 'Four weeks to deeper sleep',                   excerpt: 'A short, evidence-led protocol you can start this Sunday.',       img: IMG.j1, date: 'Jun 2026' },
-  { slug: 'what-actually-helps-recovery', cat: 'Muscle Recovery',   title: 'What actually helps recovery',                 excerpt: 'A running-club member breaks down the stack that worked for her.', img: IMG.j2, date: 'May 2026' },
-  { slug: 'the-quiet-date-night',         cat: 'Couple Activities', title: 'The quiet date night you\u2019ve been missing', excerpt: 'Ninety minutes together, without a phone in sight.',              img: IMG.j3, date: 'May 2026' },
-];
-
 const WHATSAPP = 'https://wa.me/917687878793';
-const PHONE = '+917687878793';
+const PHONE = '+91 76878 78793';
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=Salt+World+HSR+Layout+Bengaluru';
+const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
-const inr = (n) => (typeof n === 'number' ? '\u20B9' + n.toLocaleString('en-IN') : '');
+const EXPERIENCES = [
+  { page: floatPage, name: 'Float', img: '/home/float.webp', line: 'Asia’s largest float tank. 800 kg of Epsom salt, no light, no sound, no gravity.' },
+  { page: saltPage, name: 'Salt Cave', img: '/home/salt-cave.webp', line: 'Breathe dry, pure salt air for clearer lungs and calmer skin. Kids from 6 months.' },
+  { page: saunaPage, name: 'Infrared Sauna', img: '/home/sauna.webp', line: 'Gentle heat that warms you, not the air, for a deep, cleansing sweat.' },
+  { page: icePage, name: 'Ice Cold Plunge', img: '/home/ice.webp', pos: 'center 85%', line: '10–15°C water, fully guided. Less soreness, sharper focus.' },
+  { page: lightPage, name: 'Red Light', img: '/home/red-light.webp', line: 'Full-body red and near-infrared light. Clearer skin, faster recovery, no UV.' },
+  { page: contrastPage, name: 'Hot & Cold Contrast', img: '/home/contrast.webp', line: 'Sauna, then ice. A natural pump for your circulation.' },
+];
 
-/* ------------------------------------------------------------------ */
-/* Small primitives                                                    */
-/* ------------------------------------------------------------------ */
+const GOALS = [
+  { feel: 'breathe easier', exp: 'Salt Cave', href: '/salt-therapy' },
+  { feel: 'switch off completely', exp: 'Float', href: '/sensory-deprivation-tank' },
+  { feel: 'recover faster', exp: 'Hot & Cold Contrast', href: '/contrast-therapy' },
+  { feel: 'wake up my body', exp: 'Ice Cold Plunge', href: '/ice-cold-plunge' },
+  { feel: 'glow', exp: 'Red Light', href: '/red-light-therapy' },
+  { feel: 'sweat it out', exp: 'Infrared Sauna', href: '/far-infrared-sauna' },
+];
 
-function GoogleG({ className = 'h-3.5 w-3.5' }) {
-  return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.4 30.32 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24s.92 7.54 2.56 10.78l7.97-6.19z"/>
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-    </svg>
-  );
+/** Durations and the lowest solo price for a therapy, from the catalog. */
+function therapyFacts(t) {
+  if (!t) return { from: null, duration: '' };
+  const opts = Array.isArray(t.durationOptions) ? t.durationOptions : [];
+  const solo = opts.map((o) => Number(o.priceSingle)).filter(Boolean);
+  const from = solo.length ? Math.min(...solo) : Number(t.defaultPrice) || null;
+  const duration = opts.length ? opts.map((o) => o.label || `${o.durationMin} min`).join(' / ') : (t.durationMin ? `${t.durationMin} min` : '');
+  return { from, duration };
 }
 
-function TrustBar({ inverted = false }) {
-  const base = inverted ? 'text-white/85' : 'text-foreground/75';
-  const sep = inverted ? 'text-white/30' : 'text-foreground/25';
+const Eyebrow = ({ children, light = false }) => (
+  <div className={`rise text-[11px] uppercase tracking-[0.22em] font-semibold ${light ? 'text-white/60' : 'text-muted-foreground'}`}>{children}</div>
+);
+
+export default async function HomePage() {
+  const meta = await loadTherapyMeta();
+
+  const experiences = EXPERIENCES.map((e) => ({ ...e, ...therapyFacts(meta[e.page.therapy]) }));
+  const lowest = Math.min(...experiences.map((e) => e.from).filter(Boolean));
+  const popular = pricedPackages(meta, (p) => p.popular);
+  const solo = popular.filter((p) => p.mode === 'solo' && p.therapies.length > 1).slice(0, 4);
+  const couple = popular.filter((p) => p.mode === 'couple' && p.therapies.length > 1).slice(0, 4);
+  const coupleFloat = meta['float-therapy']?.durationOptions?.[0]?.priceCouple;
+
+  const reviews = [
+    ...COUPLE_REVIEWS.map((r) => ({ quote: r.quote, author: r.author, meta: r.source })),
+    ...(saltPage.reviews || []).map((r) => ({ quote: r.quote, author: r.author, meta: 'Salt Cave guest' })),
+  ];
+  const [featured, ...moreReviews] = [reviews[2], ...reviews.filter((_, i) => i !== 2)];
+
   return (
-    <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px]', base)}>
-      <div className="inline-flex items-center gap-1.5">
-        <GoogleG />
-        <span className="font-semibold">4.9</span>
-        <span className={inverted ? 'text-white/70' : 'text-foreground/60'}>· 487 Google reviews</span>
-      </div>
-      <span className={sep}>·</span>
-      <div className="inline-flex items-center gap-1.5">
-        <BadgeCheck className="h-3.5 w-3.5" />
-        <span>8 years in HSR · 1,200 members</span>
-      </div>
-      <span className={cn(sep, 'hidden md:inline')}>·</span>
-      <div className="hidden md:inline-flex items-center gap-1.5">
-        <Clock className="h-3.5 w-3.5" />
-        <span>Sessions from 45 min · {inr(1499)}</span>
-      </div>
-    </div>
-  );
-}
+    <div className="min-h-screen bg-background">
+      <TopNav transparentHero />
 
-/* ------------------------------------------------------------------ */
-/* 1. Hero                                                             */
-/* ------------------------------------------------------------------ */
+      <main>
+        {/* 1 · Hero ------------------------------------------------------ */}
+        <section className="relative md:min-h-[100svh] md:flex md:flex-col overflow-hidden bg-[#0b1a1f] text-white">
+          <div className="relative md:hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/home/hero-mobile.webp" alt="A couple floating in the Salt World float tank" className="block w-full aspect-[4/3] object-cover" fetchPriority="high" />
+            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/50 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b1a1f] to-transparent" />
+          </div>
+          {/* Desktop: a soft blurred copy of the photo fills the whole hero, and the
+              sharp photo sits on the right, fading into it, so the couple stays
+              clear of the headline on any screen width. */}
+          <div className="hidden md:block absolute inset-0 overflow-hidden" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/home/hero.webp" alt="" className="h-full w-full object-cover object-left scale-110 blur-2xl opacity-70" />
+          </div>
+          <div className="hidden md:block absolute inset-y-0 right-0 w-[72%] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40%)]" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/home/hero.webp" alt="" className="h-full w-full object-cover object-center anim-kenburns" fetchPriority="high" />
+          </div>
+          <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0b1a1f]/70 via-[#0b1a1f]/30 to-transparent" />
+          <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0b1a1f]/85 via-transparent to-[#0b1a1f]/25" />
 
-function Hero() {
-  return (
-    <section className="relative h-[100svh] min-h-[680px] w-full overflow-hidden">
-      <img
-        src={IMG.hero}
-        alt="A quiet, sun-lit pool in the Salt World sanctuary"
-        className="absolute inset-0 h-full w-full object-cover anim-kenburns"
-        fetchPriority="high" loading="eager"
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-black/55" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-transparent to-transparent" />
-
-      <div className="relative z-10 h-full flex flex-col">
-        <div className="flex-1 flex items-center">
-          <div className="max-w-[1240px] mx-auto px-5 md:px-8 w-full">
-            <div className="max-w-[760px]">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white/90">
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'hsl(var(--aurora))' }} />
-                Bengaluru · Est. 2017
+          <div className="relative flex-1 flex items-end md:items-center">
+            <div className="w-full max-w-[1240px] mx-auto px-5 md:px-8 pt-2 pb-10 md:pt-36 md:pb-16">
+              <div className="max-w-[700px]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur px-3 py-1 text-[11px] uppercase tracking-[0.2em] font-semibold">
+                  <Sparkles className="h-3 w-3" /> HSR Layout · Bengaluru
+                </div>
+                <h1 className="mt-5 font-serif text-[50px] md:text-[92px] leading-[0.95] tracking-tight">
+                  Float. Breathe.<br /><em className="italic font-normal text-[#9fe3dc]">Restore.</em>
+                </h1>
+                <p className="mt-6 text-[16px] md:text-[18.5px] leading-8 text-white/80 max-w-[560px]">
+                  Six science-backed experiences under one roof: salt cave, float, infrared sauna, ice plunge,
+                  red light and hot &amp; cold contrast. Come for an hour, or stay for the day.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Link href="/book" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-white/90 transition-colors">
+                    Book a session{Number.isFinite(lowest) ? ` · from ${inr(lowest)}` : ''} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <a href="#experiences" className="h-12 px-6 rounded-full border border-white/35 text-white text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-white/10 transition-colors">
+                    Explore experiences
+                  </a>
+                </div>
+                <RatingBadges tone="dark" className="mt-7" />
               </div>
+            </div>
+          </div>
 
-              <h1 className="mt-6 font-serif text-white text-[44px] md:text-[76px] leading-[0.98] tracking-tight text-balance">
-                What brings you<br />here today?
-              </h1>
+          <div className="relative border-t border-white/10 bg-[#0b1a1f]/60 backdrop-blur-md">
+            <dl className="max-w-[1240px] mx-auto px-5 md:px-8 grid grid-cols-2 md:grid-cols-4">
+              {[
+                ['Asia’s largest', 'float tank'],
+                ['800 kg', 'of Epsom salt in our float tank'],
+                ['Kids welcome', 'in the salt cave from 6 months'],
+                ['Open daily', '6:00 AM – 9:00 PM'],
+              ].map(([k, v], i) => (
+                <div key={k} className={`py-5 md:py-7 ${i % 2 ? 'pl-5 md:pl-8 border-l border-white/10' : i ? 'md:pl-8 md:border-l md:border-white/10' : ''} ${i > 1 ? 'border-t border-white/10 md:border-t-0' : ''}`}>
+                  <dt className="font-serif text-[22px] md:text-[28px] leading-none tracking-tight">{k}</dt>
+                  <dd className="mt-2 text-[12.5px] text-white/60">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
 
-              <p className="mt-5 text-white/85 text-[16px] md:text-[18px] leading-8 max-w-[540px]">
-                A wellness sanctuary built around the outcome you want &mdash; deeper sleep,
-                a quieter mind, a body that recovers faster. No treatment menus, no upsells.
-                Just the quiet forty-five minutes you came for.
+        {/* 2 · Experiences ---------------------------------------------- */}
+        <Reveal id="experiences" className="py-20 md:py-28 scroll-mt-16">
+          <div className="max-w-[1240px] mx-auto px-5 md:px-8">
+            <div className="flex items-end justify-between flex-wrap gap-6">
+              <div className="max-w-[640px]">
+                <Eyebrow>The experiences</Eyebrow>
+                <h2 className="rise mt-3 font-serif text-[40px] md:text-[60px] leading-[1] tracking-tight">Six ways <em className="italic font-normal">to reset.</em></h2>
+                <p className="rise mt-5 text-[15.5px] leading-8 text-muted-foreground max-w-[540px]">
+                  Each one works on its own, and they work even better together. Every session, solo or couple, ends with a freshly made drink.
+                </p>
+              </div>
+              <Link href="/pricing" className="rise inline-flex items-center gap-1.5 text-[14px] font-semibold hover:gap-2.5 transition-all">
+                All prices <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-3 lg:auto-rows-[310px] gap-4">
+              {experiences.map((e, i) => (
+                <article key={e.page.slug}
+                  className={`rise group relative overflow-hidden rounded-[28px] bg-[#0b1a1f] text-white min-h-[380px] lg:min-h-0 ${i === 0 ? 'md:col-span-2 lg:row-span-2' : ''}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={e.img} alt={`${e.name} at Salt World`} loading={i < 3 ? 'eager' : 'lazy'}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.05]" style={e.pos ? { objectPosition: e.pos } : undefined} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b1a1f] via-[#0b1a1f]/60 to-[#0b1a1f]/0" />
+                  <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0b1a1f]/80 to-transparent" />
+                  <Link href={`/${e.page.slug}`} className="absolute inset-0 z-10" aria-label={`Discover ${e.name}`} />
+                  <div className="absolute inset-x-0 bottom-0 p-6 md:p-7 flex flex-col">
+                    <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-white/70 font-semibold">
+                      {e.duration && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{e.duration}</span>}
+                      {e.from && <><span className="text-white/30">·</span><span>From {inr(e.from)}</span></>}
+                    </div>
+                    <h3 className={`mt-2 font-serif tracking-tight leading-[1.02] ${i === 0 ? 'text-[38px] md:text-[54px]' : 'text-[30px]'}`}>{e.name}</h3>
+                    <p className={`mt-2 text-white/75 leading-6 ${i === 0 ? 'text-[15px] max-w-[440px]' : 'text-[13.5px]'}`}>{e.line}</p>
+                    <div className="relative z-20 mt-5 flex items-center gap-2">
+                      <Link href={`/book?therapy=${e.page.therapy}`} className="h-10 px-4 rounded-full bg-white text-[#0b1a1f] text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-white/90">
+                        Book <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                      <span className="h-10 px-4 rounded-full border border-white/30 text-[13px] font-semibold inline-flex items-center gap-1.5 pointer-events-none group-hover:bg-white/10 transition-colors">
+                        Discover <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* 3 · Goals ---------------------------------------------------- */}
+        <Reveal className="py-20 md:py-28 bg-card border-y border-border">
+          <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-20">
+            <div>
+              <Eyebrow>Not sure where to start?</Eyebrow>
+              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Start with how you <em className="italic font-normal">want to feel.</em></h2>
+              <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[420px]">
+                Pick a feeling and we&rsquo;ll show you the experience made for it. Still unsure? Message us and our team will help you choose.
+              </p>
+              <a href={`${WHATSAPP}?text=${encodeURIComponent('Hi! Can you help me choose an experience at Salt World?')}`} target="_blank" rel="noreferrer"
+                className="rise mt-7 h-11 px-5 rounded-full border border-border bg-background text-[13.5px] font-semibold inline-flex items-center gap-2 hover:bg-muted transition-colors">
+                <MessageCircle className="h-4 w-4" /> Help me choose
+              </a>
+              <figure className="rise mt-10 hidden lg:block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/home/kids-salt-cave.webp" alt="Children playing in the Salt World kids salt cave" loading="lazy" className="w-full aspect-[4/3] object-cover rounded-[24px]" />
+                <figcaption className="mt-3 text-[12.5px] text-muted-foreground">Kids are welcome in the salt cave from 6 months, with a parent.</figcaption>
+              </figure>
+            </div>
+            <ul className="border-t border-border">
+              {GOALS.map((g) => (
+                <li key={g.feel} className="rise border-b border-border">
+                  <Link href={g.href} className="group flex items-center justify-between gap-6 py-5 md:py-6">
+                    <span className="font-serif text-[26px] md:text-[38px] leading-tight tracking-tight">
+                      <span className="text-muted-foreground/70">I want to </span>
+                      <em className="italic font-normal transition-colors group-hover:text-brand">{g.feel}</em>
+                    </span>
+                    <span className="shrink-0 inline-flex items-center gap-3 text-[12.5px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                      <span className="hidden sm:inline">{g.exp}</span>
+                      <span className="h-10 w-10 rounded-full border border-border inline-flex items-center justify-center transition-all group-hover:bg-foreground group-hover:text-background group-hover:border-foreground">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+
+        {/* 4 · Couple float -------------------------------------------- */}
+        <Reveal className="relative overflow-hidden bg-[#0b1a1f] text-white">
+          <div className="grid lg:grid-cols-2 items-stretch">
+            <div className="relative min-h-[340px] lg:min-h-[640px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home/couple-float.webp" alt="A couple floating together at Salt World" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-b lg:bg-gradient-to-r from-transparent via-transparent to-[#0b1a1f]" />
+            </div>
+            <div className="relative flex items-center">
+              <div className="px-5 md:px-12 lg:px-16 py-14 lg:py-20 max-w-[600px]">
+                <Eyebrow light>For two</Eyebrow>
+                <h2 className="rise mt-3 font-serif text-[42px] md:text-[64px] leading-[0.98] tracking-tight">Float <em className="italic font-normal text-[#9fe3dc]">together.</em></h2>
+                <p className="rise mt-5 text-[15.5px] md:text-[16.5px] leading-8 text-white/75">
+                  A private float room built for two, in Asia&rsquo;s largest float tank. Weightless, quiet, side by side.
+                  Add a cake, flowers or a bottle of bath salts and make it the date they remember.
+                </p>
+                <ul className="rise mt-6 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[13.5px] text-white/80">
+                  {['Private room & shower', '60 or 90 minutes', 'Freshly made drinks', 'Celebration add-ons'].map((x) => (
+                    <li key={x} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#9fe3dc]" />{x}</li>
+                  ))}
+                </ul>
+                <div className="rise mt-8 flex flex-wrap items-center gap-3">
+                  <Link href="/couple-float" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/90">
+                    Plan a couple float{coupleFloat ? ` · ${inr(coupleFloat)}` : ''} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link href="/gifts" className="h-12 px-6 rounded-full border border-white/35 text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/10">
+                    <Gift className="h-4 w-4" /> Gift it
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* 5 · Packages ------------------------------------------------- */}
+        {(solo.length > 0 || couple.length > 0) && (
+          <Reveal className="py-20 md:py-28">
+            <div className="max-w-[1240px] mx-auto px-5 md:px-8">
+              <div className="flex items-end justify-between flex-wrap gap-6">
+                <div className="max-w-[640px]">
+                  <Eyebrow>Packages</Eyebrow>
+                  <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Make a <em className="italic font-normal">day of it.</em></h2>
+                  <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[520px]">
+                    Our most-loved combinations, priced for less than booking each one separately.
+                  </p>
+                </div>
+                <Link href="/pricing" className="rise inline-flex items-center gap-1.5 text-[14px] font-semibold hover:gap-2.5 transition-all">
+                  See every package <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+              <div className="rise mt-10">
+                <PackagesShowcase solo={solo} couple={couple} />
+              </div>
+            </div>
+          </Reveal>
+        )}
+
+        {/* 6 · Your visit ---------------------------------------------- */}
+        <Reveal className="py-20 md:py-28 bg-card border-y border-border">
+          <div className="max-w-[1240px] mx-auto px-5 md:px-8">
+            <div className="max-w-[640px]">
+              <Eyebrow>Your visit</Eyebrow>
+              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Simple, <em className="italic font-normal">from start to finish.</em></h2>
+            </div>
+            <ol className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-px rounded-[28px] overflow-hidden border border-border bg-border">
+              {[
+                ['Choose', 'Pick an experience or a package, solo or couple, and a time that suits you. It takes a minute online.'],
+                ['Arrive', 'Our team welcomes you and walks you through everything. First time? We’ll explain how it works.'],
+                ['Unwind', 'Clean, private rooms with a shower. Towels, shampoo, body wash and earplugs are all provided.'],
+                ['Sip & reset', 'Every session ends with a freshly made drink, so you can ease back into your day.'],
+              ].map(([t, b], i) => (
+                <li key={t} className="rise bg-background p-7 md:p-8">
+                  <div className="font-serif text-[44px] leading-none tracking-tight text-brand/80">0{i + 1}</div>
+                  <div className="mt-6 font-serif text-[24px] tracking-tight">{t}</div>
+                  <p className="mt-2 text-[14px] leading-7 text-muted-foreground">{b}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="rise mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/book" className="h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-foreground/90">
+                Book your visit <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/contact" className="h-11 px-5 rounded-full border border-border text-[14px] font-semibold inline-flex items-center hover:bg-muted">
+                Ask a question
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* 7 · Memberships: earned after a first visit, no prices here --- */}
+        <Reveal className="py-20 md:py-28">
+          <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            <div>
+              <Eyebrow>Memberships</Eyebrow>
+              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Make it <em className="italic font-normal">a habit.</em></h2>
+              <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[460px]">
+                Membership is for guests who already know the feeling. Come in once, find the experience that’s yours, and we’ll open the door to unlimited salt cave access and session packs.
               </p>
 
-              {/* Outcome chips */}
-              <div className="mt-8 flex flex-wrap gap-2.5">
+              <ol className="mt-9">
                 {[
-                  { label: 'I\u2019m stressed',      href: '/outcomes/stress-relief' },
-                  { label: 'I want better sleep',    href: '/outcomes/sleep-mental-clarity' },
-                  { label: 'I need recovery',         href: '/outcomes/muscle-recovery' },
-                  { label: 'Gift someone',            href: '/gifts' },
-                ].map((chip) => (
-                  <Link
-                    key={chip.label} href={chip.href}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 backdrop-blur px-4 h-10 text-[13.5px] text-white hover:bg-white/20 hover:border-white/40 transition-colors"
-                  >
-                    {chip.label} <ArrowRight className="h-3.5 w-3.5 opacity-70" />
-                  </Link>
+                  { t: 'Book your first visit', d: 'Any experience, solo or together.' },
+                  { t: 'Find your ritual', d: 'Float, salt, heat or cold. Notice what your body enjoys.' },
+                  { t: 'Unlock membership', d: 'After your first visit, memberships and session packs open up for you.' },
+                ].map((s, i) => (
+                  <li key={s.t} className="rise relative flex gap-5 pb-7 last:pb-0">
+                    {i < 2 && <span aria-hidden="true" className="absolute left-[19px] top-10 bottom-0 w-px bg-border" />}
+                    <span className={`relative z-10 h-10 w-10 shrink-0 rounded-full grid place-items-center text-[13px] font-semibold ${i === 2 ? 'bg-foreground text-background' : 'bg-background border border-border text-foreground'}`}>
+                      {i === 2 ? <Sparkles className="h-4 w-4" /> : `0${i + 1}`}
+                    </span>
+                    <div className="pt-1.5">
+                      <p className="font-serif text-[21px] leading-tight tracking-tight">{s.t}</p>
+                      <p className="mt-1 text-[14px] leading-6 text-muted-foreground">{s.d}</p>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
 
-              {/* Primary CTAs — the CRO move */}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/book"
-                  className="inline-flex items-center gap-2 h-12 px-6 rounded-full font-semibold text-[14.5px] transition-all hover:brightness-110"
-                  style={{ background: 'hsl(var(--aurora))', color: 'hsl(var(--aurora-foreground))' }}
-                >
-                  Book a session <ArrowRight className="h-4 w-4" />
+              <div className="rise mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href="/book" className="h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-foreground/90">
+                  Book your first visit <ArrowRight className="h-4 w-4" />
                 </Link>
-                <a
-                  href={WHATSAPP} target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-white/30 bg-white/10 backdrop-blur text-white font-medium text-[14px] hover:bg-white/20 transition-colors"
-                >
-                  <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
+                <Link href="/memberships" className="text-[14px] font-semibold underline underline-offset-4 decoration-border hover:decoration-foreground">
+                  Been here before? See memberships
+                </Link>
+              </div>
+            </div>
+
+            <div className="rise relative">
+              <div className="relative aspect-[4/5] md:aspect-[5/4] lg:aspect-[4/5] overflow-hidden rounded-[28px]">
+                <img src="/home/membership.webp" alt="A guest floating alone in the Salt World float pool" loading="lazy"
+                  className="h-full w-full object-cover object-[78%_center] transition-transform duration-1000 hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b1a1f]/80 via-[#0b1a1f]/10 to-transparent" />
+                <div className="absolute left-5 right-5 bottom-5 md:left-7 md:right-auto md:bottom-7 md:max-w-[340px] rounded-[20px] bg-white/12 backdrop-blur-md border border-white/20 p-5 text-white">
+                  <p className="text-[10.5px] uppercase tracking-[0.2em] font-semibold text-[#9fe3dc]">Members only</p>
+                  <p className="mt-2 font-serif text-[22px] leading-snug">Your first visit is the key.</p>
+                  <p className="hidden md:block mt-1.5 text-[13px] leading-6 text-white/75">Once you’ve floated, sat in the salt or braved the plunge, membership is yours to choose.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* 8 · Reviews ------------------------------------------------- */}
+        <Reveal className="py-20 md:py-28 bg-[#0b1a1f] text-white">
+          <div className="max-w-[1240px] mx-auto px-5 md:px-8">
+            <div className="flex items-end justify-between flex-wrap gap-6">
+              <div>
+                <Eyebrow light>In their words</Eyebrow>
+                <h2 className="rise mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight">Loved by our guests.</h2>
+              </div>
+              <RatingBadges tone="dark" className="rise" />
+            </div>
+            <figure className="rise mt-8 max-w-[980px]">
+              <blockquote className="font-serif text-[30px] md:text-[48px] leading-[1.15] tracking-tight text-balance">&ldquo;{featured.quote}&rdquo;</blockquote>
+              <figcaption className="mt-6 text-[14px] text-white/60"><span className="text-white font-semibold">{featured.author}</span> · {featured.meta}</figcaption>
+            </figure>
+            <div className="mt-14 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-3 gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [scrollbar-width:none]">
+              {moreReviews.slice(0, 6).map((r) => (
+                <figure key={r.author} className="rise snap-start shrink-0 w-[82%] sm:w-[60%] md:w-auto rounded-[24px] border border-white/10 bg-white/[0.04] p-6 flex flex-col">
+                  <blockquote className="text-[14.5px] leading-7 text-white/85 flex-1">&ldquo;{r.quote}&rdquo;</blockquote>
+                  <figcaption className="mt-5 pt-4 border-t border-white/10 text-[12.5px] text-white/55"><span className="text-white font-semibold">{r.author}</span> · {r.meta}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* 9 · Gifts --------------------------------------------------- */}
+        <Reveal className="py-20 md:py-28 overflow-hidden">
+          <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+            <div className="order-2 md:order-1">
+              <Eyebrow>Gift cards</Eyebrow>
+              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">The gift of <em className="italic font-normal">an hour off.</em></h2>
+              <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[460px]">
+                Birthdays, anniversaries, a thank-you, or just because. Choose an experience or an amount, pick a design and send it by email or WhatsApp.
+              </p>
+              <div className="rise mt-8 flex flex-wrap items-center gap-3">
+                <Link href="/gifts" className="h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-foreground/90">
+                  Send a gift <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a href={`${WHATSAPP}?text=${encodeURIComponent('Hi! I’d like to send a Salt World gift.')}`} target="_blank" rel="noreferrer"
+                  className="h-11 px-5 rounded-full border border-border text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-muted">
+                  <MessageCircle className="h-4 w-4" /> Gift on WhatsApp
                 </a>
               </div>
-
-              {/* Trust bar */}
-              <div className="mt-8">
-                <TrustBar inverted />
-              </div>
             </div>
-          </div>
-        </div>
-
-        <div className="pb-8 flex items-center justify-center text-white/70 text-[11px] uppercase tracking-[0.2em]">
-          <div className="flex items-center gap-2">Scroll <ChevronDown className="h-3 w-3 animate-bounce" /></div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 2. Outcome Selector                                                 */
-/* ------------------------------------------------------------------ */
-
-function OutcomeSelector() {
-  const ref = useRef(null);
-  useRise(ref);
-  return (
-    <section ref={ref} className="relative py-24 md:py-32 bg-background">
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="max-w-[720px]">
-          <div className="rise text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Begin with the outcome</div>
-          <h2 className="rise font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight mt-3 text-balance">
-            We don&rsquo;t sell therapies.<br />
-            <span className="italic text-brand">We sell outcomes.</span>
-          </h2>
-          <p className="rise mt-5 text-[15.5px] md:text-[16px] leading-8 text-muted-foreground max-w-[560px]">
-            Tell us how you want to feel &mdash; and we&rsquo;ll sequence the right therapies (float, salt,
-            infrared, cold plunge, red-light) into a single session, held at a rhythm you&rsquo;ll actually keep.
-          </p>
-          <div className="rise mt-6 text-[13px] text-muted-foreground">
-            Already know the therapy you want?{' '}
-            <Link href="/therapies" className="font-semibold text-foreground underline underline-offset-[3px] decoration-brand/40 hover:decoration-brand transition-colors">
-              Book by therapy instead <ArrowRight className="inline h-3 w-3 align-middle" />
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          {OUTCOMES.map((o) => (
-            <div
-              key={o.slug}
-              className="rise group relative overflow-hidden rounded-2xl border border-border bg-card p-5 md:p-6 min-h-[212px] md:min-h-[236px] flex flex-col justify-between hover:border-foreground/40 hover:-translate-y-0.5 transition-all duration-300"
-            >
-              <Link href={`/outcomes/${o.slug}`} className="absolute inset-0 z-0" aria-label={o.title} />
-              <div className="flex items-start justify-between relative z-10 pointer-events-none">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                  <o.icon className="h-4 w-4" />
+            <div className="order-1 md:order-2 rise">
+              <div className="relative flex items-center justify-center min-h-[300px] md:min-h-[420px]">
+                <div className="absolute inset-0 rounded-[40px]" style={{ background: 'radial-gradient(circle at 50% 50%, hsl(var(--brand) / 0.12), transparent 65%)' }} />
+                <div className="absolute -rotate-[8deg] -translate-x-10 -translate-y-3 opacity-90 hidden sm:block">
+                  <GiftCardPreview designId="bone" amount={5000} occasion="Thank you" size="sm" />
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-              </div>
-
-              <div className="relative z-10 pointer-events-none">
-                <div className="font-serif text-[19px] md:text-[22px] leading-tight tracking-tight text-foreground">{o.title}</div>
-                <div className="mt-1.5 text-[12.5px] md:text-[13px] leading-5 text-muted-foreground text-pretty">{o.line}</div>
-
-                {/* Meta strip */}
-                <div className="mt-3 flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-foreground/60">
-                  <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{o.dur}</span>
-                  {o.from && <><span className="text-foreground/30">·</span><span>From {inr(o.from)}</span></>}
+                <div className="absolute rotate-[6deg] translate-x-12 translate-y-8 opacity-90 hidden sm:block">
+                  <GiftCardPreview designId="driftwood" amount={10000} occasion="Anniversary" size="sm" />
+                </div>
+                <div className="relative z-10">
+                  <GiftCardPreview designId="halite" amount={5000} occasion="Birthday" size="md" />
                 </div>
               </div>
-
-              {/* Inline Book — pointer-events enabled */}
-              <Link
-                href={o.slug === 'corporate-wellness' ? '#corporate' : `/book?outcome=${o.slug}`}
-                className="absolute right-4 bottom-4 z-20 inline-flex items-center gap-1 rounded-full bg-foreground text-background text-[11.5px] font-semibold px-3 h-7 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all"
-              >
-                {o.slug === 'corporate-wellness' ? 'Enquire' : 'Book'} <ArrowRight className="h-3 w-3" />
-              </Link>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 3. First Visit — What happens during your visit                     */
-/* ------------------------------------------------------------------ */
-
-function FirstVisit() {
-  const ref = useRef(null);
-  useRise(ref);
-  const steps = [
-    { n: 1, dur: '5 min',      title: 'Arrive',           body: 'Warm herbal tea on the house. No forms, no queue \u2014 reception has your name.' },
-    { n: 2, dur: '5 min',      title: 'Change & orient',   body: 'Robes, sandals, and a private locker. A one-minute walk-through of what\u2019s ahead.' },
-    { n: 3, dur: '45\u201390 min',  title: 'Your protocol',     body: 'The quiet part. Rooms are pre-assigned and sequenced \u2014 we hold the time so you don\u2019t have to.' },
-    { n: 4, dur: '10 min',     title: 'Lounge',            body: 'Cold water, jasmine tea, and zero pressure to leave. Ride the calm out.' },
-  ];
-  return (
-    <section ref={ref} className="py-24 md:py-32 bg-background">
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="flex items-end justify-between flex-wrap gap-6">
-          <div className="max-w-[640px]">
-            <div className="rise text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Your first visit</div>
-            <h3 className="rise mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-              Exactly what happens<br /><span className="italic">from door to door.</span>
-            </h3>
-            <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground">
-              No treatment jargon, no upsells, no pressure. Just a calm, guided arc &mdash; from the moment you step in to the moment you leave.
-            </p>
           </div>
-          <div className="rise text-[13px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border bg-card">
-              <Clock className="h-3.5 w-3.5" /> Total: 75–90 minutes door-to-door
-            </span>
-          </div>
-        </div>
+        </Reveal>
 
-        <ol className="mt-12 grid grid-cols-1 md:grid-cols-4 gap-3 md:gap-4">
-          {steps.map((s) => (
-            <li key={s.n} className="rise relative rounded-2xl border border-border bg-card p-6 flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <div className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand/10 text-brand text-[13px] font-semibold">{s.n}</div>
-                <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground font-medium">{s.dur}</div>
+        {/* 10 · Teams -------------------------------------------------- */}
+        <Reveal id="corporate" className="py-20 md:py-28 bg-card border-y border-border scroll-mt-16">
+          <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div>
+              <div className="rise inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] font-semibold text-muted-foreground">
+                <Building2 className="h-3.5 w-3.5" /> For teams
               </div>
-              <div>
-                <div className="font-serif text-[20px] tracking-tight text-foreground">{s.title}</div>
-                <p className="mt-1.5 text-[13.5px] leading-6 text-muted-foreground">{s.body}</p>
+              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">A wellness day <em className="italic font-normal">for your team.</em></h2>
+              <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[480px]">
+                Team outings, offsites and corporate gifting, planned around your group. Tell us what you have in mind and we&rsquo;ll put together a proposal.
+              </p>
+            </div>
+            <div className="rise rounded-[28px] border border-border bg-background p-6 md:p-8">
+              <CorporateEnquiry />
+            </div>
+          </div>
+        </Reveal>
+
+        <SaltNotes />
+
+        {/* 11 · Visit us + final CTA ---------------------------------- */}
+        <section className="relative overflow-hidden bg-[#0b1a1f] text-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/home/salt-lounge.webp" alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0b1a1f] via-[#0b1a1f]/80 to-[#0b1a1f]" />
+          <div className="relative max-w-[1240px] mx-auto px-5 md:px-8 py-24 md:py-32">
+            <div className="max-w-[820px]">
+              <div className="text-[11px] uppercase tracking-[0.22em] font-semibold text-white/60">Visit us</div>
+              <h2 className="mt-4 font-serif text-[46px] md:text-[84px] leading-[0.96] tracking-tight">Your quiet hour <em className="italic font-normal text-[#9fe3dc]">is waiting.</em></h2>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <Link href="/book" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-white/90">
+                  Book a session <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a href={WHATSAPP} target="_blank" rel="noreferrer" className="h-12 px-6 rounded-full border border-white/35 text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-white/10">
+                  <MessageCircle className="h-4 w-4" /> WhatsApp us
+                </a>
               </div>
-            </li>
-          ))}
-        </ol>
-
-        <div className="rise mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/book" className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors">
-            Book your first session <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-          <a href={WHATSAPP} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-border text-foreground text-[14px] font-medium hover:bg-muted transition-colors">
-            <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 4. Why Salt World isn't a spa                                       */
-/* ------------------------------------------------------------------ */
-
-function WhySaltWorld() {
-  const ref = useRef(null);
-  useRise(ref);
-  const rows = [
-    { k: 'Sold by',        spa: 'Therapy (massage, facial)', sw: 'Outcome (sleep, stress, recovery)' },
-    { k: 'Cadence',        spa: 'One-off treats',              sw: 'Weekly protocol, held for weeks' },
-    { k: 'Team',           spa: 'Rotating therapists',          sw: 'Named wellness lead, on record' },
-    { k: 'After',          spa: 'Retail counter, upsells',       sw: 'Warm tea. No push. Ever.' },
-  ];
-  return (
-    <section ref={ref} className="py-24 md:py-32" style={{ background: 'hsl(var(--muted))' }}>
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="max-w-[720px]">
-          <div className="rise text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">The difference</div>
-          <h3 className="rise mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-            Not a spa. <span className="italic">A protocol.</span>
-          </h3>
-          <p className="rise mt-5 text-[15.5px] leading-8 text-muted-foreground max-w-[560px]">
-            Salt World is closer to a clinic than a spa &mdash; and closer to a sanctuary than a clinic.
-            Four honest ways we&rsquo;re built differently.
-          </p>
-        </div>
-
-        <div className="rise mt-12 grid md:grid-cols-2 gap-4 md:gap-6">
-          <div className="rounded-2xl border border-border bg-background p-6 md:p-8">
-            <div className="text-[11px] uppercase tracking-[0.18em] font-semibold text-muted-foreground">Traditional spa</div>
-            <ul className="mt-5 divide-y divide-border">
-              {rows.map((r) => (
-                <li key={r.k} className="py-3.5 flex items-start gap-4">
-                  <span className="text-[12px] uppercase tracking-[0.14em] text-muted-foreground w-24 md:w-28 shrink-0 pt-0.5">{r.k}</span>
-                  <span className="text-[14px] text-foreground/60">{r.spa}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-2xl border-2 p-6 md:p-8 bg-background relative" style={{ borderColor: 'hsl(var(--brand))' }}>
-            <div className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.18em] font-semibold" style={{ background: 'hsl(var(--brand))', color: 'hsl(var(--brand-foreground))' }}>
-              <Sparkles className="h-3 w-3" /> Salt World
             </div>
-            <div className="text-[11px] uppercase tracking-[0.18em] font-semibold text-brand mt-2">The protocol</div>
-            <ul className="mt-5 divide-y divide-border">
-              {rows.map((r) => (
-                <li key={r.k} className="py-3.5 flex items-start gap-4">
-                  <span className="text-[12px] uppercase tracking-[0.14em] text-muted-foreground w-24 md:w-28 shrink-0 pt-0.5">{r.k}</span>
-                  <span className="text-[14px] font-medium text-foreground">{r.sw}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 5. Featured — Float (refined)                                       */
-/* ------------------------------------------------------------------ */
-
-function FeaturedExperience() {
-  const ref = useRef(null);
-  useRise(ref);
-  return (
-    <section ref={ref} className="relative py-24 md:py-32 bg-background">
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid md:grid-cols-12 gap-10 md:gap-16 items-center">
-        <div className="md:col-span-6 rise">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
-            <img src={IMG.featured} alt="Water surface lit by warm morning light" className="absolute inset-0 h-full w-full object-cover anim-kenburns" loading="lazy" />
-            <div className="absolute left-4 top-4 rounded-full bg-background/90 backdrop-blur px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-foreground/80">
-              Featured this month
-            </div>
-            <div className="absolute right-4 bottom-4 rounded-full bg-foreground text-background backdrop-blur px-3.5 py-1.5 text-[11.5px] font-semibold inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: 'hsl(var(--aurora))' }} />
-              Next slot today · 6:30 PM
-            </div>
-          </div>
-        </div>
-        <div className="md:col-span-6">
-          <div className="rise text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Float Therapy · 60 minutes · From {inr(1999)}</div>
-          <h3 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight text-balance">
-            Weightless.<br /><span className="italic">Silent.</span> Restorative.
-          </h3>
-          <p className="rise mt-5 text-[15.5px] md:text-[16px] leading-8 text-muted-foreground max-w-[520px]">
-            Sixty minutes in body-temperature saltwater. No sound, no light, no gravity.
-            The nervous system exhales. Sleep improves the same night.
-          </p>
-          <ul className="rise mt-6 space-y-2.5 text-[14px] leading-6 text-foreground/80">
-            {['60 minutes · single or shared cabin', 'Post-float lounge with jasmine tea', 'Best paired with red-light for skin recovery'].map((li) => (
-              <li key={li} className="flex items-start gap-2.5">
-                <Check className="h-4 w-4 mt-0.5 text-brand shrink-0" />
-                <span>{li}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="rise mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/book?therapy=float-therapy" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors">
-              Book a float <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            <Link href="/outcomes/sleep-mental-clarity" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full border border-border text-foreground text-[14px] font-medium hover:bg-muted transition-colors">
-              How floating works
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 6. Membership — with savings math                                   */
-/* ------------------------------------------------------------------ */
-
-function MembershipTease() {
-  const ref = useRef(null);
-  useRise(ref);
-  // 8 sessions/mo × ₹1,499 = ₹11,992  vs  ₹3,499  →  ₹8,493 saved
-  const savings = 8 * 1499 - 3499;
-  return (
-    <section ref={ref} className="py-24 md:py-32" style={{ background: 'hsl(var(--muted))' }}>
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-        <div>
-          <div className="rise text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Membership</div>
-          <h3 className="rise mt-3 font-serif text-[38px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-            Members come <span className="italic">first.</span>
-          </h3>
-          <p className="rise mt-5 text-[15.5px] leading-8 text-muted-foreground max-w-[500px]">
-            Consistency is what changes how you feel. Members book first, pay less, and get the rhythm that
-            actually holds &mdash; not the one you meant to keep.
-          </p>
-          <ul className="rise mt-6 space-y-3 text-[14.5px] text-foreground/85">
-            {[
-              'Priority booking, up to 14 days in advance',
-              'Save 20% on every session, guest passes included',
-              'Complimentary quarterly consult with our wellness lead',
-              'Free freeze on any month you\u2019re travelling',
-            ].map((li) => (
-              <li key={li} className="flex items-start gap-3">
-                <span className="mt-2 h-1.5 w-1.5 rounded-full" style={{ background: 'hsl(var(--brand))' }} />
-                <span>{li}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* Trust row */}
-          <div className="rise mt-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-brand" /> Cancel anytime</span>
-            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-brand" /> No joining fee</span>
-            <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-brand" /> Freeze during travel</span>
-          </div>
-        </div>
-
-        <div className="rise">
-          <div className="relative rounded-2xl border-2 p-8 bg-card" style={{ borderColor: 'hsl(var(--brand))' }}>
-            <div className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.18em] font-semibold" style={{ background: 'hsl(var(--brand))', color: 'hsl(var(--brand-foreground))' }}>
-              <Sparkles className="h-3 w-3" /> Most chosen
-            </div>
-            <div className="text-[11.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">Wellness</div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <div className="font-serif text-[56px] leading-none tracking-tight">{inr(3499)}</div>
-              <div className="text-[13px] text-muted-foreground">/ month</div>
-            </div>
-            <div className="mt-2 text-[13px] text-muted-foreground">Billed monthly · cancel anytime</div>
-
-            {/* Savings math */}
-            <div className="mt-4 rounded-lg p-3.5 text-[12.5px] leading-5" style={{ background: 'hsl(var(--brand) / 0.08)', color: 'hsl(var(--brand))' }}>
-              <span className="font-semibold">Save {inr(savings)} / month</span> vs pay-per-session at 8 sessions.
-            </div>
-
-            <ul className="mt-6 space-y-2.5 text-[14px]">
-              {['8 sessions across any therapy','Priority slot booking (up to 14 days)','20% off retail & guest passes','Quarterly wellness consult'].map((f) => (
-                <li key={f} className="flex items-start gap-2.5">
-                  <Check className="h-4 w-4 mt-0.5 text-brand shrink-0" />
-                  <span className="text-foreground/85">{f}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <Link href="/memberships" className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors">
-                Join now <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <a href={WHATSAPP} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full border border-border text-foreground text-[13.5px] font-medium hover:bg-muted transition-colors">
-                <MessageCircle className="h-4 w-4" /> Ask a question
+            <div className="mt-16 pt-10 border-t border-white/10 grid sm:grid-cols-3 gap-8 text-[14px]">
+              <a href={MAPS} target="_blank" rel="noreferrer" className="group flex gap-3">
+                <MapPin className="h-5 w-5 mt-0.5 text-[#9fe3dc] shrink-0" />
+                <span>
+                  <span className="block font-semibold">Find us</span>
+                  <span className="block mt-1 text-white/65 leading-6">3rd Floor, 6th Cross, Sector 7,<br />HSR Layout, Bengaluru 560102</span>
+                  <span className="mt-2 inline-flex items-center gap-1 text-[12.5px] text-white/80 group-hover:text-white">Get directions <ArrowUpRight className="h-3.5 w-3.5" /></span>
+                </span>
+              </a>
+              <div className="flex gap-3">
+                <Clock className="h-5 w-5 mt-0.5 text-[#9fe3dc] shrink-0" />
+                <span>
+                  <span className="block font-semibold">Open every day</span>
+                  <span className="block mt-1 text-white/65">6:00 AM – 9:00 PM</span>
+                </span>
+              </div>
+              <a href="tel:+917687878793" className="group flex gap-3">
+                <Phone className="h-5 w-5 mt-0.5 text-[#9fe3dc] shrink-0" />
+                <span>
+                  <span className="block font-semibold">Call us</span>
+                  <span className="block mt-1 text-white/65 group-hover:text-white">{PHONE}</span>
+                </span>
               </a>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
+      </main>
+
+      <SiteFooter />
+      <StickyBookingBar />
+      <WhatsAppFab />
+    </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* 7. Gift Cards Band                                                  */
-/* ------------------------------------------------------------------ */
-
-function GiftBand() {
-  const ref = useRef(null);
-  useRise(ref);
-  return (
-    <section ref={ref} className="py-24 md:py-32 bg-background overflow-hidden">
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid md:grid-cols-12 gap-10 md:gap-16 items-center">
-        <div className="md:col-span-6 order-2 md:order-1">
-          <div className="rise text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Gift experiences</div>
-          <h3 className="rise mt-3 font-serif text-[38px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-            The gift they&rsquo;ll <span className="italic">actually use.</span>
-          </h3>
-          <p className="rise mt-5 text-[15.5px] leading-8 text-muted-foreground max-w-[480px]">
-            Any denomination, six editorial designs, delivered by email or WhatsApp &mdash; the day they need it most.
-            Anniversaries, birthdays, thank-yous, or a quiet Wednesday.
-          </p>
-          <ul className="rise mt-6 grid grid-cols-2 gap-x-6 gap-y-2 text-[13.5px] text-foreground/80">
-            {['Any amount from ₹1,500', 'Instant or scheduled delivery', 'Six curated designs', 'Corporate gifting on invoice'].map((f) => (
-              <li key={f} className="flex items-center gap-2"><Check className="h-4 w-4 text-brand shrink-0" /> {f}</li>
-            ))}
-          </ul>
-          <div className="rise mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/gifts" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors">
-              Design a gift <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            <a href={`${WHATSAPP}?text=${encodeURIComponent('Hi! I\u2019d like to send a Salt World gift.')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full border border-border text-foreground text-[14px] font-medium hover:bg-muted transition-colors">
-              <MessageCircle className="h-4 w-4" /> WhatsApp to gift
-            </a>
-          </div>
-        </div>
-
-        <div className="md:col-span-6 order-1 md:order-2 rise">
-          <div className="relative flex items-center justify-center min-h-[300px] md:min-h-[400px]">
-            <div className="absolute inset-0 rounded-3xl" style={{ background: 'radial-gradient(circle at 50% 50%, hsl(var(--brand) / 0.10), transparent 65%)' }} />
-            <div className="absolute -rotate-[8deg] -translate-x-8 -translate-y-2 opacity-90 hidden sm:block">
-              <GiftCardPreview designId="bone" amount={5000} occasion="Thank you" size="sm" />
-            </div>
-            <div className="absolute rotate-[6deg] translate-x-10 translate-y-6 opacity-90 hidden sm:block">
-              <GiftCardPreview designId="driftwood" amount={10000} occasion="Anniversary" size="sm" />
-            </div>
-            <div className="relative z-10">
-              <GiftCardPreview designId="halite" amount={5000} from="Ananya" to="Rohit" occasion="Birthday" size="md" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 8. Reviews                                                          */
-/* ------------------------------------------------------------------ */
-
-function Reviews() {
-  const ref = useRef(null);
-  useRise(ref);
-  return (
-    <section ref={ref} className="py-24 md:py-32" style={{ background: 'hsl(var(--muted))' }}>
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="flex items-end justify-between flex-wrap gap-6">
-          <div className="max-w-[720px]">
-            <div className="rise text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Loved in Bengaluru</div>
-            <h3 className="rise mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-              1,200 members. <span className="italic">One quiet room.</span>
-            </h3>
-          </div>
-
-          {/* Google rating card */}
-          <div className="rise inline-flex items-center gap-4 rounded-2xl border border-border bg-background px-5 py-3">
-            <GoogleG className="h-6 w-6" />
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-serif text-[24px] leading-none tracking-tight">4.9</span>
-                <span className="flex items-center gap-0.5">{[0,1,2,3,4].map((k) => <Star key={k} className="h-3 w-3 fill-current" style={{ color: 'hsl(var(--aurora))' }} />)}</span>
-              </div>
-              <div className="text-[11.5px] text-muted-foreground mt-0.5">487 verified reviews · <a href="https://www.google.com/search?q=Salt+World+HSR+Bengaluru" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">See on Google</a></div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          {REVIEWS.map((r, i) => (
-            <figure key={i} className="rise rounded-2xl border border-border bg-card p-7 flex flex-col">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1">{[0,1,2,3,4].map((k) => <Star key={k} className="h-3.5 w-3.5 fill-current" style={{ color: 'hsl(var(--aurora))' }} />)}</div>
-                <GoogleG className="h-3.5 w-3.5 opacity-70" />
-              </div>
-              <blockquote className="mt-4 font-serif text-[19px] leading-[1.4] text-foreground text-pretty">&ldquo;{r.quote}&rdquo;</blockquote>
-              <figcaption className="mt-6 flex items-center gap-3 pt-4 border-t border-border">
-                <div className="h-9 w-9 rounded-full bg-muted flex items-center justify-center text-[12px] font-semibold text-muted-foreground border border-border">
-                  {r.author.split(' ').map((x) => x[0]).join('').slice(0,2)}
-                </div>
-                <div>
-                  <div className="text-[13.5px] font-medium text-foreground leading-tight">{r.author}</div>
-                  <div className="text-[11.5px] text-muted-foreground mt-0.5">{r.role}</div>
-                </div>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        {/* Media strip */}
-        <div className="mt-10 pt-8 border-t border-border">
-          <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold text-center">As seen in</div>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 opacity-70">
-            {['Bangalore Mirror', 'BioSpectrum', 'Business Standard', 'Deccan Herald', 'YourStory'].map((m) => (
-              <span key={m} className="font-serif text-[18px] md:text-[20px] tracking-tight text-foreground/70">{m}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 9. Trust badges strip                                               */
-/* ------------------------------------------------------------------ */
-
-function TrustBadges() {
-  const ref = useRef(null);
-  useRise(ref);
-  const items = [
-    { icon: ShieldCheck, k: 'Certified halotherapists',      s: 'ISH-trained clinical staff' },
-    { icon: Droplets,    k: 'Medical-grade filtration',       s: '15-micron UV + ozone cycle' },
-    { icon: BadgeCheck,  k: 'Insured & GST-compliant',        s: 'Corporate invoicing available' },
-    { icon: Clock,       k: 'Open 7 days · 6 AM – 9 PM',      s: 'Same-day slots most days' },
-    { icon: Award,       k: '8 years in HSR Layout',           s: '1,200+ recurring members' },
-    { icon: MapPin,      k: 'Discreet HSR sanctuary',          s: 'Sector 7, 3rd floor · valet parking' },
-  ];
-  const featuredIn = ['YourStory', 'Homegrown', 'Deccan Herald', 'The Hindu', 'Vogue India', 'Mint Lounge'];
-  return (
-    <section ref={ref} className="py-16 md:py-20 bg-background border-y border-border">
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="text-[10.5px] uppercase tracking-[0.2em] text-muted-foreground font-semibold text-center mb-8">
-          Trusted by 1,200 Bengalureans · Certified by the people who matter
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-8">
-          {items.map((it) => (
-            <div key={it.k} className="rise flex items-start gap-3.5">
-              <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                <it.icon className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[13.5px] font-semibold text-foreground leading-tight">{it.k}</div>
-                <div className="text-[12.5px] text-muted-foreground mt-1">{it.s}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 md:mt-14 pt-8 md:pt-10 border-t border-border">
-          <div className="text-[10.5px] uppercase tracking-[0.2em] text-muted-foreground font-semibold text-center mb-6">
-            As featured in
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-            {featuredIn.map((name) => (
-              <span key={name} className="font-serif italic text-[15.5px] md:text-[17px] tracking-tight text-muted-foreground/80">
-                {name}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SocialProofStrip() {
-  const ref = useRef(null);
-  useRise(ref);
-  const stats = [
-    { big: '4.9', small: '★★★★★', label: '487 Google reviews', accent: true },
-    { big: '1,200+', small: 'Recurring members',                label: 'Bengaluru\u2019s most-loved sanctuary' },
-    { big: '58,000+', small: 'Sessions delivered',              label: 'Since 2017 · HSR Layout' },
-    { big: '92%',   small: 'Report better sleep',               label: 'Members after 4 weeks' },
-  ];
-  return (
-    <section ref={ref} className="py-12 md:py-16 border-b border-border bg-background">
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-y-8 gap-x-6 text-center md:text-left">
-          {stats.map((s, i) => (
-            <div key={i} className={cn('rise', i > 0 && 'md:border-l md:border-border md:pl-6')}>
-              <div className={cn(
-                'font-serif text-[34px] md:text-[46px] leading-none tracking-tight flex items-baseline gap-1.5 justify-center md:justify-start',
-                s.accent && 'text-brand'
-              )}>
-                {s.big}
-                {s.accent && <span className="text-[13px] tracking-wider" style={{ color: 'hsl(var(--aurora))' }}>{s.small}</span>}
-              </div>
-              {!s.accent && <div className="mt-2 text-[12.5px] uppercase tracking-[0.14em] font-semibold text-muted-foreground">{s.small}</div>}
-              <div className="mt-1 text-[12.5px] text-muted-foreground/80">{s.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function MiniBlogStrip() {
-  const [items, setItems] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const ref = useRef(null);
-  useRise(ref);
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/mini-blogs')
-      .then((r) => r.ok ? r.json() : [])
-      .then((d) => { if (!cancelled) { setItems(Array.isArray(d) ? d : []); setLoaded(true); } })
-      .catch(() => { if (!cancelled) setLoaded(true); });
-    return () => { cancelled = true; };
-  }, []);
-  if (loaded && items.length === 0) return null;
-  return (
-    <section ref={ref} className="py-16 md:py-24 bg-muted/30 border-y border-border">
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="flex items-end justify-between gap-6 mb-8 md:mb-10">
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Salt notes</div>
-            <h2 className="mt-2 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight">
-              Small, sharp reads. <span className="italic">A minute each.</span>
-            </h2>
-          </div>
-          <Link href="/journal" className="hidden md:inline-flex items-center gap-1 text-[13px] font-medium hover:gap-1.5 transition-all">
-            All journal <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-          {items.slice(0, 4).map((m) => (
-            <MiniBlogCard key={m.id} note={m} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function MiniBlogCard({ note }) {
-  const Wrapper = note.linkHref ? Link : 'div';
-  const wrapperProps = note.linkHref ? { href: note.linkHref } : {};
-  return (
-    <Wrapper {...wrapperProps} className="group block rounded-2xl bg-card border border-border p-4 md:p-5 hover:border-foreground/30 transition-colors">
-      {note.imageUrl && (
-        <div className="aspect-[4/3] rounded-xl overflow-hidden bg-muted mb-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={note.imageUrl} alt={note.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-        </div>
-      )}
-      {note.tag && <div className="text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">{note.tag}</div>}
-      <div className="mt-2 font-serif text-[19px] leading-[1.15] tracking-tight text-balance">{note.title}</div>
-      {note.body && <p className="mt-2 text-[13px] leading-[1.55] text-muted-foreground line-clamp-3">{note.body}</p>}
-      {note.linkHref && (
-        <div className="mt-4 inline-flex items-center gap-1 text-[12px] font-medium group-hover:gap-1.5 transition-all">
-          {note.linkLabel || 'Read'} <ArrowRight className="h-3 w-3" />
-        </div>
-      )}
-    </Wrapper>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 10. Corporate Wellness lead band                                    */
-/* ------------------------------------------------------------------ */
-
-function CorporateBand() {
-  const ref = useRef(null);
-  useRise(ref);
-  const [form, setForm] = useState({ name: '', email: '', company: '', teamSize: '', notes: '' });
-  const [status, setStatus] = useState('idle'); // idle | loading | ok | error
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (!form.email || !form.name) return;
-    setStatus('loading');
-    try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, source: 'corporate-band' }),
-      });
-      if (!res.ok) throw new Error('bad_response');
-      setStatus('ok');
-    } catch {
-      setStatus('error');
-    }
-  };
-  return (
-    <section id="corporate" ref={ref} className="py-24 md:py-32" style={{ background: 'hsl(var(--foreground))' }}>
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid md:grid-cols-12 gap-10 md:gap-16 items-center" style={{ color: 'hsl(var(--background))' }}>
-        <div className="md:col-span-6">
-          <div className="rise inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--aurora))' }}>
-            <Building2 className="h-3.5 w-3.5" /> Corporate wellness
-          </div>
-          <h3 className="rise mt-3 font-serif text-[36px] md:text-[54px] leading-[1.02] tracking-tight text-balance">
-            The benefit your team<br /><span className="italic">will actually use.</span>
-          </h3>
-          <p className="rise mt-5 text-[15.5px] leading-8 max-w-[520px]" style={{ color: 'hsl(var(--background) / 0.72)' }}>
-            Outcome-first cohort programmes for founders, engineering teams and studios. Anonymised utilisation
-            dashboards for HR, no step-counting gimmicks, delivered in Bengaluru.
-          </p>
-          <div className="rise mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-            {[
-              { n: '82%', l: 'Utilisation' },
-              { n: '94%', l: 'Would recommend' },
-              { n: '24',  l: 'Cohorts delivered' },
-              { n: 'Net-30', l: 'Invoicing' },
-            ].map((m) => (
-              <div key={m.l}>
-                <div className="font-serif text-[26px] tracking-tight">{m.n}</div>
-                <div className="text-[11px] uppercase tracking-[0.16em] mt-1" style={{ color: 'hsl(var(--background) / 0.6)' }}>{m.l}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="md:col-span-6 rise">
-          <div className="rounded-2xl p-6 md:p-8" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
-            {status === 'ok' ? (
-              <div className="py-6 text-center">
-                <div className="mx-auto h-12 w-12 rounded-full bg-brand/10 text-brand flex items-center justify-center"><Check className="h-5 w-5" /></div>
-                <div className="mt-4 font-serif text-[24px] tracking-tight">Thanks &mdash; we&rsquo;ll be in touch.</div>
-                <p className="mt-2 text-[13.5px] text-muted-foreground">Our team-plan lead will email you within one working day with a tailored proposal.</p>
-                <a href={WHATSAPP} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-foreground text-background text-[13px] font-medium">
-                  <MessageCircle className="h-3.5 w-3.5" /> Or ping us on WhatsApp
-                </a>
-              </div>
-            ) : (
-              <form onSubmit={onSubmit} className="space-y-3.5">
-                <div className="text-[11px] uppercase tracking-[0.18em] font-semibold text-muted-foreground">Book a 20-minute discovery call</div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Your name"
-                    className="h-11 px-3.5 rounded-full border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring" />
-                  <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="Work email"
-                    className="h-11 px-3.5 rounded-full border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring" />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })}
-                    placeholder="Company"
-                    className="h-11 px-3.5 rounded-full border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring" />
-                  <select value={form.teamSize} onChange={(e) => setForm({ ...form, teamSize: e.target.value })}
-                    className="h-11 px-3.5 rounded-full border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring">
-                    <option value="">Team size</option>
-                    <option>1–15</option>
-                    <option>16–50</option>
-                    <option>51–150</option>
-                    <option>150+</option>
-                  </select>
-                </div>
-                <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  placeholder="What outcome matters most for your team? (optional)"
-                  rows={2}
-                  className="w-full px-3.5 py-3 rounded-2xl border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring resize-none" />
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button
-                    type="submit"
-                    disabled={status === 'loading'}
-                    className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors disabled:opacity-70"
-                  >
-                    {status === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
-                    {status === 'loading' ? 'Sending' : 'Request a proposal'}
-                  </button>
-                  <a href={`${WHATSAPP}?text=${encodeURIComponent('Hi! We\u2019d like to explore a corporate wellness cohort for our team.')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 h-11 px-4 rounded-full border border-border text-foreground text-[13.5px] font-medium hover:bg-muted transition-colors">
-                    <MessageCircle className="h-4 w-4" /> Or WhatsApp us
-                  </a>
-                </div>
-                {status === 'error' && (
-                  <div className="text-[12.5px] text-red-500">Something went wrong. Please try WhatsApp or email info@saltworld.in.</div>
-                )}
-                <div className="text-[11.5px] text-muted-foreground pt-1">No spam. We reply within 1 working day. GST-compliant invoicing.</div>
-              </form>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 11. Journal                                                         */
-/* ------------------------------------------------------------------ */
-
-function JournalPreview() {
-  const ref = useRef(null);
-  useRise(ref);
-  return (
-    <section ref={ref} className="py-24 md:py-32 bg-background">
-      <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="flex items-end justify-between gap-6 flex-wrap">
-          <div>
-            <div className="rise text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Blog</div>
-            <h3 className="rise mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-              Field notes on <span className="italic">wellness.</span>
-            </h3>
-          </div>
-          <Link href="/journal" className="rise inline-flex items-center gap-1.5 text-[14px] font-medium text-foreground hover:gap-2.5 transition-all">
-            Read the journal <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
-          {JOURNAL.map((j) => (
-            <Link key={j.slug} href={`/journal/${j.slug}`} className="rise group block">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
-                <img src={j.img} alt={j.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.06]" loading="lazy" />
-              </div>
-              <div className="mt-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                <span>{j.cat}</span><span>·</span><span>{j.date}</span>
-              </div>
-              <h4 className="mt-2 font-serif text-[22px] md:text-[26px] leading-[1.15] tracking-tight text-foreground group-hover:text-brand transition-colors text-pretty">{j.title}</h4>
-              <p className="mt-2 text-[13.5px] text-muted-foreground leading-6 text-pretty">{j.excerpt}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 12. Final CTA                                                       */
-/* ------------------------------------------------------------------ */
-
-function FinalCTA() {
-  return (
-    <section className="relative py-24 md:py-36 overflow-hidden" style={{ background: 'hsl(var(--foreground))' }}>
-      <div className="absolute inset-0 opacity-[0.06]"><div className="grid-bg absolute inset-0" /></div>
-      <div className="relative max-w-[1240px] mx-auto px-5 md:px-8 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur px-3.5 py-1.5 text-[11px] uppercase tracking-[0.18em]" style={{ color: 'hsl(var(--aurora))' }}>
-          <Sparkles className="h-3 w-3" /> First session complimentary this month
-        </div>
-        <h3 className="mt-6 font-serif text-[44px] md:text-[76px] leading-[1] tracking-tight text-balance" style={{ color: 'hsl(var(--background))' }}>
-          Ready for your first<br /><span className="italic">quiet forty-five minutes?</span>
-        </h3>
-        <p className="mt-6 text-[15.5px] md:text-[17px] leading-8 max-w-[540px] mx-auto" style={{ color: 'hsl(var(--background) / 0.7)' }}>
-          Book online, call us, or send a WhatsApp &mdash; we reply within minutes during opening hours.
-        </p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/book" className="inline-flex items-center gap-2 h-12 px-6 rounded-full font-semibold text-[15px] transition-all hover:brightness-110" style={{ background: 'hsl(var(--aurora))', color: 'hsl(var(--aurora-foreground))' }}>
-            Book a session <ArrowRight className="h-4 w-4" />
-          </Link>
-          <a href={WHATSAPP} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 h-12 px-6 rounded-full border font-medium text-[14.5px] transition-colors" style={{ borderColor: 'hsl(var(--background) / 0.2)', color: 'hsl(var(--background))' }}>
-            <MessageCircle className="h-4 w-4" /> WhatsApp us
-          </a>
-          <a href={`tel:${PHONE}`} className="inline-flex items-center gap-2 h-12 px-6 rounded-full font-medium text-[14.5px] transition-colors hover:bg-white/5" style={{ color: 'hsl(var(--background) / 0.85)' }}>
-            <Phone className="h-4 w-4" /> {PHONE}
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
-
-const App = () => (
-  <div className="min-h-screen bg-background">
-    {/* Inactive until the next offer — flip back on with <AnnouncementBar />. */}
-    <TopNav transparentHero />
-    <main>
-      <Hero />
-      <SocialProofStrip />
-      <OutcomeSelector />
-      <FirstVisit />
-      <WhySaltWorld />
-      <FeaturedExperience />
-      <MembershipTease />
-      <GiftBand />
-      <Reviews />
-      <TrustBadges />
-      <CorporateBand />
-      <MiniBlogStrip />
-      <JournalPreview />
-      <FinalCTA />
-    </main>
-    <SiteFooter />
-    <StickyBookingBar />
-    <WhatsAppFab />
-  </div>
-);
-
-export default App;

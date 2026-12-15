@@ -309,6 +309,13 @@ async function handle(req, method, segs) {
       const { getCurrentCustomer } = await import('@/lib/customer-auth');
       const customer = await getCurrentCustomer();
       if (!customer) return NextResponse.json({ error: 'not_signed_in' }, { status: 401 });
+      {
+        // Memberships open up only after a guest has booked at least once.
+        const { hasBookedBefore } = await import('@/lib/membership-eligibility');
+        if (!(await hasBookedBefore(customer))) {
+          return NextResponse.json({ error: 'first_visit_required', message: 'Memberships open up after your first visit. Book any experience to unlock them.' }, { status: 403 });
+        }
+      }
       // Memberships tie to an invoice-worthy customer record — require name +
       // email on file before we activate anything. The customer detail page
       // shows a "Complete your profile" CTA when this check would fail.
@@ -357,6 +364,13 @@ async function handle(req, method, segs) {
     const { getCurrentCustomer } = await import('@/lib/customer-auth');
     const customer = await getCurrentCustomer();
     if (!customer) return NextResponse.json({ error: 'not_signed_in' }, { status: 401 });
+    {
+      // Memberships open up only after a guest has booked at least once.
+      const { hasBookedBefore } = await import('@/lib/membership-eligibility');
+      if (!(await hasBookedBefore(customer))) {
+        return NextResponse.json({ error: 'first_visit_required', message: 'Memberships open up after your first visit. Book any experience to unlock them.' }, { status: 403 });
+      }
+    }
     const body = await req.json().catch(() => ({}));
     if (!body.planId) return NextResponse.json({ error: 'plan_required' }, { status: 400 });
     if (!(await razorpayIsConfigured())) {

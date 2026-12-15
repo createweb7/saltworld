@@ -1,10 +1,13 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Check, Clock, Infinity as InfinityIcon, Sparkles } from 'lucide-react';
 import { TopNav, SiteFooter } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
 import { getCurrentCustomer } from '@/lib/customer-auth';
+import { hasBookedBefore } from '@/lib/membership-eligibility';
 import PurchaseButton from './PurchaseButton';
+
+export const dynamic = 'force-dynamic';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -29,10 +32,12 @@ export default async function PlanDetailPage({ params }) {
   const p = await loadPlan(slug);
   if (!p || p.active === false) notFound();
 
-  // Sign-in, profile completion, and payment all happen inline on this page
-  // (see PurchaseButton) rather than bouncing the customer to another page \u2014
-  // matches the booking flow's treatment.
+  // Plans are for returning guests: sign in first, and anyone without a
+  // booking yet lands on the /memberships "first visit" screen instead.
+  // Profile completion and payment still happen inline (see PurchaseButton).
   const customer = await getCurrentCustomer();
+  if (!customer) redirect(`/account/login?next=${encodeURIComponent(`/memberships/${slug}`)}`);
+  if (!(await hasBookedBefore(customer))) redirect('/memberships');
 
   const inr = (n) => `\u20B9${Number(n || 0).toLocaleString('en-IN')}`;
 

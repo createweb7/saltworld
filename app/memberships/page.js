@@ -2,14 +2,32 @@ import { Check } from 'lucide-react';
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { loadActivePlans as loadPlans } from '@/lib/membership-plans';
 import { PlanCard } from '@/components/site/plan-card';
+import { redirect } from 'next/navigation';
+import { getCurrentCustomer } from '@/lib/customer-auth';
+import { hasBookedBefore } from '@/lib/membership-eligibility';
+import { MembershipLocked } from '@/components/site/membership-locked';
 
 export const metadata = {
   title: 'Memberships · Salt World',
   description: 'Unlimited plans and session packs across our five master therapies.',
 };
 
+// Plans are shown only to signed-in guests who have booked at least once.
+export const dynamic = 'force-dynamic';
 
 export default async function MembershipsIndex() {
+  const customer = await getCurrentCustomer();
+  if (!customer) redirect('/account/login?next=/memberships');
+  if (!(await hasBookedBefore(customer))) {
+    return (
+      <div className="min-h-screen bg-background">
+        <TopNav transparentHero={false} />
+        <MembershipLocked name={customer.name} />
+        <SiteFooter />
+      </div>
+    );
+  }
+
   const plans = await loadPlans();
   const unlimited = plans.filter((p) => p.type === 'unlimited');
   const sessions  = plans.filter((p) => p.type === 'sessions');

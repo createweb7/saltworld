@@ -150,7 +150,9 @@ export default function CustomerLoginPage() {
               {mode === 'otp'    && <>Check your <em className="italic font-normal">WhatsApp.</em></>}
             </h2>
             <p className="mt-3 text-[14px] text-muted-foreground leading-[1.6] max-w-[360px]">
-              {mode === 'choice' && 'Sign in to book sessions, track credits, and manage memberships.'}
+              {mode === 'choice' && (nextPath.startsWith('/memberships')
+                ? 'Sign in to see the memberships open to you. They unlock after your first visit.'
+                : 'Sign in to book sessions, track credits, and manage memberships.')}
               {mode === 'phone'  && 'We’ll send a one-time code — no passwords, no fuss.'}
               {mode === 'otp'    && <>Sent a six-digit code to <span className="font-mono">+{phone.replace(/^\+/, '')}</span>. It’s good for five minutes.</>}
             </p>
