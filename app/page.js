@@ -6,6 +6,7 @@ import { TopNav, SiteFooter, StickyBookingBar, WhatsAppFab } from '@/components/
 import GiftCardPreview from '@/components/site/gift-card-preview';
 import { RatingBadges } from '@/components/site/rating-badges';
 import Reveal from '@/components/site/home/Reveal';
+import Hero from '@/components/site/home/Hero';
 import PackagesShowcase from '@/components/site/home/PackagesShowcase';
 import CorporateEnquiry from '@/components/site/home/CorporateEnquiry';
 import SaltNotes from '@/components/site/home/SaltNotes';
@@ -43,13 +44,35 @@ const EXPERIENCES = [
   { page: contrastPage, name: 'Hot & Cold Contrast', img: '/home/contrast.webp', line: 'Sauna, then ice. A natural pump for your circulation.' },
 ];
 
-const GOALS = [
-  { feel: 'breathe easier', exp: 'Salt Cave', href: '/salt-therapy' },
-  { feel: 'switch off completely', exp: 'Float', href: '/sensory-deprivation-tank' },
-  { feel: 'recover faster', exp: 'Hot & Cold Contrast', href: '/contrast-therapy' },
-  { feel: 'wake up my body', exp: 'Ice Cold Plunge', href: '/ice-cold-plunge' },
-  { feel: 'glow', exp: 'Red Light', href: '/red-light-therapy' },
-  { feel: 'sweat it out', exp: 'Infrared Sauna', href: '/far-infrared-sauna' },
+// Hero "What brings you in today?" moods. Each points at the experience we
+// suggest first. Prices are filled in live.
+const MOODS = [
+  { key: 'stressed', label: 'I’m stressed', intro: 'If you’re stressed', page: floatPage, name: 'Float',
+    img: '/home/hero.webp', mobile: '/home/hero-mobile.webp', alt: 'Two guests floating in the Salt World float tank',
+    why: 'No light, no sound, no gravity.' },
+  { key: 'sleep', label: 'I can’t sleep', intro: 'For better sleep', page: floatPage, name: 'An evening float',
+    img: '/home/membership.webp', pos: '78% center', alt: 'A guest floating alone in the float pool',
+    why: 'Unwind deeply before bed.' },
+  { key: 'sore', label: 'My body is sore', intro: 'For sore muscles', page: contrastPage, name: 'Hot & Cold Contrast',
+    img: '/home/sore.webp', pos: '15% center', alt: 'A couple relaxing in the Salt World infrared sauna',
+    why: 'Sauna, then ice. Repeat.' },
+  { key: 'glow', label: 'I want to glow', intro: 'For your skin', page: lightPage, name: 'Red Light',
+    img: '/home/red-light.webp', alt: 'Guests relaxing under red light panels',
+    why: 'For clearer-looking skin. No UV.' },
+  { key: 'breathe', label: 'I want to breathe easier', intro: 'To breathe easier', page: saltPage, name: 'Salt Cave',
+    img: '/home/salt-cave.webp', alt: 'Guests relaxing in the Salt World salt cave',
+    why: 'Pure salt air. Kids from 6 months.' },
+  { key: 'two', label: 'Something for two', intro: 'For the two of you', page: floatPage, name: 'Couple Float',
+    img: '/home/float.webp', alt: 'A couple floating together in the glowing float tank',
+    why: 'Side by side, no phones.',
+    couple: true, book: '/book?package=couple-float-60', more: '/couple-float' },
+];
+
+const HERO_FACTS = [
+  ['6 experiences', 'under one roof'],
+  ['Asia’s largest', 'float tank'],
+  ['Kids welcome', 'in the salt cave from 6 months'],
+  ['Open daily', '6 AM – 9 PM · HSR Layout'],
 ];
 
 /** Durations and the lowest solo price for a therapy, from the catalog. */
@@ -75,6 +98,14 @@ export default async function HomePage() {
   const solo = popular.filter((p) => p.mode === 'solo' && p.therapies.length > 1).slice(0, 4);
   const couple = popular.filter((p) => p.mode === 'couple' && p.therapies.length > 1).slice(0, 4);
   const coupleFloat = meta['float-therapy']?.durationOptions?.[0]?.priceCouple;
+  const moods = MOODS.map(({ page, couple, ...m }) => {
+    const f = therapyFacts(meta[page.therapy]);
+    const price = couple ? (coupleFloat ? `${inr(coupleFloat)} for two` : null) : (f.from ? `from ${inr(f.from)}` : null);
+    return {
+      ...m, price, duration: couple ? '60 min' : f.duration,
+      book: m.book || `/book?therapy=${page.therapy}`, more: m.more || `/${page.slug}`,
+    };
+  });
 
   const reviews = [
     ...COUPLE_REVIEWS.map((r) => ({ quote: r.quote, author: r.author, meta: r.source })),
@@ -87,70 +118,8 @@ export default async function HomePage() {
       <TopNav transparentHero />
 
       <main>
-        {/* 1 · Hero ------------------------------------------------------ */}
-        <section className="relative md:min-h-[100svh] md:flex md:flex-col overflow-hidden bg-[#0b1a1f] text-white">
-          <div className="relative md:hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/home/hero-mobile.webp" alt="A couple floating in the Salt World float tank" className="block w-full aspect-[4/3] object-cover" fetchPriority="high" />
-            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/50 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b1a1f] to-transparent" />
-          </div>
-          {/* Desktop: a soft blurred copy of the photo fills the whole hero, and the
-              sharp photo sits on the right, fading into it, so the couple stays
-              clear of the headline on any screen width. */}
-          <div className="hidden md:block absolute inset-0 overflow-hidden" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/home/hero.webp" alt="" className="h-full w-full object-cover object-left scale-110 blur-2xl opacity-70" />
-          </div>
-          <div className="hidden md:block absolute inset-y-0 right-0 w-[72%] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40%)]" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/home/hero.webp" alt="" className="h-full w-full object-cover object-center anim-kenburns" fetchPriority="high" />
-          </div>
-          <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0b1a1f]/70 via-[#0b1a1f]/30 to-transparent" />
-          <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0b1a1f]/85 via-transparent to-[#0b1a1f]/25" />
-
-          <div className="relative flex-1 flex items-end md:items-center">
-            <div className="w-full max-w-[1240px] mx-auto px-5 md:px-8 pt-2 pb-10 md:pt-36 md:pb-16">
-              <div className="max-w-[700px]">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur px-3 py-1 text-[11px] uppercase tracking-[0.2em] font-semibold">
-                  <Sparkles className="h-3 w-3" /> HSR Layout · Bengaluru
-                </div>
-                <h1 className="mt-5 font-serif text-[50px] md:text-[92px] leading-[0.95] tracking-tight">
-                  Float. Breathe.<br /><em className="italic font-normal text-[#9fe3dc]">Restore.</em>
-                </h1>
-                <p className="mt-6 text-[16px] md:text-[18.5px] leading-8 text-white/80 max-w-[560px]">
-                  Six science-backed experiences under one roof: salt cave, float, infrared sauna, ice plunge,
-                  red light and hot &amp; cold contrast. Come for an hour, or stay for the day.
-                </p>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link href="/book" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-white/90 transition-colors">
-                    Book a session{Number.isFinite(lowest) ? ` · from ${inr(lowest)}` : ''} <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <a href="#experiences" className="h-12 px-6 rounded-full border border-white/35 text-white text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-white/10 transition-colors">
-                    Explore experiences
-                  </a>
-                </div>
-                <RatingBadges tone="dark" className="mt-7" />
-              </div>
-            </div>
-          </div>
-
-          <div className="relative border-t border-white/10 bg-[#0b1a1f]/60 backdrop-blur-md">
-            <dl className="max-w-[1240px] mx-auto px-5 md:px-8 grid grid-cols-2 md:grid-cols-4">
-              {[
-                ['Asia’s largest', 'float tank'],
-                ['800 kg', 'of Epsom salt in our float tank'],
-                ['Kids welcome', 'in the salt cave from 6 months'],
-                ['Open daily', '6:00 AM – 9:00 PM'],
-              ].map(([k, v], i) => (
-                <div key={k} className={`py-5 md:py-7 ${i % 2 ? 'pl-5 md:pl-8 border-l border-white/10' : i ? 'md:pl-8 md:border-l md:border-white/10' : ''} ${i > 1 ? 'border-t border-white/10 md:border-t-0' : ''}`}>
-                  <dt className="font-serif text-[22px] md:text-[28px] leading-none tracking-tight">{k}</dt>
-                  <dd className="mt-2 text-[12.5px] text-white/60">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
+        {/* 1 · Hero: what brings you in today? ---------------------------- */}
+        <Hero moods={moods} facts={HERO_FACTS} />
 
         {/* 2 · Experiences ---------------------------------------------- */}
         <Reveal id="experiences" className="py-20 md:py-28 scroll-mt-16">
@@ -197,46 +166,6 @@ export default async function HomePage() {
                 </article>
               ))}
             </div>
-          </div>
-        </Reveal>
-
-        {/* 3 · Goals ---------------------------------------------------- */}
-        <Reveal className="py-20 md:py-28 bg-card border-y border-border">
-          <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-20">
-            <div>
-              <Eyebrow>Not sure where to start?</Eyebrow>
-              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Start with how you <em className="italic font-normal">want to feel.</em></h2>
-              <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[420px]">
-                Pick a feeling and we&rsquo;ll show you the experience made for it. Still unsure? Message us and our team will help you choose.
-              </p>
-              <a href={`${WHATSAPP}?text=${encodeURIComponent('Hi! Can you help me choose an experience at Salt World?')}`} target="_blank" rel="noreferrer"
-                className="rise mt-7 h-11 px-5 rounded-full border border-border bg-background text-[13.5px] font-semibold inline-flex items-center gap-2 hover:bg-muted transition-colors">
-                <MessageCircle className="h-4 w-4" /> Help me choose
-              </a>
-              <figure className="rise mt-10 hidden lg:block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/home/kids-salt-cave.webp" alt="Children playing in the Salt World kids salt cave" loading="lazy" className="w-full aspect-[4/3] object-cover rounded-[24px]" />
-                <figcaption className="mt-3 text-[12.5px] text-muted-foreground">Kids are welcome in the salt cave from 6 months, with a parent.</figcaption>
-              </figure>
-            </div>
-            <ul className="border-t border-border">
-              {GOALS.map((g) => (
-                <li key={g.feel} className="rise border-b border-border">
-                  <Link href={g.href} className="group flex items-center justify-between gap-6 py-5 md:py-6">
-                    <span className="font-serif text-[26px] md:text-[38px] leading-tight tracking-tight">
-                      <span className="text-muted-foreground/70">I want to </span>
-                      <em className="italic font-normal transition-colors group-hover:text-brand">{g.feel}</em>
-                    </span>
-                    <span className="shrink-0 inline-flex items-center gap-3 text-[12.5px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
-                      <span className="hidden sm:inline">{g.exp}</span>
-                      <span className="h-10 w-10 rounded-full border border-border inline-flex items-center justify-center transition-all group-hover:bg-foreground group-hover:text-background group-hover:border-foreground">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
         </Reveal>
 
