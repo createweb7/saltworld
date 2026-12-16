@@ -21,6 +21,22 @@ const nextConfig = {
       // Old site's standalone gift-card purchase page — the new /gifts
       // page covers the same job (buy a gift card) plus more.
       { source: '/giftcards', destination: '/gifts', permanent: true },
+      // "Therapies" was renamed "Experiences". The old per-therapy pages go to
+      // each experience's landing page; anything else keeps its slug.
+      { source: '/therapies', destination: '/experiences', permanent: true },
+      ...Object.entries({
+        'salt-therapy': '/salt-therapy',
+        'kids-salt-therapy': '/salt-therapy',
+        'float-therapy': '/sensory-deprivation-tank',
+        'infrared-sauna': '/far-infrared-sauna',
+        'cold-plunge': '/ice-cold-plunge',
+        'red-light-therapy': '/red-light-therapy',
+        'hot-cold-contrast': '/contrast-therapy',
+      }).flatMap(([slug, destination]) => [
+        { source: `/therapies/${slug}`, destination, permanent: true },
+        { source: `/experiences/${slug}`, destination, permanent: true },
+      ]),
+      { source: '/therapies/:slug', destination: '/experiences/:slug', permanent: true },
     ];
   },
   async headers() {

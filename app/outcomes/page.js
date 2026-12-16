@@ -119,7 +119,7 @@ export default function OutcomesIndex() {
                 <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="h-11 px-5 rounded-full border border-border inline-flex items-center gap-2 font-semibold text-[14px] hover:bg-muted transition-colors">
                   <MessageCircle className="h-4 w-4" /> WhatsApp us
                 </a>
-                <Link href="/therapies" className="h-11 px-5 rounded-full bg-cta text-white inline-flex items-center gap-1.5 font-semibold text-[14px] hover:bg-cta-hover">
+                <Link href="/experiences" className="h-11 px-5 rounded-full bg-cta text-white inline-flex items-center gap-1.5 font-semibold text-[14px] hover:bg-cta-hover">
                   See all experiences <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

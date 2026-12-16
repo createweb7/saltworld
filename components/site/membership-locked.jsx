@@ -53,7 +53,7 @@ export function MembershipLocked({ name }) {
             <Link href="/book" className="h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
               Book your first visit <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/therapies" className="text-[14px] font-semibold underline underline-offset-4 decoration-border hover:decoration-foreground">
+            <Link href="/experiences" className="text-[14px] font-semibold underline underline-offset-4 decoration-border hover:decoration-foreground">
               Explore experiences
             </Link>
           </div>

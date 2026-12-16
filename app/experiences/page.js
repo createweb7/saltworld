@@ -13,7 +13,7 @@ import icePage from '@/lib/landing-pages/ice-cold-plunge';
 import lightPage from '@/lib/landing-pages/red-light-therapy';
 import contrastPage from '@/lib/landing-pages/contrast-therapy';
 
-// "Experiences" index (URL stays /therapies). Photos are Salt World's own,
+// Experiences index at /experiences (/therapies redirects here, see next.config.js). Photos are Salt World's own,
 // prices come live from the therapy catalog, and each row links to the
 // experience's full landing page.
 export const revalidate = 300;
@@ -22,7 +22,7 @@ export const metadata = {
   title: 'Experiences',
   description:
     'Six experiences under one roof in HSR Layout, Bengaluru: float, salt cave, far infrared sauna, ice cold plunge, red light therapy and hot & cold contrast. Solo or couple, with live prices.',
-  alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/therapies` },
+  alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/experiences` },
 };
 
 const WHATSAPP = 'https://wa.me/917687878793';

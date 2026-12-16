@@ -323,7 +323,7 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
     : `${selected.length}-therapy ${o?.title?.toLowerCase() || 'wellness'} journey`;
 
   // ------------------------------------------------------------------
-  // Direct-therapy mode UI (customer arrived via /therapies "Book" CTA).
+  // Direct-therapy mode UI (customer arrived via an /experiences "Book" CTA).
   // Show a single hero card for the pre-selected therapy + optional
   // add-ons underneath. No outcome framing.
   // ------------------------------------------------------------------
@@ -348,7 +348,7 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
                 <div className="mt-1.5 font-serif text-[28px] md:text-[32px] leading-tight text-foreground">{primary.label}</div>
                 <div className="mt-1 text-[13px] text-muted-foreground">{durationFor(primary)} min &middot; single session</div>
               </div>
-              <Link href="/therapies" className="text-[12.5px] font-medium text-brand hover:underline">
+              <Link href="/experiences" className="text-[12.5px] font-medium text-brand hover:underline">
                 Change therapy &rarr;
               </Link>
             </div>

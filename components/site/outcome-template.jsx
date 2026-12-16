@@ -118,7 +118,7 @@ function Protocol({ outcome }) {
             <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground font-semibold">Therapies used</div>
             <div className="mt-3 flex flex-wrap gap-2">
               {p.therapies.map((t) => (
-                <Link key={t.slug} href={`/therapies/${t.slug}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[12.5px] hover:border-foreground/40 hover:bg-muted/50 transition-colors">
+                <Link key={t.slug} href={`/experiences/${t.slug}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[12.5px] hover:border-foreground/40 hover:bg-muted/50 transition-colors">
                   <span className="font-medium text-foreground">{t.label}</span>
                   <span className="text-muted-foreground">· {t.role}</span>
                   <ArrowUpRight className="h-3 w-3 text-muted-foreground" />

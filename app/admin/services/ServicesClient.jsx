@@ -369,7 +369,7 @@ function ServiceEditor({ kind, initial, onClose, onSaved }) {
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <div className="text-[10.5px] uppercase tracking-[0.14em] font-semibold text-muted-foreground mb-1.5">Search preview</div>
             <div className="text-[15px] text-blue-600 leading-tight">{form.seoTitle || form.name}</div>
-            <div className="text-[12px] text-emerald-700 mt-0.5">saltworld.in/therapies/{form.slug}</div>
+            <div className="text-[12px] text-emerald-700 mt-0.5">saltworld.in/experiences/{form.slug}</div>
             <div className="text-[12.5px] text-foreground/80 mt-1">{form.seoDescription || form.description || 'A short description will appear here.'}</div>
           </div>
         </div>

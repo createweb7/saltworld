@@ -68,7 +68,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const t = await loadTherapy(slug);
   if (!t) return { title: 'Not found' };
-  const url = `${process.env.NEXT_PUBLIC_BASE_URL || ''}/therapies/${slug}`;
+  const url = `${process.env.NEXT_PUBLIC_BASE_URL || ''}/experiences/${slug}`;
   return {
     title: t.seo?.title || `${t.label} · Salt World`,
     description: t.seo?.description || t.heroBody,
@@ -116,7 +116,7 @@ export default async function TherapyLandingPage({ params }) {
           </div>
         )}
         <div className="max-w-[1080px] mx-auto px-5 md:px-8 relative">
-          <Link href="/therapies" className="inline-flex items-center gap-1 text-[12.5px] text-muted-foreground hover:text-foreground mb-6">
+          <Link href="/experiences" className="inline-flex items-center gap-1 text-[12.5px] text-muted-foreground hover:text-foreground mb-6">
             <ArrowLeft className="h-3.5 w-3.5" /> All therapies
           </Link>
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{t.eyebrow}</div>
@@ -257,7 +257,7 @@ export default async function TherapyLandingPage({ params }) {
           {t.relatedTherapies.slice(0, 3).map((s) => {
             const r = getTherapy(s); if (!r) return null;
             return (
-              <Link key={s} href={`/therapies/${s}`} className="group rounded-2xl border border-border bg-card p-5 hover:border-foreground/30 transition-colors">
+              <Link key={s} href={`/experiences/${s}`} className="group rounded-2xl border border-border bg-card p-5 hover:border-foreground/30 transition-colors">
                 <div className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground">{r.eyebrow}</div>
                 <div className="mt-2 font-serif text-[22px] leading-tight tracking-tight">{r.label}</div>
                 <div className="mt-2 text-[12.5px] text-muted-foreground line-clamp-2">{r.heroTagline}</div>
