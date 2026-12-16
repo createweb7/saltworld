@@ -44,7 +44,7 @@ export default function AddToCartPanel({ product }) {
       <button onClick={add} className="h-11 px-5 rounded-full border border-border text-[13.5px] font-semibold hover:bg-muted transition-colors inline-flex items-center gap-1.5">
         {added ? <><Check className="h-3.5 w-3.5" /> Added</> : 'Add to cart'}
       </button>
-      <button onClick={buyNow} className="h-11 px-5 rounded-full bg-foreground text-background text-[13.5px] font-semibold hover:bg-foreground/90 transition-colors">
+      <button onClick={buyNow} className="h-11 px-5 rounded-full bg-cta text-white text-[13.5px] font-semibold hover:bg-cta-hover transition-colors">
         Buy now
       </button>
     </div>

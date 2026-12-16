@@ -125,7 +125,7 @@ export default async function TherapyLandingPage({ params }) {
           </h1>
           <p className="mt-6 text-[17px] md:text-[19px] leading-[1.55] text-muted-foreground max-w-[640px]">{t.heroBody}</p>
           <div className="mt-8 flex flex-wrap gap-3 items-center">
-            <Link href={`/book?therapy=${t.slug}`} className="h-12 px-6 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2">Book a session <ArrowRight className="h-4 w-4" /></Link>
+            <Link href={`/book?therapy=${t.slug}`} className="h-12 px-6 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold inline-flex items-center gap-2">Book a session <ArrowRight className="h-4 w-4" /></Link>
             <Link href={`/gifts?therapy=${t.slug}`} className="h-12 px-5 rounded-full border border-border text-[13.5px] font-medium hover:bg-muted inline-flex items-center gap-2"><Gift className="h-3.5 w-3.5" /> Gift this experience</Link>
             <div className="ml-auto text-[13px] text-muted-foreground flex items-center gap-3">
               <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {t.durationMin} minutes</span>
@@ -275,7 +275,7 @@ export default async function TherapyLandingPage({ params }) {
           <h3 className="mt-4 font-serif text-[34px] md:text-[46px] leading-[1.05] tracking-tight">Rituals compound. Memberships too.</h3>
           <p className="mt-4 text-[15px] md:text-[16.5px] text-muted-foreground max-w-[560px] mx-auto leading-[1.55]">One monthly rhythm. Every therapy. Priority booking, a personalised protocol, and a therapist who knows your name.</p>
           <div className="mt-8 flex justify-center gap-3 flex-wrap">
-            <Link href="/memberships" className="h-11 px-5 rounded-full bg-foreground text-background inline-flex items-center gap-1.5 text-[14px] font-semibold">See memberships <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/memberships" className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors inline-flex items-center gap-1.5 text-[14px] font-semibold">See memberships <ArrowRight className="h-4 w-4" /></Link>
             <Link href={`/book?therapy=${t.slug}`} className="h-11 px-5 rounded-full border border-border text-[14px] font-medium hover:bg-muted transition-colors">Book a single session</Link>
           </div>
         </div>

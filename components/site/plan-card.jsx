@@ -45,7 +45,7 @@ export function PlanCard({ p, highlight }) {
         {p.giftable && <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand shrink-0" /> Giftable</li>}
       </ul>
       <Link href={`/memberships/${p.slug}`}
-        className={`mt-5 h-10 rounded-full text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${highlight ? 'bg-brand text-white hover:bg-brand/90' : 'bg-foreground text-background hover:bg-foreground/90'}`}>
+        className={`mt-5 h-10 rounded-full text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors bg-cta text-white hover:bg-cta-hover`}>
         Choose plan <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </div>

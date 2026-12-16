@@ -142,7 +142,7 @@ export default async function BookingDetailPage({ params }) {
                 <Download className="h-3.5 w-3.5" /> Invoice {invoice.number}
               </Link>
             )}
-            <Link href="/book" className="h-10 rounded-full bg-foreground text-background text-[13.5px] font-semibold hover:bg-foreground/90 inline-flex items-center gap-1.5 w-full justify-center">
+            <Link href="/book" className="h-10 rounded-full bg-cta text-white text-[13.5px] font-semibold hover:bg-cta-hover inline-flex items-center gap-1.5 w-full justify-center">
               Book another session
             </Link>
             <BookingActions booking={booking} />

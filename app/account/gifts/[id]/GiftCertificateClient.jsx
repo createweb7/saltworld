@@ -80,7 +80,7 @@ export default function GiftCertificateClient({ gift: initial }) {
                   <input value={toEmail} onChange={(e) => setToEmail(e.target.value)} placeholder="Email" className="h-10 px-3 rounded-lg border border-border bg-background text-[13px] focus:outline-none focus:ring-2 focus:ring-ring" />
                   <input value={toPhone} onChange={(e) => setToPhone(e.target.value)} placeholder="Phone" className="h-10 px-3 rounded-lg border border-border bg-background text-[13px] focus:outline-none focus:ring-2 focus:ring-ring" />
                 </div>
-                <button onClick={saveRecipient} disabled={saving} className="h-9 px-4 rounded-full bg-foreground text-background text-[12.5px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
+                <button onClick={saveRecipient} disabled={saving} className="h-9 px-4 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
                   {saving ? 'Saving…' : <><Check className="h-3.5 w-3.5" /> Save</>}
                 </button>
               </div>

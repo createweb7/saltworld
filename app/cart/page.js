@@ -151,7 +151,7 @@ export default function CartPage() {
             <div className="mt-12 text-center py-16 rounded-2xl border border-border bg-muted/30">
               <ShoppingCart className="h-6 w-6 mx-auto text-muted-foreground" />
               <p className="mt-3 text-[14px] text-muted-foreground">Your cart is empty.</p>
-              <Link href="/products" className="mt-5 inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-foreground text-background text-[13.5px] font-semibold">
+              <Link href="/products" className="mt-5 inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold">
                 Browse the shop <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -210,7 +210,7 @@ export default function CartPage() {
                 {customerLoaded && !customer ? (
                   <Link
                     href={`/account/login?next=${encodeURIComponent('/cart')}`}
-                    className="w-full h-11 rounded-full bg-foreground text-background text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5"
+                    className="w-full h-11 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5"
                   >
                     Sign in to checkout <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -218,7 +218,7 @@ export default function CartPage() {
                   <button
                     onClick={placeOrder}
                     disabled={placing || !customerLoaded}
-                    className="w-full h-11 rounded-full bg-foreground text-background text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="w-full h-11 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     {placing ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Placing order…</> : <>Pay & place order <ArrowRight className="h-3.5 w-3.5" /></>}
                   </button>

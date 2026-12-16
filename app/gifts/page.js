@@ -313,12 +313,12 @@ function CashPriceAndPay({ effectiveAmount, customerLoaded, customer, busy, pay,
       </div>
       {customerLoaded && !customer ? (
         <Link href={`/account/login?next=${encodeURIComponent('/gifts')}`}
-          className="mt-3 w-full inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors">
+          className="mt-3 w-full inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-cta text-white text-[14px] font-semibold hover:bg-cta-hover transition-colors">
           Sign in to continue <ArrowRight className="h-4 w-4" />
         </Link>
       ) : (
         <button onClick={pay} disabled={busy || !customerLoaded}
-          className="mt-3 w-full inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors disabled:opacity-50">
+          className="mt-3 w-full inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-cta text-white text-[14px] font-semibold hover:bg-cta-hover transition-colors disabled:opacity-50">
           {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Processing…</> : <><Sparkles className="h-4 w-4" /> Pay & create gift</>}
         </button>
       )}

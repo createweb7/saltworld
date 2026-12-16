@@ -92,7 +92,7 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
       {mode === 'choice' && (
         <div className="mt-3 space-y-2">
           <button type="button" onClick={onGoogleStart}
-            className="w-full min-h-10 px-3 py-2.5 rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-colors text-[13px] font-semibold flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
+            className="w-full min-h-10 px-3 py-2.5 rounded-lg bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
             <GoogleIcon className="shrink-0" /> <span>Continue with Google</span>
           </button>
           {WHATSAPP_LOGIN_ENABLED && (
@@ -117,7 +117,7 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
           </div>
           {err && <div className="text-[11.5px] text-destructive">{err}</div>}
           <button type="button" onClick={requestOtp} disabled={loading || !phone}
-            className="w-full h-10 px-3 rounded-lg bg-foreground text-background text-[13px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-foreground/90 transition-colors whitespace-nowrap">
+            className="w-full h-10 px-3 rounded-lg bg-cta text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-cta-hover transition-colors whitespace-nowrap">
             {loading ? <><Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" /> Sending…</> : <>Send code</>}
           </button>
           <button type="button" onClick={() => { setMode('choice'); setErr(null); }} className="w-full h-8 text-[11.5px] text-muted-foreground hover:text-foreground transition-colors">
@@ -145,7 +145,7 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
           )}
           {err && <div className="text-[11.5px] text-destructive">{err}</div>}
           <button type="button" onClick={submitOtp} disabled={loading || otp.length !== 6}
-            className="w-full h-10 px-3 rounded-lg bg-foreground text-background text-[13px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-foreground/90 transition-colors whitespace-nowrap">
+            className="w-full h-10 px-3 rounded-lg bg-cta text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-cta-hover transition-colors whitespace-nowrap">
             {loading ? <><Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" /> Verifying…</> : <><KeyRound className="h-3.5 w-3.5 shrink-0" /> Sign in</>}
           </button>
           <button type="button" onClick={() => { setMode('phone'); setOtp(''); setDevOtp(null); setErr(null); }} className="w-full h-8 text-[11.5px] text-muted-foreground hover:text-foreground transition-colors">

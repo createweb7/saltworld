@@ -136,7 +136,7 @@ export default function PurchaseButton({ plan, initialCustomer }) {
           />
           <button
             type="button" onClick={saveProfile} disabled={savingProfile}
-            className="w-full h-10 rounded-lg bg-foreground text-background text-[13px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-foreground/90 transition-colors"
+            className="w-full h-10 rounded-lg bg-cta text-white text-[13px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-cta-hover transition-colors"
           >
             {savingProfile ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Saving…</> : <>Save & continue</>}
           </button>
@@ -151,7 +151,7 @@ export default function PurchaseButton({ plan, initialCustomer }) {
       <button
         onClick={purchase}
         disabled={loading}
-        className="w-full h-12 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-foreground/90 transition-colors disabled:opacity-60"
+        className="w-full h-12 px-5 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-cta-hover transition-colors disabled:opacity-60"
       >
         {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Processing…</> : <>Get this plan <ArrowRight className="h-4 w-4" /></>}
       </button>

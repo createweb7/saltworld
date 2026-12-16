@@ -107,7 +107,7 @@ export default function BookingCard({ prices = {}, compact = false }) {
       </details>
 
       <Link href={href}
-        className="mt-5 h-12 w-full rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-foreground/90 transition-colors">
+        className="mt-5 h-12 w-full rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-cta-hover transition-colors">
         Check availability <ArrowRight className="h-4 w-4" />
       </Link>
       <Link href="/gift/couple-activities"

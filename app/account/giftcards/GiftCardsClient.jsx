@@ -35,7 +35,7 @@ export default function GiftCardsClient({ initialCards }) {
   return (
     <div>
       <button onClick={() => setClaimOpen(true)}
-        className="mb-6 h-11 px-5 rounded-full bg-foreground text-background text-[13px] font-semibold hover:bg-foreground/90 inline-flex items-center gap-2">
+        className="mb-6 h-11 px-5 rounded-full bg-cta text-white text-[13px] font-semibold hover:bg-cta-hover inline-flex items-center gap-2">
         <Plus className="h-4 w-4" /> Claim a new gift card
       </button>
 
@@ -73,7 +73,7 @@ export default function GiftCardsClient({ initialCards }) {
             <div className="mt-5 flex items-center justify-end gap-2">
               <button onClick={() => setClaimOpen(false)} className="h-9 px-3 rounded-md text-[12.5px] font-medium border border-border hover:bg-muted">Cancel</button>
               <button onClick={submit} disabled={busy || !code || !pin}
-                className="h-9 px-4 rounded-md text-[12.5px] font-semibold bg-foreground text-background disabled:opacity-40 hover:bg-foreground/90 inline-flex items-center gap-1.5">
+                className="h-9 px-4 rounded-md text-[12.5px] font-semibold bg-cta text-white disabled:opacity-40 hover:bg-cta-hover inline-flex items-center gap-1.5">
                 {busy ? 'Claiming…' : <><Sparkles className="h-3.5 w-3.5" />Claim card</>}
               </button>
             </div>

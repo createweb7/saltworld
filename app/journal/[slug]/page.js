@@ -95,7 +95,7 @@ export default async function JournalPost({ params }) {
           </h3>
           <div className="mt-6 flex justify-center gap-3 flex-wrap">
             <Link href="/outcomes" className="h-11 px-5 rounded-full border border-border text-[14px] font-medium hover:bg-background transition-colors">Browse outcomes</Link>
-            <Link href="/book" className="h-11 px-5 rounded-full bg-foreground text-background inline-flex items-center gap-1.5 text-[14px] font-semibold">Book a session <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/book" className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors inline-flex items-center gap-1.5 text-[14px] font-semibold">Book a session <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
       </section>

@@ -79,7 +79,7 @@ export default async function CoupleFloatPage() {
               Zero gravity, side by side, in Asia&rsquo;s largest float tank. A deeply intimate experience — and a gift your partner will never forget.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href="#book" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/90">
+              <a href="#book" className="h-12 px-6 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
                 Book for two{from ? ` · from ${inr(from)}` : ''} <ArrowRight className="h-4 w-4" />
               </a>
               <Link href="/gift/couple-activities" className="h-12 px-6 rounded-full border border-white/40 text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/10">
@@ -163,7 +163,7 @@ export default async function CoupleFloatPage() {
               <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">Cake, flowers and a little surprise.</h2>
               <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[600px]">Celebrate an anniversary, birthday or proposal with your float, a cake-cutting and a bouquet. Pick add-ons when you book — our team confirms them with you on WhatsApp.</p>
             </div>
-            <a href="#book" className="h-11 px-5 rounded-full bg-foreground text-background text-[13.5px] font-semibold inline-flex items-center gap-2 justify-self-start">Plan your surprise <ArrowRight className="h-4 w-4" /></a>
+            <a href="#book" className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold inline-flex items-center gap-2 justify-self-start">Plan your surprise <ArrowRight className="h-4 w-4" /></a>
           </div>
           <div className="mt-8 grid grid-cols-2 md:grid-cols-5 gap-3">
             {ADDONS.map((a) => (
@@ -242,7 +242,7 @@ export default async function CoupleFloatPage() {
                 <ul className="mt-3 space-y-1 text-[12.5px] text-muted-foreground flex-1">
                   {p.includes.filter((x) => /mins/.test(x)).map((x) => <li key={x} className="flex gap-2"><Check className="h-3.5 w-3.5 mt-0.5 text-brand shrink-0" /> {x}</li>)}
                 </ul>
-                <Link href={`/book?package=${p.slug}`} className="mt-4 h-10 rounded-full bg-foreground text-background text-[13px] font-semibold inline-flex items-center justify-center gap-1.5">Book <ArrowRight className="h-3.5 w-3.5" /></Link>
+                <Link href={`/book?package=${p.slug}`} className="mt-4 h-10 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold inline-flex items-center justify-center gap-1.5">Book <ArrowRight className="h-3.5 w-3.5" /></Link>
               </div>
             ))}
           </div>
@@ -297,7 +297,7 @@ export default async function CoupleFloatPage() {
             <div className="text-[11px] text-muted-foreground">Couple Float from</div>
             <div className="font-serif text-[20px] leading-none">{from ? inr(from) : ''}</div>
           </div>
-          <a href="#book" className="h-11 px-6 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2">Book <ArrowRight className="h-4 w-4" /></a>
+          <a href="#book" className="h-11 px-6 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold inline-flex items-center gap-2">Book <ArrowRight className="h-4 w-4" /></a>
         </div>
       </div>
     </div>

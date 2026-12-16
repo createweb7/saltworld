@@ -26,7 +26,7 @@ export default function PackageCard({ p }) {
         ))}
       </ul>
       <Link href={`/book?package=${p.slug}`}
-        className={`mt-5 h-10 rounded-full text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${p.popular ? 'bg-[#FF9933] text-white hover:bg-[#F0861F]' : 'bg-foreground text-background hover:bg-foreground/90'}`}>
+        className={`mt-5 h-10 rounded-full text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors bg-cta text-white hover:bg-cta-hover`}>
         Experience Now <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </div>

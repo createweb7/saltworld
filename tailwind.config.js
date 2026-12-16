@@ -23,6 +23,8 @@ module.exports = {
           ring: 'hsl(var(--ring))',
           background: 'hsl(var(--background))',
           foreground: 'hsl(var(--foreground))',
+          // Call-to-action orange (Book / Pay / primary actions), darker on hover.
+          cta: { DEFAULT: '#ed7d3a', hover: '#d1631f', foreground: '#ffffff' },
           primary: {
             DEFAULT: 'hsl(var(--primary))',
             foreground: 'hsl(var(--primary-foreground))'

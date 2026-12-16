@@ -155,7 +155,7 @@ export default async function HomePage() {
                     <h3 className={`mt-2 font-serif tracking-tight leading-[1.02] ${i === 0 ? 'text-[38px] md:text-[54px]' : 'text-[30px]'}`}>{e.name}</h3>
                     <p className={`mt-2 text-white/75 leading-6 ${i === 0 ? 'text-[15px] max-w-[440px]' : 'text-[13.5px]'}`}>{e.line}</p>
                     <div className="relative z-20 mt-5 flex items-center gap-2">
-                      <Link href={`/book?therapy=${e.page.therapy}`} className="h-10 px-4 rounded-full bg-white text-[#0b1a1f] text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-white/90">
+                      <Link href={`/book?therapy=${e.page.therapy}`} className="h-10 px-4 rounded-full bg-cta text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-cta-hover">
                         Book <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                       <span className="h-10 px-4 rounded-full border border-white/30 text-[13px] font-semibold inline-flex items-center gap-1.5 pointer-events-none group-hover:bg-white/10 transition-colors">
@@ -191,7 +191,7 @@ export default async function HomePage() {
                   ))}
                 </ul>
                 <div className="rise mt-8 flex flex-wrap items-center gap-3">
-                  <Link href="/couple-float" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/90">
+                  <Link href="/couple-float" className="h-12 px-6 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
                     Plan a couple float{coupleFloat ? ` · ${inr(coupleFloat)}` : ''} <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link href="/gifts" className="h-12 px-6 rounded-full border border-white/35 text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/10">
@@ -248,7 +248,7 @@ export default async function HomePage() {
               ))}
             </ol>
             <div className="rise mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/book" className="h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-foreground/90">
+              <Link href="/book" className="h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
                 Book your visit <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/contact" className="h-11 px-5 rounded-full border border-border text-[14px] font-semibold inline-flex items-center hover:bg-muted">
@@ -288,7 +288,7 @@ export default async function HomePage() {
               </ol>
 
               <div className="rise mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href="/book" className="h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-foreground/90">
+                <Link href="/book" className="h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
                   Book your first visit <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="/memberships" className="text-[14px] font-semibold underline underline-offset-4 decoration-border hover:decoration-foreground">
@@ -347,7 +347,7 @@ export default async function HomePage() {
                 Birthdays, anniversaries, a thank-you, or just because. Choose an experience or an amount, pick a design and send it by email or WhatsApp.
               </p>
               <div className="rise mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/gifts" className="h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-foreground/90">
+                <Link href="/gifts" className="h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
                   Send a gift <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a href={`${WHATSAPP}?text=${encodeURIComponent('Hi! I’d like to send a Salt World gift.')}`} target="_blank" rel="noreferrer"
@@ -403,7 +403,7 @@ export default async function HomePage() {
               <div className="text-[11px] uppercase tracking-[0.22em] font-semibold text-white/60">Visit us</div>
               <h2 className="mt-4 font-serif text-[46px] md:text-[84px] leading-[0.96] tracking-tight">Your quiet hour <em className="italic font-normal text-[#9fe3dc]">is waiting.</em></h2>
               <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Link href="/book" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-white/90">
+                <Link href="/book" className="h-12 px-6 rounded-full bg-cta text-white text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
                   Book a session <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a href={WHATSAPP} target="_blank" rel="noreferrer" className="h-12 px-6 rounded-full border border-white/35 text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-white/10">

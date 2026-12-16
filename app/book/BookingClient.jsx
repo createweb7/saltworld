@@ -1636,7 +1636,7 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
           {error && <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-[13px] px-3 py-2">{error}</div>}
 
           <button type="submit" disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 h-12 rounded-full bg-foreground text-background text-[14.5px] font-semibold hover:bg-foreground/90 disabled:opacity-60 transition-colors">
+            className="w-full inline-flex items-center justify-center gap-2 h-12 rounded-full bg-cta text-white text-[14.5px] font-semibold hover:bg-cta-hover disabled:opacity-60 transition-colors">
             {submitting ? (
               <><Loader2 className="h-4 w-4 animate-spin" /> {selectedMembershipId ? 'Confirming\u2026' : payment === 'online' ? 'Opening secure checkout\u2026' : 'Confirming\u2026'}</>
             ) : (
@@ -2716,7 +2716,7 @@ export default function BookingClient({ initialOutcome }) {
               {stepId === 'slot' && (slot ? `→ ${new Date(slot.date + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' })} at ${slot.time}` : 'Pick a date and time')}
             </div>
             <button onClick={next} disabled={!canNext}
-              className="ml-auto inline-flex items-center gap-2 h-11 px-6 rounded-full bg-foreground text-background text-[14px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-foreground/90 transition-colors">
+              className="ml-auto inline-flex items-center gap-2 h-11 px-6 rounded-full bg-cta text-white text-[14px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cta-hover transition-colors">
               Continue <ArrowRight className="h-4 w-4" />
             </button>
           </div>

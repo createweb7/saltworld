@@ -150,7 +150,7 @@ function Suggestion({ m }) {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Link href={m.book} className="h-9 px-4 rounded-full bg-white text-[#0b1a1f] text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-white/90 transition-colors">
+          <Link href={m.book} className="h-9 px-4 rounded-full bg-cta text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-cta-hover transition-colors">
             Book <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link href={m.more} className="h-9 px-4 rounded-full border border-white/30 text-[13px] font-semibold inline-flex items-center hover:bg-white/10 transition-colors">

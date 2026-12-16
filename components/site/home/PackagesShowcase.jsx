@@ -49,7 +49,7 @@ export default function PackagesShowcase({ solo, couple }) {
                 <div className="mt-1 text-[11px] text-muted-foreground">{mode === 'couple' ? 'for two' : 'per person'}</div>
               </div>
               <Link href={`/book?package=${p.slug}`} aria-label={`Book ${p.name}`}
-                className="h-11 w-11 shrink-0 rounded-full bg-foreground text-background inline-flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                className="h-11 w-11 shrink-0 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors inline-flex items-center justify-center transition-transform group-hover:translate-x-0.5">
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

@@ -160,7 +160,7 @@ export default function CustomerLoginPage() {
             {mode === 'choice' && (
               <div className="mt-8 space-y-3">
                 <button onClick={startGoogle}
-                  className="w-full h-12 rounded-xl bg-foreground text-background hover:bg-foreground/90 transition-colors text-[14px] font-semibold inline-flex items-center justify-center gap-3">
+                  className="w-full h-12 rounded-xl bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold inline-flex items-center justify-center gap-3">
                   <GoogleIcon /> Continue with Google
                 </button>
                 {WHATSAPP_LOGIN_ENABLED && (
@@ -207,7 +207,7 @@ export default function CustomerLoginPage() {
                   </div>
                 </div>
                 <button disabled={loading || !phone}
-                  className="w-full h-12 rounded-xl bg-foreground text-background text-[14px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-foreground/90 transition-colors">
+                  className="w-full h-12 rounded-xl bg-cta text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-cta-hover transition-colors">
                   {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : <>Send code <ArrowRight className="h-4 w-4" /></>}
                 </button>
                 <button type="button" onClick={() => setMode('choice')} className="w-full h-10 text-[12.5px] text-muted-foreground hover:text-foreground transition-colors">
@@ -239,7 +239,7 @@ export default function CustomerLoginPage() {
                   </div>
                 )}
                 <button disabled={loading || otp.length !== 6}
-                  className="w-full h-12 rounded-xl bg-foreground text-background text-[14px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-foreground/90 transition-colors">
+                  className="w-full h-12 rounded-xl bg-cta text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-cta-hover transition-colors">
                   {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Verifying…</> : <><KeyRound className="h-4 w-4" /> Sign in</>}
                 </button>
                 <button type="button" onClick={() => { setMode('phone'); setOtp(''); setDevOtp(null); }} className="w-full h-10 text-[12.5px] text-muted-foreground hover:text-foreground transition-colors">

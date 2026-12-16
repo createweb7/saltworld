@@ -194,7 +194,7 @@ export default async function ConfirmPage({ params }) {
         </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-3">
-          <a href="https://wa.me/917687878793" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-foreground text-background font-semibold text-[14px] hover:bg-foreground/90 transition-colors">
+          <a href="https://wa.me/917687878793" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-cta text-white font-semibold text-[14px] hover:bg-cta-hover transition-colors">
             <MessageCircle className="h-4 w-4" /> WhatsApp us
           </a>
           <a href="tel:+917687878793" className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-border text-[14px] font-medium hover:bg-muted transition-colors">

@@ -89,7 +89,7 @@ export default async function TherapyLanding({ page }) {
             </h1>
             <p className="mt-5 text-[16px] md:text-[18px] leading-8 text-white/85 max-w-[560px]">{h.body}</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href="#book" className="h-12 px-6 rounded-full bg-white text-[#0b1a1f] text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/90">
+              <a href="#book" className="h-12 px-6 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
                 {h.cta || 'Book a session'}{from ? ` · from ${inr(from)}` : ''} <ArrowRight className="h-4 w-4" />
               </a>
               <Link href={`/gifts?therapy=${page.therapy}`} className="h-12 px-6 rounded-full border border-white/40 text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-white/10">
@@ -320,7 +320,7 @@ export default async function TherapyLanding({ page }) {
             ))}
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={`/book?therapy=${page.therapy}`} className="h-11 px-5 rounded-full bg-foreground text-background text-[13.5px] font-semibold inline-flex items-center gap-2">Book a session <ArrowRight className="h-4 w-4" /></Link>
+            <Link href={`/book?therapy=${page.therapy}`} className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold inline-flex items-center gap-2">Book a session <ArrowRight className="h-4 w-4" /></Link>
             <Link href="/contact" className="h-11 px-5 rounded-full border border-border text-[13.5px] font-semibold inline-flex items-center">Ask us a question</Link>
           </div>
         </div>
@@ -352,7 +352,7 @@ export default async function TherapyLanding({ page }) {
             <div className="text-[11px] text-muted-foreground">{page.name} from</div>
             <div className="font-serif text-[20px] leading-none">{from ? inr(from) : ''}</div>
           </div>
-          <Link href={`/book?therapy=${page.therapy}`} className="h-11 px-6 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2">Book <ArrowRight className="h-4 w-4" /></Link>
+          <Link href={`/book?therapy=${page.therapy}`} className="h-11 px-6 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold inline-flex items-center gap-2">Book <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </div>
     </div>

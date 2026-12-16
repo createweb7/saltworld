@@ -36,7 +36,7 @@ export default function CorporateEnquiry() {
         <div className="mx-auto h-12 w-12 rounded-full bg-brand-soft text-brand flex items-center justify-center"><Check className="h-5 w-5" /></div>
         <div className="mt-4 font-serif text-[24px] tracking-tight">Thanks, we&rsquo;ll be in touch.</div>
         <p className="mt-2 text-[13.5px] text-muted-foreground">Our team will reply within one working day.</p>
-        <a href={WHATSAPP} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-foreground text-background text-[13px] font-medium">
+        <a href={WHATSAPP} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-medium">
           <MessageCircle className="h-3.5 w-3.5" /> Or message us on WhatsApp
         </a>
       </div>
@@ -64,7 +64,7 @@ export default function CorporateEnquiry() {
         className="w-full px-4 py-3 rounded-2xl border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring resize-none" />
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <button type="submit" disabled={status === 'loading'}
-          className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors disabled:opacity-70">
+          className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold hover:bg-cta-hover transition-colors disabled:opacity-70">
           {status === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
           {status === 'loading' ? 'Sending' : 'Send enquiry'}
         </button>

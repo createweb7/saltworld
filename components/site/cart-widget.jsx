@@ -186,7 +186,7 @@ export default function CartWidget({ inverted = false }) {
                 <button onClick={remove} disabled={busy} className="h-9 flex-1 rounded-md border border-border text-[12.5px] font-medium hover:bg-muted disabled:opacity-40">
                   Remove
                 </button>
-                <button onClick={payNow} disabled={busy} className="h-9 flex-1 rounded-md bg-foreground text-background text-[12.5px] font-semibold disabled:opacity-40">
+                <button onClick={payNow} disabled={busy} className="h-9 flex-1 rounded-md bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold disabled:opacity-40">
                   {busy ? 'Working…' : 'Pay now'}
                 </button>
               </div>
@@ -199,7 +199,7 @@ export default function CartWidget({ inverted = false }) {
               <Link
                 href="/book"
                 onClick={() => setOpen(false)}
-                className="mt-4 h-9 w-full rounded-md bg-foreground text-background text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5"
+                className="mt-4 h-9 w-full rounded-md bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5"
               >
                 Book a session <ArrowRight className="h-3.5 w-3.5" />
               </Link>

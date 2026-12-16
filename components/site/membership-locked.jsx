@@ -50,7 +50,7 @@ export function MembershipLocked({ name }) {
           </ol>
 
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/book" className="h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-foreground/90">
+            <Link href="/book" className="h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
               Book your first visit <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/therapies" className="text-[14px] font-semibold underline underline-offset-4 decoration-border hover:decoration-foreground">

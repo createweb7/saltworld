@@ -50,7 +50,7 @@ export default function GiftExperienceGrid({ title = 'Gift a specific experience
           <div className="md:col-span-5 md:sticky md:top-28">
             <GiftCardPreview designId="halite" amount={2500} occasion="Birthday" size="lg" className="mx-auto" />
             <div className="mt-5 text-center">
-              <Link href="/gifts" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 transition-colors">
+              <Link href="/gifts" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold hover:bg-cta-hover transition-colors">
                 Or gift any amount <ArrowRight className="h-4 w-4" />
               </Link>
               <div className="mt-2 text-[11.5px] text-muted-foreground">Any amount from ₹500 · issued instantly · valid 12 months</div>

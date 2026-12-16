@@ -105,7 +105,7 @@ export default async function OrderDetailPage({ params }) {
               <MapPin className="h-3 w-3 mt-0.5 shrink-0" />
               <span>Ships from Salt World, HSR Layout, Bengaluru</span>
             </div>
-            <Link href="/products" className="h-10 rounded-full bg-foreground text-background text-[13.5px] font-semibold hover:bg-foreground/90 inline-flex items-center gap-1.5 w-full justify-center">
+            <Link href="/products" className="h-10 rounded-full bg-cta text-white text-[13.5px] font-semibold hover:bg-cta-hover inline-flex items-center gap-1.5 w-full justify-center">
               Continue shopping
             </Link>
           </aside>

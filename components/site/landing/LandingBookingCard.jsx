@@ -48,7 +48,7 @@ export default function LandingBookingCard({ title = 'Book a session', therapy, 
       {note && <div className="mt-3 text-[12px] text-muted-foreground">{note}</div>}
 
       <Link href={`/book?therapy=${therapy}`}
-        className="mt-5 h-12 w-full rounded-full bg-foreground text-background text-[14px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-foreground/90 transition-colors">
+        className="mt-5 h-12 w-full rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-cta-hover transition-colors">
         Choose your time <ArrowRight className="h-4 w-4" />
       </Link>
       <Link href={`/gifts?therapy=${therapy}`}

@@ -28,7 +28,7 @@ export default async function SentGiftsPage() {
             <div className="mt-10 text-center py-16 rounded-2xl border border-border bg-muted/30">
               <Gift className="h-6 w-6 mx-auto text-muted-foreground" />
               <p className="mt-3 text-[14px] text-muted-foreground">You haven&rsquo;t sent any gifts yet.</p>
-              <Link href="/gifts" className="mt-5 inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-foreground text-background text-[13.5px] font-semibold">Gift something</Link>
+              <Link href="/gifts" className="mt-5 inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold">Gift something</Link>
             </div>
           ) : (
             <div className="mt-8 space-y-3">

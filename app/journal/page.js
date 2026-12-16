@@ -84,7 +84,7 @@ export default async function JournalIndex({ searchParams }) {
                 />
                 <input type="hidden" name="source" value="journal_notify" />
                 <input type="hidden" name="name" value="Blog subscriber" />
-                <button className="h-11 px-5 rounded-full bg-foreground text-background text-[14px] font-semibold">
+                <button className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold">
                   Notify me
                 </button>
               </form>

@@ -37,7 +37,7 @@ export default async function OrdersListPage() {
             <div className="mt-10 text-center py-16 rounded-2xl border border-border bg-muted/30">
               <Package className="h-6 w-6 mx-auto text-muted-foreground" />
               <p className="mt-3 text-[14px] text-muted-foreground">No orders yet.</p>
-              <Link href="/products" className="mt-5 inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-foreground text-background text-[13.5px] font-semibold">Browse the shop</Link>
+              <Link href="/products" className="mt-5 inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold">Browse the shop</Link>
             </div>
           ) : (
             <div className="mt-8 space-y-3">

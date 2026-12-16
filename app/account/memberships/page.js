@@ -55,7 +55,7 @@ export default async function AccountMembershipsPage() {
               <div className="rounded-xl border border-dashed border-border p-8 text-center">
                 <div className="text-[14px] font-medium">No active membership</div>
                 <div className="mt-1 text-[12.5px] text-muted-foreground">Explore plans built around your favourite therapies.</div>
-                <Link href="/memberships" className="mt-4 h-10 px-4 rounded-full bg-foreground text-background text-[13px] font-semibold inline-flex items-center gap-1.5">Explore memberships <ArrowRight className="h-3.5 w-3.5" /></Link>
+                <Link href="/memberships" className="mt-4 h-10 px-4 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold inline-flex items-center gap-1.5">Explore memberships <ArrowRight className="h-3.5 w-3.5" /></Link>
               </div>
             ) : (
               <div className="grid gap-4">

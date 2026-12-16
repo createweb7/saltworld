@@ -189,10 +189,7 @@ export function TopNav({ transparentHero = true }) {
             <CartWidget inverted={inverted} />
             <AuthWidget inverted={inverted} />
             <Link href="/book" className={cn(
-              'inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[13.5px] font-semibold transition-all',
-              inverted
-                ? 'bg-white text-[hsl(165,20%,6%)] hover:bg-white/90'
-                : 'bg-foreground text-background hover:bg-foreground/90'
+              'inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[13.5px] font-semibold transition-all bg-cta text-white hover:bg-cta-hover'
             )}>
               Book <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -229,7 +226,7 @@ export function TopNav({ transparentHero = true }) {
             <Link href="/for-teams" onClick={() => setOpen(false)} className="font-serif text-2xl tracking-tight text-foreground py-2">For teams</Link>
           </nav>
           <div className="mt-auto space-y-2">
-            <Link href="/book" onClick={() => setOpen(false)} className="flex items-center justify-center gap-1.5 h-11 rounded-full bg-foreground text-background font-semibold">
+            <Link href="/book" onClick={() => setOpen(false)} className="flex items-center justify-center gap-1.5 h-11 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors font-semibold">
               Book a session <ArrowRight className="h-4 w-4" />
             </Link>
             <a href="tel:+917687878793" className="flex items-center justify-center gap-1.5 h-11 rounded-full border border-border text-foreground text-[14px] font-medium">
@@ -280,7 +277,7 @@ export function SiteFooter() {
           <p className="mt-4 text-[12.5px] text-muted-foreground">One editorial letter a month. Never a promo.</p>
           <form className="mt-3 flex gap-1" onSubmit={(e) => e.preventDefault()}>
             <input type="email" required placeholder="you@saltworld.in" className="flex-1 min-w-0 h-9 px-3 rounded-full border border-border bg-background text-[13px] focus:outline-none focus:ring-2 focus:ring-ring" />
-            <button type="submit" className="h-9 px-3 rounded-full bg-foreground text-background text-[12.5px] font-semibold">Join</button>
+            <button type="submit" className="h-9 px-3 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold">Join</button>
           </form>
           <div className="mt-6 flex items-center gap-2">
             <a href="#" aria-label="Instagram" className="h-9 w-9 rounded-full border border-border flex items-center justify-center hover:bg-muted transition-colors"><Instagram className="h-3.5 w-3.5" /></a>
@@ -326,7 +323,7 @@ export function StickyBookingBar({ threshold = 600 }) {
           className="h-11 w-11 rounded-full flex items-center justify-center shrink-0" style={{ color: 'hsl(var(--background))' }}>
           <Phone className="h-4 w-4" />
         </a>
-        <Link href="/book" className="flex-1 h-11 rounded-full flex items-center justify-center gap-2 font-semibold text-[14px]" style={{ background: 'hsl(var(--aurora))', color: 'hsl(var(--aurora-foreground))' }}>
+        <Link href="/book" className="flex-1 h-11 rounded-full flex items-center justify-center gap-2 font-semibold text-[14px] bg-cta text-white hover:bg-cta-hover transition-colors">
           Book a session <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
