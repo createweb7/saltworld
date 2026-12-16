@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
-  Menu, X, Phone, MessageCircle, ArrowRight, MapPin, Instagram, Mail, Clock, Sparkles,
+  Menu, X, Phone, MessageCircle, ArrowRight, MapPin, Instagram, Mail, Clock, Sparkles, ChevronDown, ArrowUpRight,
 } from 'lucide-react';
 import { cn } from '@/components/ss/utils';
 import AuthWidget from '@/components/site/auth-widget';
@@ -145,9 +146,100 @@ export function Wordmark({ inverted }) {
   );
 }
 
+// The six experiences, each linking to its landing page (nav dropdown + footer).
+export const EXPERIENCE_MENU = [
+  { href: '/sensory-deprivation-tank', name: 'Float',               kicker: 'Float therapy',      line: 'Weightless. Quiet. Still.',       img: '/experiences/thumb/float.webp',     pos: 'center 40%' },
+  { href: '/salt-therapy',             name: 'Salt Cave',           kicker: 'Salt therapy',       line: 'Breathe easy, naturally.',        img: '/experiences/thumb/salt-cave.webp', pos: '70% center' },
+  { href: '/far-infrared-sauna',       name: 'Infrared Sauna',      kicker: 'Far infrared sauna', line: 'Rejuvenate from within.',         img: '/experiences/thumb/sauna.webp',     pos: 'center 45%' },
+  { href: '/ice-cold-plunge',          name: 'Ice Cold Plunge',     kicker: 'Cold therapy',       line: 'Ultra-fast recovery.',            img: '/experiences/thumb/ice.webp',       pos: 'center 60%' },
+  { href: '/red-light-therapy',        name: 'Red Light',           kicker: 'Light therapy',      line: 'Glow, from the inside out.',      img: '/experiences/thumb/red-light.webp', pos: 'center 30%' },
+  { href: '/contrast-therapy',         name: 'Hot & Cold Contrast', kicker: 'Hot & cold',         line: 'Restore, rejuvenate, rebalance.', img: '/experiences/thumb/contrast.webp',  pos: 'center 40%' },
+];
+
+// Desktop "Experiences" dropdown: opens on hover or click, closes on Escape,
+// mouse-out or navigation. The panel hangs off the fixed header.
+function ExperiencesMenu({ inverted }) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef(null);
+  const openedAt = useRef(0);
+  const root = useRef(null);
+  const pathname = usePathname();
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    const onDown = (e) => { if (root.current && !root.current.contains(e.target)) setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
+  }, [open]);
+  const show = () => { clearTimeout(timer.current); if (!open) openedAt.current = Date.now(); setOpen(true); };
+  // A click right after hover-open keeps it open; a later click closes it.
+  const toggle = () => {
+    if (open && Date.now() - openedAt.current > 400) setOpen(false);
+    else { if (!open) openedAt.current = Date.now(); setOpen(true); }
+  };
+  const hide = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 160); };
+
+  return (
+    <div ref={root} onMouseEnter={show} onMouseLeave={hide}>
+      <button type="button" aria-expanded={open} aria-haspopup="true" onClick={toggle}
+        className={cn('h-16 inline-flex items-center gap-1 text-[13.5px] font-medium tracking-tight transition-colors',
+          inverted ? 'text-white/90 hover:text-white' : open ? 'text-foreground' : 'text-foreground/70 hover:text-foreground'
+        )}>
+        Experiences <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-300', open && 'rotate-180')} />
+      </button>
+
+      <div className={cn('absolute inset-x-0 top-full pt-2 transition-all duration-300 ease-out',
+        open ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-2 pointer-events-none')}>
+        <div className="max-w-[1240px] mx-auto px-5 md:px-8">
+          <div className="rounded-[26px] bg-background border border-border shadow-[0_30px_80px_-20px_rgba(11,26,31,0.35)] p-3 grid grid-cols-[260px_1fr] gap-3">
+            <div className="rounded-[20px] bg-[#0b1a1f] text-white p-6 flex flex-col">
+              <div className="text-[10.5px] uppercase tracking-[0.22em] font-semibold text-white/55">Experiences</div>
+              <div className="mt-3 font-serif text-[30px] leading-[1.02] tracking-tight">Six ways <em className="italic font-normal text-[#9fe3dc]">to reset.</em></div>
+              <p className="mt-3 text-[13px] leading-6 text-white/65">Float, salt, heat, ice and light. Pick one, or pair them for a fuller reset.</p>
+              <div className="mt-auto pt-6 space-y-2">
+                <Link href="/couple-float" className="flex items-center justify-between h-10 px-4 rounded-full bg-white/10 hover:bg-white/15 text-[13px] font-semibold transition-colors">
+                  Couple Float <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <Link href="/book" className="flex items-center justify-center gap-1.5 h-10 rounded-full bg-cta hover:bg-cta-hover text-white text-[13px] font-semibold transition-colors">
+                  Book a session <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+            <ul className="grid grid-cols-3 gap-3">
+              {EXPERIENCE_MENU.map((e, i) => (
+                <li key={e.href} className={cn('transition-all duration-500 ease-out', open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2')}
+                  style={{ transitionDelay: open ? `${60 + i * 40}ms` : '0ms' }}>
+                  <Link href={e.href} className="group block rounded-[20px] p-2 hover:bg-muted transition-colors">
+                    <div className="relative h-[118px] rounded-[14px] overflow-hidden bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={e.img} alt="" loading="lazy" style={{ objectPosition: e.pos }}
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent" />
+                      <span className="absolute right-2 top-2 h-8 w-8 rounded-full bg-white/90 text-[#0b1a1f] grid place-items-center opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                      <span className="absolute left-3 bottom-2 text-[10px] uppercase tracking-[0.16em] font-semibold text-white/90">{e.kicker}</span>
+                    </div>
+                    <div className="px-1.5 pt-2.5 pb-1">
+                      <div className="text-[15px] font-semibold tracking-tight text-foreground">{e.name}</div>
+                      <div className="text-[12.5px] text-muted-foreground">{e.line}</div>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const NAV_LINKS = [
   { href: '/outcomes',    label: 'Outcomes' },
-  { href: '/experiences', label: 'Experiences' },
+  { menu: 'experiences',  label: 'Experiences' },
   { href: '/couple-float', label: 'Couple Float' },
   { href: '/pricing',     label: 'Pricing' },
   { href: '/products',    label: 'Shop' },
@@ -161,6 +253,7 @@ const NAV_LINKS = [
 export function TopNav({ transparentHero = true }) {
   const scrolled = useScrolled(80);
   const [open, setOpen] = useState(false);
+  const [expOpen, setExpOpen] = useState(false);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
   const inverted = transparentHero && !scrolled;
   return (
@@ -174,7 +267,7 @@ export function TopNav({ transparentHero = true }) {
         <div className="max-w-[1240px] mx-auto flex items-center justify-between px-5 md:px-8 h-16">
           <Wordmark inverted={inverted} />
           <nav className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((l) => (
+            {NAV_LINKS.map((l) => l.menu ? <ExperiencesMenu key={l.menu} inverted={inverted} /> : (
               <Link key={l.href} href={l.href}
                 className={cn('text-[13.5px] font-medium tracking-tight transition-colors',
                   inverted ? 'text-white/90 hover:text-white' : 'text-foreground/70 hover:text-foreground'
@@ -216,8 +309,31 @@ export function TopNav({ transparentHero = true }) {
               <X className="h-4 w-4" />
             </button>
           </div>
-          <nav className="mt-10 flex flex-col gap-1">
-            {NAV_LINKS.map((l) => (
+          <nav className="mt-10 flex flex-col gap-1 overflow-y-auto min-h-0 -mr-2 pr-2">
+            {NAV_LINKS.map((l) => l.menu ? (
+              <div key={l.menu}>
+                <button type="button" aria-expanded={expOpen} onClick={() => setExpOpen((v) => !v)}
+                  className="w-full flex items-center justify-between font-serif text-2xl tracking-tight text-foreground py-2">
+                  {l.label} <ChevronDown className={cn('h-5 w-5 transition-transform duration-300', expOpen && 'rotate-180')} />
+                </button>
+                <div className={cn('grid transition-all duration-300 ease-out', expOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+                  <ul className="overflow-hidden">
+                    {EXPERIENCE_MENU.map((e) => (
+                      <li key={e.href}>
+                        <Link href={e.href} onClick={() => setOpen(false)} className="flex items-center gap-3 py-2 pr-1">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={e.img} alt="" loading="lazy" style={{ objectPosition: e.pos }} className="h-12 w-12 rounded-xl object-cover shrink-0" />
+                          <span className="min-w-0">
+                            <span className="block text-[15px] font-semibold text-foreground">{e.name}</span>
+                            <span className="block text-[12.5px] text-muted-foreground truncate">{e.line}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
               <Link key={l.href} href={l.href} onClick={() => setOpen(false)}
                 className="font-serif text-2xl tracking-tight text-foreground py-2">{l.label}</Link>
             ))}
@@ -262,8 +378,8 @@ export function SiteFooter() {
         </div>
         {[
           { h: 'Outcomes', l: [['Stress Relief','/outcomes/stress-relief'],['Sleep & Clarity','/outcomes/sleep-mental-clarity'],['Performance & Recovery','/outcomes/muscle-recovery'],['Couple Activities','/outcomes/couple-activities'],['Skin & Glow','/outcomes/skin-rejuvenation']] },
-          { h: 'Experiences', l: [['All experiences','/experiences'],['Couple Float','/couple-float'],['Memberships','/memberships'],['Pricing','/pricing'],['Gift cards','/gifts'],['Book a session','/book']] },
-          { h: 'Company', l: [['Blog','/journal'],['Shop','/products'],['Gifts','/gifts'],['For teams','/for-teams'],['Contact','/contact']] },
+          { h: 'Experiences', l: [...EXPERIENCE_MENU.map((e) => [e.name, e.href]), ['Couple Float','/couple-float']] },
+          { h: 'Company', l: [['Memberships','/memberships'],['Pricing','/pricing'],['Blog','/journal'],['Shop','/products'],['Gifts','/gifts'],['For teams','/for-teams'],['Contact','/contact']] },
         ].map((col) => (
           <div key={col.h} className="md:col-span-2">
             <div className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold">{col.h}</div>

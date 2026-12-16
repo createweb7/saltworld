@@ -219,3 +219,53 @@
 @keyframes hero-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .anim-hero-in { animation: hero-in 450ms cubic-bezier(0.19,1,0.22,1); }
 @media (prefers-reduced-motion: reduce) { .anim-hero-in { animation: none; } }
+
+/* Outcome scenes (/outcomes) ---------------------------------------------- */
+.om * { transform-box: view-box; }
+@keyframes om-ripple { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.4); opacity: 0; } }
+.om-ripple { animation: om-ripple 4s ease-out infinite; }
+@keyframes om-inhale { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.03,1.06); } }
+.om-inhale { animation: om-inhale 5s ease-in-out infinite; }
+@keyframes om-twinkle { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+.om-twinkle { animation: om-twinkle 2.6s ease-in-out infinite; }
+@keyframes om-blanket { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.14); } }
+.om-blanket { animation: om-blanket 4.5s ease-in-out infinite; }
+@keyframes om-z { 0% { transform: translate(0,6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(10px,-22px); opacity: 0; } }
+.om-z { animation: om-z 2.7s ease-out infinite; }
+@keyframes om-forearm { 0%,100% { transform: scaleY(0.667); } 45%,55% { transform: scaleY(1); } }
+.om-forearm { animation: om-forearm 2.4s ease-in-out infinite; }
+@keyframes om-bar { 0%,100% { transform: translateY(10px); } 45%,55% { transform: translateY(0); } }
+.om-bar { animation: om-bar 2.4s ease-in-out infinite; }
+@keyframes om-glow { 0%,100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.06); opacity: 1; } }
+.om-glow { animation: om-glow 4s ease-in-out infinite; }
+@keyframes om-relax { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+.om-relax { animation: om-relax 6s ease-in-out infinite; }
+@keyframes om-rise { 0% { transform: translateY(14px); opacity: 0; } 40% { opacity: 0.9; } 100% { transform: translateY(-18px); opacity: 0; } }
+.om-rise { animation: om-rise 2.8s ease-out infinite; }
+@keyframes om-lean-l { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
+@keyframes om-lean-r { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg); } }
+.om-lean-l { animation: om-lean-l 4s ease-in-out infinite; }
+.om-lean-r { animation: om-lean-r 4s ease-in-out infinite; }
+@keyframes om-heart { 0% { transform: translateY(18px) scale(0.5); opacity: 0; } 30% { opacity: 1; } 60% { transform: translateY(0) scale(1.1); } 70% { transform: translateY(-2px) scale(0.95); } 100% { transform: translateY(-14px) scale(1); opacity: 0; } }
+.om-heart { animation: om-heart 3.2s ease-out infinite; }
+@keyframes om-sway { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.om-sway { animation: om-sway 6s ease-in-out infinite; }
+@keyframes om-flow { to { stroke-dashoffset: -100; } }
+.om-flow { stroke-dasharray: 40 10; animation: om-flow 3s linear infinite; }
+@keyframes om-lungs { 0%,100% { transform: scale(0.9); } 50% { transform: scale(1.1); } }
+.om-lungs { animation: om-lungs 4.5s ease-in-out infinite; }
+@keyframes om-beam { to { stroke-dashoffset: 20; } }
+.om-beam { animation: om-beam 0.9s linear infinite; }
+@keyframes om-sweat { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+.om-sweat { animation: om-sweat 2.4s ease-in infinite; }
+@keyframes om-sparkle { 0%,100% { transform: scale(0.4) rotate(0deg); opacity: 0.3; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+.om-sparkle { animation: om-sparkle 3s ease-in-out infinite; }
+@keyframes om-bob { 0%,100% { transform: translateY(-2px) rotate(-1deg); } 50% { transform: translateY(3px) rotate(1deg); } }
+.om-bob { transform-origin: 80px 86px; animation: om-bob 4s ease-in-out infinite; }
+@keyframes om-pop { 0% { transform: scale(0.5); opacity: 0; } 10%,80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.om-pop { opacity: 0; animation: om-pop 3s ease-out infinite; }
+@keyframes om-nod { 0%,100% { transform: translateY(0); } 20% { transform: translateY(-4px); } 40% { transform: translateY(0); } }
+.om-nod { animation: om-nod 2.4s ease-in-out infinite; }
+@keyframes om-words { 0%,14% { transform: translateY(0); } 20%,34% { transform: translateY(-16.6667%); } 40%,54% { transform: translateY(-33.3333%); } 60%,74% { transform: translateY(-50%); } 80%,94% { transform: translateY(-66.6667%); } 100% { transform: translateY(-83.3333%); } }
+.om-words { animation: om-words 12.5s cubic-bezier(.7,0,.3,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .om *, .om-words { animation: none !important; } .om-pop { opacity: 1; } }

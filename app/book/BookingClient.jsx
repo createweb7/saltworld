@@ -348,7 +348,7 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
                 <div className="mt-1.5 font-serif text-[28px] md:text-[32px] leading-tight text-foreground">{primary.label}</div>
                 <div className="mt-1 text-[13px] text-muted-foreground">{durationFor(primary)} min &middot; single session</div>
               </div>
-              <Link href="/experiences" className="text-[12.5px] font-medium text-brand hover:underline">
+              <Link href="/book" className="text-[12.5px] font-medium text-brand hover:underline">
                 Change therapy &rarr;
               </Link>
             </div>

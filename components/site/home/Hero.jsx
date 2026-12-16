@@ -83,8 +83,8 @@ export default function Hero({ moods, facts }) {
       <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0b1a1f]/80 via-[#0b1a1f]/35 to-transparent" />
       <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0b1a1f]/85 via-transparent to-[#0b1a1f]/30" />
 
-      <div className="relative flex-1 flex items-end">
-        <div className="w-full max-w-[1240px] mx-auto px-5 md:px-8 pt-2 pb-10 md:pt-24 md:pb-8 [@media(min-width:768px)_and_(max-height:820px)]:pt-20">
+      <div className="relative flex-1 flex items-end md:items-center">
+        <div className="w-full max-w-[1240px] mx-auto px-5 md:px-8 pt-2 pb-10 md:pt-24 md:pb-10 [@media(min-width:768px)_and_(max-height:820px)]:pt-20 [@media(min-width:768px)_and_(max-height:820px)]:pb-6">
           <div className="min-w-0 max-w-[600px]">
             <h1 className="font-serif text-[46px] md:text-[68px] [@media(min-width:768px)_and_(max-height:820px)]:text-[54px] leading-[0.98] tracking-tight">
               Your reset,<br /><em className="italic font-normal text-[#9fe3dc]">in six ways.</em>
