@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {
-  ArrowRight, ArrowUpRight, Clock, Gift, MapPin, MessageCircle, Phone, Sparkles, Building2,
+  ArrowRight, ArrowUpRight, Clock, Gift, MapPin, MessageCircle, Phone, Building2,
 } from 'lucide-react';
 import { TopNav, SiteFooter, StickyBookingBar, WhatsAppFab } from '@/components/site/shell';
 import GiftCardPreview from '@/components/site/gift-card-preview';
@@ -10,6 +10,7 @@ import Hero from '@/components/site/home/Hero';
 import PackagesShowcase from '@/components/site/home/PackagesShowcase';
 import CorporateEnquiry from '@/components/site/home/CorporateEnquiry';
 import SaltNotes from '@/components/site/home/SaltNotes';
+import MembershipTeaser from '@/components/site/membership-teaser';
 import { loadTherapyMeta, pricedPackages } from '@/lib/priced-packages';
 import { REVIEWS as COUPLE_REVIEWS } from '@/app/couple-float/content';
 import floatPage from '@/lib/landing-pages/sensory-deprivation-tank';
@@ -260,56 +261,7 @@ export default async function HomePage() {
 
         {/* 7 · Memberships: earned after a first visit, no prices here --- */}
         <Reveal className="py-20 md:py-28">
-          <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <div>
-              <Eyebrow>Memberships</Eyebrow>
-              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Make it <em className="italic font-normal">a habit.</em></h2>
-              <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[460px]">
-                Membership is for guests who already know the feeling. Come in once, find the experience that’s yours, and we’ll open the door to unlimited salt cave access and session packs.
-              </p>
-
-              <ol className="mt-9">
-                {[
-                  { t: 'Book your first visit', d: 'Any experience, solo or together.' },
-                  { t: 'Find your ritual', d: 'Float, salt, heat or cold. Notice what your body enjoys.' },
-                  { t: 'Unlock membership', d: 'After your first visit, memberships and session packs open up for you.' },
-                ].map((s, i) => (
-                  <li key={s.t} className="rise relative flex gap-5 pb-7 last:pb-0">
-                    {i < 2 && <span aria-hidden="true" className="absolute left-[19px] top-10 bottom-0 w-px bg-border" />}
-                    <span className={`relative z-10 h-10 w-10 shrink-0 rounded-full grid place-items-center text-[13px] font-semibold ${i === 2 ? 'bg-foreground text-background' : 'bg-background border border-border text-foreground'}`}>
-                      {i === 2 ? <Sparkles className="h-4 w-4" /> : `0${i + 1}`}
-                    </span>
-                    <div className="pt-1.5">
-                      <p className="font-serif text-[21px] leading-tight tracking-tight">{s.t}</p>
-                      <p className="mt-1 text-[14px] leading-6 text-muted-foreground">{s.d}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="rise mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href="/book" className="h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
-                  Book your first visit <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link href="/memberships" className="text-[14px] font-semibold underline underline-offset-4 decoration-border hover:decoration-foreground">
-                  Been here before? See memberships
-                </Link>
-              </div>
-            </div>
-
-            <div className="rise relative">
-              <div className="relative aspect-[4/5] md:aspect-[5/4] lg:aspect-[4/5] overflow-hidden rounded-[28px]">
-                <img src="/home/membership.webp" alt="A guest floating alone in the Salt World float pool" loading="lazy"
-                  className="h-full w-full object-cover object-[78%_center] transition-transform duration-1000 hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b1a1f]/80 via-[#0b1a1f]/10 to-transparent" />
-                <div className="absolute left-5 right-5 bottom-5 md:left-7 md:right-auto md:bottom-7 md:max-w-[340px] rounded-[20px] bg-white/12 backdrop-blur-md border border-white/20 p-5 text-white">
-                  <p className="text-[10.5px] uppercase tracking-[0.2em] font-semibold text-[#9fe3dc]">Members only</p>
-                  <p className="mt-2 font-serif text-[22px] leading-snug">Your first visit is the key.</p>
-                  <p className="hidden md:block mt-1.5 text-[13px] leading-6 text-white/75">Once you’ve floated, sat in the salt or braved the plunge, membership is yours to choose.</p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <MembershipTeaser rise />
         </Reveal>
 
         {/* 8 · Reviews ------------------------------------------------- */}

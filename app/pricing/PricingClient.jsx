@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { Check, User, Users, Crown } from 'lucide-react';
-import { PlanCard } from '@/components/site/plan-card';
+import MembershipTeaser from '@/components/site/membership-teaser';
 import PackageCard from '@/components/site/package-card';
 
 const TABS = [
@@ -23,7 +22,7 @@ const THERAPY_CHIPS = [
 const GROUP_TITLES = { 1: 'Single therapies', 2: 'Two therapies', 3: 'Three therapies', 4: 'Four therapies', 5: 'All five therapies' };
 
 
-export default function PricingClient({ packages = [], plans = [] }) {
+export default function PricingClient({ packages = [] }) {
   const [tab, setTab] = useState('solo');
   const [only, setOnly] = useState([]); // therapy slugs every shown package must include
 
@@ -88,19 +87,9 @@ export default function PricingClient({ packages = [], plans = [] }) {
       </div>
 
       {tab === 'plans' ? (
-        <section className="py-10 md:py-14">
-          <div className="max-w-[1080px] mx-auto px-5 md:px-8">
-            <p className="text-center text-[15px] leading-7 text-muted-foreground max-w-[640px] mx-auto">
-              Come more often for less. Our memberships give you more sessions, or unlimited sessions, at a better price. For corporate offers, contact us.
-            </p>
-            {plans.length > 0 ? (
-              <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {plans.map((p) => <PlanCard key={p.id} p={p} />)}
-              </div>
-            ) : (
-              <div className="mt-8 text-center"><Link href="/memberships" className="underline">See memberships</Link></div>
-            )}
-          </div>
+        // No plans or prices here: memberships unlock after a guest's first visit.
+        <section className="py-10 md:py-16">
+          <MembershipTeaser />
         </section>
       ) : (
         <div className="py-8 md:py-12">

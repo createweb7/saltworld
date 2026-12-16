@@ -1,6 +1,5 @@
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { loadTherapyMeta, pricedPackages } from '@/lib/priced-packages';
-import { loadActivePlans } from '@/lib/membership-plans';
 import PricingClient from './PricingClient';
 
 // Prices come from the live therapy catalog, so admin price changes show here.
@@ -13,7 +12,8 @@ export const metadata = {
 };
 
 export default async function PricingPage() {
-  const [meta, plans] = await Promise.all([loadTherapyMeta(), loadActivePlans()]);
+  // Membership plans aren't loaded here: they open only after a first visit (see /memberships).
+  const meta = await loadTherapyMeta();
   const packages = pricedPackages(meta);
 
   return (
@@ -28,7 +28,7 @@ export default async function PricingPage() {
         </div>
       </section>
 
-      <PricingClient packages={packages} plans={plans} />
+      <PricingClient packages={packages} />
 
       <SiteFooter />
       <StickyBookingBar />
