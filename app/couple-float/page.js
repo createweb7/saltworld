@@ -7,6 +7,7 @@ import { toTherapy } from '@/lib/db-mappers';
 import { getPricingPackage, packagePrice } from '@/lib/pricing-packages';
 import BookingCard from './BookingCard';
 import { ZEROS, WHY, BENEFITS, ADDONS, REVIEWS, REELS, FAQS, POLICY, SEO_SECTIONS } from './content';
+import SectionLink from '@/components/site/section-link';
 
 // Old site's best-selling page, same URL (saltworld.in/couple-float).
 // Prices come from the live therapy catalog via the same function /pricing
@@ -228,7 +229,7 @@ export default async function CoupleFloatPage() {
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Make a day of it</div>
               <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">Couple packages with Float.</h2>
             </div>
-            <Link href="/pricing#couple" className="text-[13.5px] font-semibold inline-flex items-center gap-1.5 hover:underline underline-offset-2">All couple packages <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <SectionLink href="/pricing#couple">All couple packages</SectionLink>
           </div>
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {pairs.map((p) => (

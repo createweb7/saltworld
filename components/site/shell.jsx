@@ -373,7 +373,7 @@ export function SiteFooter() {
             <div className="flex items-start gap-2"><MapPin className="h-3.5 w-3.5 mt-0.5" /><span>3rd Floor, 6th Cross, Sector 7,<br />HSR Layout, Bengaluru 560102</span></div>
             <div className="flex items-center gap-2"><Phone className="h-3.5 w-3.5" /><a href="tel:+917687878793" className="hover:text-foreground">+91 76878 78793</a></div>
             <div className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" /><a href="mailto:info@saltworld.in" className="hover:text-foreground">info@saltworld.in</a></div>
-            <div className="flex items-center gap-2"><Clock className="h-3.5 w-3.5" /><span>Mon &ndash; Sun · 6:00 AM &ndash; 9:00 PM</span></div>
+            <div className="flex items-center gap-2"><Clock className="h-3.5 w-3.5" /><span>Mon &ndash; Sun · 8:00 AM &ndash; 8:00 PM</span></div>
           </address>
         </div>
         {[

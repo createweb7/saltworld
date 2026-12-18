@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import SectionLink from '@/components/site/section-link';
 
 // Short notes managed in admin (/api/mini-blogs). Hidden when there are none.
 export default function SaltNotes() {
@@ -20,14 +21,12 @@ export default function SaltNotes() {
   return (
     <section className="py-16 md:py-24 border-t border-border">
       <div className="max-w-[1240px] mx-auto px-5 md:px-8">
-        <div className="flex items-end justify-between gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Salt notes</div>
             <h2 className="mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight">Small reads. <em className="italic font-normal">A minute each.</em></h2>
           </div>
-          <Link href="/journal" className="hidden md:inline-flex items-center gap-1.5 text-[13.5px] font-medium hover:gap-2 transition-all">
-            The journal <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <SectionLink href="/journal">The journal</SectionLink>
         </div>
         <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {items.slice(0, 4).map((n) => {

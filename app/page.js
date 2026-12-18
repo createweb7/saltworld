@@ -19,6 +19,7 @@ import saunaPage from '@/lib/landing-pages/far-infrared-sauna';
 import icePage from '@/lib/landing-pages/ice-cold-plunge';
 import lightPage from '@/lib/landing-pages/red-light-therapy';
 import contrastPage from '@/lib/landing-pages/contrast-therapy';
+import SectionLink from '@/components/site/section-link';
 
 // Home page. Everything on it is real: photos from the therapy landing pages,
 // prices from the live therapy catalog and package engine,
@@ -73,7 +74,7 @@ const HERO_FACTS = [
   ['6 experiences', 'under one roof'],
   ['Asia’s largest', 'float tank'],
   ['Kids welcome', 'in the salt cave from 6 months'],
-  ['Open daily', '6 AM – 9 PM · HSR Layout'],
+  ['Open daily', '8 AM – 8 PM · HSR Layout'],
 ];
 
 /** Durations and the lowest solo price for a therapy, from the catalog. */
@@ -133,9 +134,7 @@ export default async function HomePage() {
                   Each one works on its own, and they work even better together. Every session, solo or couple, ends with a freshly made drink.
                 </p>
               </div>
-              <Link href="/pricing" className="rise inline-flex items-center gap-1.5 text-[14px] font-semibold hover:gap-2.5 transition-all">
-                All prices <ArrowRight className="h-4 w-4" />
-              </Link>
+              <SectionLink href="/pricing" className="rise">See all prices</SectionLink>
             </div>
 
             <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-3 lg:auto-rows-[310px] gap-4">
@@ -216,9 +215,7 @@ export default async function HomePage() {
                     Our most-loved combinations, priced for less than booking each one separately.
                   </p>
                 </div>
-                <Link href="/pricing" className="rise inline-flex items-center gap-1.5 text-[14px] font-semibold hover:gap-2.5 transition-all">
-                  See every package <ArrowRight className="h-4 w-4" />
-                </Link>
+                <SectionLink href="/pricing" className="rise">See every package</SectionLink>
               </div>
               <div className="rise mt-10">
                 <PackagesShowcase solo={solo} couple={couple} />
@@ -238,7 +235,7 @@ export default async function HomePage() {
               {[
                 ['Choose', 'Pick an experience or a package, solo or couple, and a time that suits you. It takes a minute online.'],
                 ['Arrive', 'Our team welcomes you and walks you through everything. First time? We’ll explain how it works.'],
-                ['Unwind', 'Clean, private rooms with a shower. Towels, shampoo, body wash and earplugs are all provided.'],
+                ['Experience', 'Float, breathe, warm up or cool down. Switch off and enjoy it. Towels and shower essentials are provided.'],
                 ['Sip & reset', 'Every session ends with a freshly made drink, so you can ease back into your day.'],
               ].map(([t, b], i) => (
                 <li key={t} className="rise bg-background p-7 md:p-8">
@@ -376,7 +373,7 @@ export default async function HomePage() {
                 <Clock className="h-5 w-5 mt-0.5 text-[#9fe3dc] shrink-0" />
                 <span>
                   <span className="block font-semibold">Open every day</span>
-                  <span className="block mt-1 text-white/65">6:00 AM – 9:00 PM</span>
+                  <span className="block mt-1 text-white/65">8:00 AM – 8:00 PM</span>
                 </span>
               </div>
               <a href="tel:+917687878793" className="group flex gap-3">

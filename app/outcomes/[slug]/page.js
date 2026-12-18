@@ -16,6 +16,7 @@ import saunaPage from '@/lib/landing-pages/far-infrared-sauna';
 import icePage from '@/lib/landing-pages/ice-cold-plunge';
 import lightPage from '@/lib/landing-pages/red-light-therapy';
 import contrastPage from '@/lib/landing-pages/contrast-therapy';
+import SectionLink from '@/components/site/section-link';
 
 // One page per outcome. The outcome list and therapy mapping come from
 // lib/outcomes.js, page copy from lib/outcome-pages.js, prices live from the
@@ -256,9 +257,7 @@ export default async function OutcomePage({ params }) {
                     Combinations of these experiences, priced for less than booking each one separately.
                   </p>
                 </div>
-                <Link href="/pricing" className="rise inline-flex items-center gap-1.5 text-[14px] font-semibold hover:gap-2.5 transition-all">
-                  See every package <ArrowRight className="h-4 w-4" />
-                </Link>
+                <SectionLink href="/pricing" className="rise">See every package</SectionLink>
               </div>
               <div className="rise mt-10">
                 <PackagesShowcase solo={solo} couple={couple} />
@@ -325,9 +324,7 @@ export default async function OutcomePage({ params }) {
                 <Eyebrow>Explore more</Eyebrow>
                 <h2 className="rise mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight">Looking for <em className="italic font-normal">something else?</em></h2>
               </div>
-              <Link href="/outcomes" className="rise inline-flex items-center gap-1.5 text-[14px] font-semibold hover:gap-2.5 transition-all">
-                All outcomes <ArrowRight className="h-4 w-4" />
-              </Link>
+              <SectionLink href="/outcomes" className="rise">All outcomes</SectionLink>
             </div>
             <ul className="rise mt-8 flex flex-wrap gap-2.5">
               {[...related, ...others].map((o) => {

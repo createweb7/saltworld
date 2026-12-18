@@ -494,7 +494,7 @@ function Integrations({ user }) {
     { key: 'razorpay', name: 'Razorpay',   desc: 'Card / UPI / netbanking checkout for the customer site.', fields: ['keyId', 'keySecret', 'webhookSecret'] },
     { key: 'gallabox', name: 'Gallabox (WhatsApp)', desc: 'Send booking confirmations, reminders and OTPs via WhatsApp Business.', fields: ['apiKey', 'apiSecret', 'channelId', 'baseUrl'] },
     { key: 'whatsapp', name: 'WhatsApp Cloud API (Meta)', desc: 'Alternative WhatsApp provider (Meta Cloud). Optional fallback.', fields: ['phoneNumberId', 'accessToken', 'appSecret'] },
-    { key: 'bhashsms', name: 'BhashSMS',   desc: 'Transactional SMS delivery for OTPs and booking events.', fields: ['user', 'password', 'sender', 'dltEntityId', 'dltTemplateId'] },
+    { key: 'mysmsmantra', name: 'MySMSMantra (SMS)', desc: 'Booking, reminder, coupon and package messages by SMS.', fields: ['apiKey', 'clientId', 'senderId', 'dltEntityId'] },
     { key: 'email',    name: 'Email (SendGrid / Resend)', desc: 'Transactional emails for confirmations and reset links.', fields: ['apiKey', 'fromAddress', 'fromName'] },
     { key: 's3',       name: 'AWS S3', desc: 'Media library storage for the CMS.', fields: ['bucket', 'region', 'accessKeyId', 'secretAccessKey', 'cdnUrl'] },
     { key: 'openai',   name: 'OpenAI / Claude', desc: 'AI Assistant, copywriter and dashboard insights.', fields: ['provider', 'apiKey', 'model'] },
@@ -580,7 +580,7 @@ function NotificationProviderSelector() {
         <div>
           <div className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground mb-1.5">SMS provider</div>
           <div className="flex flex-col gap-1.5">
-            {[{ id: 'bhashsms', label: 'BhashSMS' }].map((opt) => (
+            {[{ id: 'mysmsmantra', label: 'MySMSMantra' }].map((opt) => (
               <label key={opt.id} className={`flex items-center gap-2 rounded-md border p-2 cursor-pointer transition-colors ${form.sms === opt.id ? 'border-brand bg-brand-soft/40' : 'border-border hover:border-foreground/30'}`}>
                 <input type="radio" name="sms" checked={form.sms === opt.id} onChange={() => setForm({ ...form, sms: opt.id })} className="sr-only" />
                 <div className={`h-3.5 w-3.5 rounded-full border-2 ${form.sms === opt.id ? 'border-brand bg-brand' : 'border-border'}`} />
