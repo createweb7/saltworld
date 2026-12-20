@@ -5,10 +5,10 @@
    "salt-therapy"
   ],
   "floatMin": null,
-  "solo": 1600,
-  "couple": 2400,
-  "soloSeparate": 1600,
-  "coupleSeparate": 2400
+  "solo": 1780,
+  "couple": 2670,
+  "soloSeparate": 1780,
+  "coupleSeparate": 2670
  },
  {
   "name": "Float",
@@ -16,10 +16,10 @@
    "float-therapy"
   ],
   "floatMin": 60,
-  "solo": 3000,
-  "couple": 4000,
-  "soloSeparate": 3000,
-  "coupleSeparate": 4000
+  "solo": 3360,
+  "couple": 5220,
+  "soloSeparate": 3360,
+  "coupleSeparate": 5220
  },
  {
   "name": "Float",
@@ -27,10 +27,10 @@
    "float-therapy"
   ],
   "floatMin": 90,
-  "solo": 4000,
-  "couple": 5000,
-  "soloSeparate": 4000,
-  "coupleSeparate": 5000
+  "solo": 3560,
+  "couple": 5420,
+  "soloSeparate": 3560,
+  "coupleSeparate": 5420
  },
  {
   "name": "Infrared Sauna",
@@ -72,10 +72,10 @@
    "float-therapy"
   ],
   "floatMin": 60,
-  "solo": 4000,
-  "couple": 5500,
-  "soloSeparate": 4600,
-  "coupleSeparate": 6400
+  "solo": 4460,
+  "couple": 6220,
+  "soloSeparate": 5140,
+  "coupleSeparate": 7890
  },
  {
   "name": "Salt + Float",
@@ -84,10 +84,10 @@
    "float-therapy"
   ],
   "floatMin": 90,
-  "solo": 4600,
-  "couple": 6000,
-  "soloSeparate": 5600,
-  "coupleSeparate": 7400
+  "solo": 4860,
+  "couple": 6420,
+  "soloSeparate": 5340,
+  "coupleSeparate": 8090
  },
  {
   "name": "Salt + Infrared Sauna",
@@ -96,10 +96,10 @@
    "infrared-sauna"
   ],
   "floatMin": null,
-  "solo": 3500,
-  "couple": 5000,
-  "soloSeparate": 4200,
-  "coupleSeparate": 6300
+  "solo": 3650,
+  "couple": 5210,
+  "soloSeparate": 4380,
+  "coupleSeparate": 6570
  },
  {
   "name": "Float + Infrared Sauna",
@@ -108,10 +108,10 @@
    "infrared-sauna"
   ],
   "floatMin": 60,
-  "solo": 5000,
-  "couple": 7000,
-  "soloSeparate": 5600,
-  "coupleSeparate": 7900
+  "solo": 5320,
+  "couple": 8080,
+  "soloSeparate": 5960,
+  "coupleSeparate": 9120
  },
  {
   "name": "Float + Infrared Sauna",
@@ -120,10 +120,10 @@
    "infrared-sauna"
   ],
   "floatMin": 90,
-  "solo": 6000,
-  "couple": 8000,
-  "soloSeparate": 6600,
-  "coupleSeparate": 8900
+  "solo": 5600,
+  "couple": 8380,
+  "soloSeparate": 6160,
+  "coupleSeparate": 9320
  },
  {
   "name": "Salt + Cold Plunge",
@@ -132,10 +132,10 @@
    "cold-plunge"
   ],
   "floatMin": null,
-  "solo": 2100,
-  "couple": 3100,
-  "soloSeparate": 2560,
-  "coupleSeparate": 3840
+  "solo": 2250,
+  "couple": 3320,
+  "soloSeparate": 2740,
+  "coupleSeparate": 4110
  },
  {
   "name": "Float + Cold Plunge",
@@ -144,10 +144,10 @@
    "cold-plunge"
   ],
   "floatMin": 60,
-  "solo": 3500,
-  "couple": 4700,
-  "soloSeparate": 3960,
-  "coupleSeparate": 5440
+  "solo": 3820,
+  "couple": 5750,
+  "soloSeparate": 4320,
+  "coupleSeparate": 6660
  },
  {
   "name": "Float + Cold Plunge",
@@ -156,10 +156,10 @@
    "cold-plunge"
   ],
   "floatMin": 90,
-  "solo": 4400,
-  "couple": 5600,
-  "soloSeparate": 4960,
-  "coupleSeparate": 6440
+  "solo": 4010,
+  "couple": 5970,
+  "soloSeparate": 4520,
+  "coupleSeparate": 6860
  },
  {
   "name": "Infrared Sauna + Cold Plunge",
@@ -180,10 +180,10 @@
    "red-light-therapy"
   ],
   "floatMin": null,
-  "solo": 3100,
-  "couple": 4600,
-  "soloSeparate": 3800,
-  "coupleSeparate": 5700
+  "solo": 3250,
+  "couple": 4820,
+  "soloSeparate": 3980,
+  "coupleSeparate": 5970
  },
  {
   "name": "Float + Red Light",
@@ -192,10 +192,10 @@
    "red-light-therapy"
   ],
   "floatMin": 60,
-  "solo": 4200,
-  "couple": 5800,
-  "soloSeparate": 5200,
-  "coupleSeparate": 7300
+  "solo": 4490,
+  "couple": 6770,
+  "soloSeparate": 5560,
+  "coupleSeparate": 8520
  },
  {
   "name": "Float + Red Light",
@@ -204,10 +204,10 @@
    "red-light-therapy"
   ],
   "floatMin": 90,
-  "solo": 5200,
-  "couple": 6800,
-  "soloSeparate": 6200,
-  "coupleSeparate": 8300
+  "solo": 4830,
+  "couple": 7140,
+  "soloSeparate": 5760,
+  "coupleSeparate": 8720
  },
  {
   "name": "Infrared Sauna + Red Light",
@@ -241,10 +241,10 @@
    "infrared-sauna"
   ],
   "floatMin": 60,
-  "solo": 6000,
-  "couple": 8000,
-  "soloSeparate": 7200,
-  "coupleSeparate": 10300
+  "solo": 6450,
+  "couple": 9160,
+  "soloSeparate": 7740,
+  "coupleSeparate": 11790
  },
  {
   "name": "Salt + Float + Infrared Sauna",
@@ -254,10 +254,10 @@
    "infrared-sauna"
   ],
   "floatMin": 90,
-  "solo": 7000,
-  "couple": 9000,
-  "soloSeparate": 8200,
-  "coupleSeparate": 11300
+  "solo": 6780,
+  "couple": 9550,
+  "soloSeparate": 7940,
+  "coupleSeparate": 11990
  },
  {
   "name": "Salt + Float + Cold Plunge",
@@ -267,10 +267,10 @@
    "cold-plunge"
   ],
   "floatMin": 60,
-  "solo": 4700,
-  "couple": 6000,
-  "soloSeparate": 5560,
-  "coupleSeparate": 7840
+  "solo": 5160,
+  "couple": 7140,
+  "soloSeparate": 6100,
+  "coupleSeparate": 9330
  },
  {
   "name": "Salt + Float + Cold Plunge",
@@ -280,10 +280,10 @@
    "cold-plunge"
   ],
   "floatMin": 90,
-  "solo": 5700,
-  "couple": 7000,
-  "soloSeparate": 6560,
-  "coupleSeparate": 8840
+  "solo": 5470,
+  "couple": 7550,
+  "soloSeparate": 6300,
+  "coupleSeparate": 9530
  },
  {
   "name": "Salt + Infrared Sauna + Cold Plunge",
@@ -293,10 +293,10 @@
    "cold-plunge"
   ],
   "floatMin": null,
-  "solo": 4500,
-  "couple": 6300,
-  "soloSeparate": 5160,
-  "coupleSeparate": 7740
+  "solo": 4660,
+  "couple": 6520,
+  "soloSeparate": 5340,
+  "coupleSeparate": 8010
  },
  {
   "name": "Float + Infrared Sauna + Cold Plunge",
@@ -306,10 +306,10 @@
    "cold-plunge"
   ],
   "floatMin": 60,
-  "solo": 5500,
-  "couple": 8000,
-  "soloSeparate": 6560,
-  "coupleSeparate": 9340
+  "solo": 5800,
+  "couple": 9040,
+  "soloSeparate": 6920,
+  "coupleSeparate": 10560
  },
  {
   "name": "Float + Infrared Sauna + Cold Plunge",
@@ -319,10 +319,10 @@
    "cold-plunge"
   ],
   "floatMin": 90,
-  "solo": 6500,
-  "couple": 9000,
-  "soloSeparate": 7560,
-  "coupleSeparate": 10340
+  "solo": 6120,
+  "couple": 9370,
+  "soloSeparate": 7120,
+  "coupleSeparate": 10760
  },
  {
   "name": "Salt + Float + Red Light",
@@ -332,10 +332,10 @@
    "red-light-therapy"
   ],
   "floatMin": 60,
-  "solo": 5500,
-  "couple": 7700,
-  "soloSeparate": 6800,
-  "coupleSeparate": 9700
+  "solo": 5940,
+  "couple": 8880,
+  "soloSeparate": 7340,
+  "coupleSeparate": 11190
  },
  {
   "name": "Salt + Float + Red Light",
@@ -345,10 +345,10 @@
    "red-light-therapy"
   ],
   "floatMin": 90,
-  "solo": 6500,
-  "couple": 8700,
-  "soloSeparate": 7800,
-  "coupleSeparate": 10700
+  "solo": 6280,
+  "couple": 9260,
+  "soloSeparate": 7540,
+  "coupleSeparate": 11390
  },
  {
   "name": "Salt + Infrared Sauna + Red Light",
@@ -358,10 +358,10 @@
    "red-light-therapy"
   ],
   "floatMin": null,
-  "solo": 5200,
-  "couple": 7800,
-  "soloSeparate": 6400,
-  "coupleSeparate": 9600
+  "solo": 5350,
+  "couple": 8020,
+  "soloSeparate": 6580,
+  "coupleSeparate": 9870
  },
  {
   "name": "Float + Infrared Sauna + Red Light",
@@ -371,10 +371,10 @@
    "red-light-therapy"
   ],
   "floatMin": 60,
-  "solo": 6300,
-  "couple": 9000,
-  "soloSeparate": 7800,
-  "coupleSeparate": 11200
+  "solo": 6590,
+  "couple": 9980,
+  "soloSeparate": 8160,
+  "coupleSeparate": 12420
  },
  {
   "name": "Float + Infrared Sauna + Red Light",
@@ -384,10 +384,10 @@
    "red-light-therapy"
   ],
   "floatMin": 90,
-  "solo": 7300,
-  "couple": 10000,
-  "soloSeparate": 8800,
-  "coupleSeparate": 12200
+  "solo": 6940,
+  "couple": 10340,
+  "soloSeparate": 8360,
+  "coupleSeparate": 12620
  },
  {
   "name": "Salt + Cold Plunge + Red Light",
@@ -397,10 +397,10 @@
    "red-light-therapy"
   ],
   "floatMin": null,
-  "solo": 3900,
-  "couple": 5800,
-  "soloSeparate": 4760,
-  "coupleSeparate": 7140
+  "solo": 4050,
+  "couple": 6020,
+  "soloSeparate": 4940,
+  "coupleSeparate": 7410
  },
  {
   "name": "Float + Cold Plunge + Red Light",
@@ -410,10 +410,10 @@
    "red-light-therapy"
   ],
   "floatMin": 60,
-  "solo": 5000,
-  "couple": 7000,
-  "soloSeparate": 6160,
-  "coupleSeparate": 8740
+  "solo": 5290,
+  "couple": 7980,
+  "soloSeparate": 6520,
+  "coupleSeparate": 9960
  },
  {
   "name": "Float + Cold Plunge + Red Light",
@@ -423,10 +423,10 @@
    "red-light-therapy"
   ],
   "floatMin": 90,
-  "solo": 6000,
-  "couple": 8000,
-  "soloSeparate": 7160,
-  "coupleSeparate": 9740
+  "solo": 5630,
+  "couple": 8340,
+  "soloSeparate": 6720,
+  "coupleSeparate": 10160
  },
  {
   "name": "Infrared Sauna + Cold Plunge + Red Light",
@@ -450,10 +450,10 @@
    "cold-plunge"
   ],
   "floatMin": 60,
-  "solo": 7000,
-  "couple": 9500,
-  "soloSeparate": 8160,
-  "coupleSeparate": 11740
+  "solo": 7460,
+  "couple": 10380,
+  "soloSeparate": 8700,
+  "coupleSeparate": 13230
  },
  {
   "name": "Salt + Float + Infrared Sauna + Cold Plunge",
@@ -464,10 +464,10 @@
    "cold-plunge"
   ],
   "floatMin": 90,
-  "solo": 7600,
-  "couple": 10000,
-  "soloSeparate": 9160,
-  "coupleSeparate": 12740
+  "solo": 7630,
+  "couple": 10540,
+  "soloSeparate": 8900,
+  "coupleSeparate": 13430
  },
  {
   "name": "Salt + Float + Infrared Sauna + Red Light",
@@ -478,10 +478,10 @@
    "red-light-therapy"
   ],
   "floatMin": 60,
-  "solo": 7700,
-  "couple": 11100,
-  "soloSeparate": 9400,
-  "coupleSeparate": 13600
+  "solo": 8140,
+  "couple": 12320,
+  "soloSeparate": 9940,
+  "coupleSeparate": 15090
  },
  {
   "name": "Salt + Float + Infrared Sauna + Red Light",
@@ -492,10 +492,10 @@
    "red-light-therapy"
   ],
   "floatMin": 90,
-  "solo": 8500,
-  "couple": 11900,
-  "soloSeparate": 10400,
-  "coupleSeparate": 14600
+  "solo": 8290,
+  "couple": 12460,
+  "soloSeparate": 10140,
+  "coupleSeparate": 15290
  },
  {
   "name": "Salt + Float + Cold Plunge + Red Light",
@@ -506,10 +506,10 @@
    "red-light-therapy"
   ],
   "floatMin": 60,
-  "solo": 6300,
-  "couple": 9000,
-  "soloSeparate": 7760,
-  "coupleSeparate": 11140
+  "solo": 6740,
+  "couple": 10200,
+  "soloSeparate": 8300,
+  "coupleSeparate": 12630
  },
  {
   "name": "Salt + Float + Cold Plunge + Red Light",
@@ -520,10 +520,10 @@
    "red-light-therapy"
   ],
   "floatMin": 90,
-  "solo": 7300,
-  "couple": 10000,
-  "soloSeparate": 8760,
-  "coupleSeparate": 12140
+  "solo": 7080,
+  "couple": 10570,
+  "soloSeparate": 8500,
+  "coupleSeparate": 12830
  },
  {
   "name": "Salt + Infrared Sauna + Cold Plunge + Red Light",
@@ -534,10 +534,10 @@
    "red-light-therapy"
   ],
   "floatMin": null,
-  "solo": 6000,
-  "couple": 9000,
-  "soloSeparate": 7360,
-  "coupleSeparate": 11040
+  "solo": 6150,
+  "couple": 9220,
+  "soloSeparate": 7540,
+  "coupleSeparate": 11310
  },
  {
   "name": "Float + Infrared Sauna + Cold Plunge + Red Light",
@@ -548,10 +548,10 @@
    "red-light-therapy"
   ],
   "floatMin": 60,
-  "solo": 7100,
-  "couple": 10300,
-  "soloSeparate": 8760,
-  "coupleSeparate": 12640
+  "solo": 7390,
+  "couple": 11290,
+  "soloSeparate": 9120,
+  "coupleSeparate": 13860
  },
  {
   "name": "Float + Infrared Sauna + Cold Plunge + Red Light",
@@ -562,10 +562,10 @@
    "red-light-therapy"
   ],
   "floatMin": 90,
-  "solo": 8100,
-  "couple": 11100,
-  "soloSeparate": 9760,
-  "coupleSeparate": 13640
+  "solo": 7730,
+  "couple": 11440,
+  "soloSeparate": 9320,
+  "coupleSeparate": 14060
  },
  {
   "name": "Salt + Float + Infrared Sauna + Cold Plunge + Red Light",
@@ -577,10 +577,10 @@
    "red-light-therapy"
   ],
   "floatMin": 60,
-  "solo": 8400,
-  "couple": 12000,
-  "soloSeparate": 10360,
-  "coupleSeparate": 15040
+  "solo": 8840,
+  "couple": 13190,
+  "soloSeparate": 10900,
+  "coupleSeparate": 16530
  },
  {
   "name": "Salt + Float + Infrared Sauna + Cold Plunge + Red Light",
@@ -592,9 +592,9 @@
    "red-light-therapy"
   ],
   "floatMin": 90,
-  "solo": 9400,
-  "couple": 13000,
-  "soloSeparate": 11360,
-  "coupleSeparate": 16040
+  "solo": 9180,
+  "couple": 13560,
+  "soloSeparate": 11100,
+  "coupleSeparate": 16730
  }
 ]

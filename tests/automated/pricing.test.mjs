@@ -1,6 +1,6 @@
 // Every therapy and combo, Solo and Couple, Float 60/90: the price the site
 // charges must match the agreed price list (fixtures/combo-prices.json,
-// taken from saltworld.in/pricing). Read-only — only calls the price
+// taken from the client's final price sheet, Dec 2026). Read-only — only calls the price
 // calculator, never creates anything.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,9 +40,9 @@ for (const row of PRICES) {
 
 // The gift page quotes Float at 60 min for Solo and 90 min for Couple; the
 // server charges the gift with those same inputs.
-test('gift prices — Couple Float ₹5,000, Couple Salt + Sauna + Float ₹9,000', async () => {
-  assert.equal((await quote(['float-therapy'], 'couple', 90)).payableInr, 5000);
-  assert.equal((await quote(['salt-therapy', 'infrared-sauna', 'float-therapy'], 'couple', 90)).payableInr, 9000);
+test('gift prices — Couple Float ₹5,420, Couple Salt + Sauna + Float ₹9,550', async () => {
+  assert.equal((await quote(['float-therapy'], 'couple', 90)).payableInr, 5420);
+  assert.equal((await quote(['salt-therapy', 'infrared-sauna', 'float-therapy'], 'couple', 90)).payableInr, 9550);
 });
 
 test('no bundle price when children are on the booking', async () => {
@@ -54,16 +54,16 @@ test('no bundle price when children are on the booking', async () => {
   assert.equal(r.json.discounts?.bundle ?? null, null);
 });
 
-// Group and Kids (agreed Nov 2026): Salt ₹1,200 each for 3–7, Cold Plunge
+// Group and Kids (agreed Nov 2026): Salt ₹1,335 each for 3–7, Cold Plunge
 // ₹720 each for 3–5, Kids ₹1,600 per child with one adult free.
 const PARTY = [
-  ['Group Salt Cave 3', 'salt-therapy', 3, 0, 3600],
-  ['Group Salt Cave 7', 'salt-therapy', 7, 0, 8400],
+  ['Group Salt Cave 3', 'salt-therapy', 3, 0, 4005],
+  ['Group Salt Cave 7', 'salt-therapy', 7, 0, 9345],
   ['Group Cold Plunge 3', 'cold-plunge', 3, 0, 2160],
   ['Group Cold Plunge 5', 'cold-plunge', 5, 0, 3600],
   ['Kids — 1 child + 1 adult', 'salt-therapy', 1, 1, 1600],
   ['Kids — 2 children + 1 adult', 'salt-therapy', 1, 2, 3200],
-  ['Kids — 1 child + 2 adults', 'salt-therapy', 2, 1, 2800],
+  ['Kids — 1 child + 2 adults', 'salt-therapy', 2, 1, 2935],
 ];
 for (const [name, slug, guests, children, price] of PARTY) {
   test(`price — ${name} — ₹${price}`, async () => {
