@@ -50,11 +50,8 @@ export default function ForgotPage() {
           </button>
         </form>
 
-        {sent?.devLink && (
-          <div className="mt-6 rounded-md border border-dashed border-border p-3 text-[12.5px]">
-            <div className="text-muted-foreground mb-1">Dev mode — email delivery not yet wired:</div>
-            <Link href={sent.devLink} className="text-brand underline underline-offset-4 break-all">{sent.devLink}</Link>
-          </div>
+        {sent && (
+          <p role="status" className="mt-6 text-[13px] leading-6 text-muted-foreground">If that email has an account, we&rsquo;ve sent a reset link to it. It works for 30 minutes.</p>
         )}
       </div>
     </div>

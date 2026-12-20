@@ -21,6 +21,7 @@ import lightPage from '@/lib/landing-pages/red-light-therapy';
 import contrastPage from '@/lib/landing-pages/contrast-therapy';
 import SectionLink from '@/components/site/section-link';
 import { siteUrl } from '@/lib/site-url';
+import { BUSINESS } from '@/lib/business';
 
 // Home page. Everything on it is real: photos from the therapy landing pages,
 // prices from the live therapy catalog and package engine,
@@ -366,7 +367,7 @@ export default async function HomePage() {
                 <MapPin className="h-5 w-5 mt-0.5 text-[#9fe3dc] shrink-0" />
                 <span>
                   <span className="block font-semibold">Find us</span>
-                  <span className="block mt-1 text-white/65 leading-6">3rd Floor, 6th Cross, Sector 7,<br />HSR Layout, Bengaluru 560102</span>
+                  <span className="block mt-1 text-white/65 leading-6">{BUSINESS.addressLines.map((l) => <span key={l} className="block">{l}</span>)}</span>
                   <span className="mt-2 inline-flex items-center gap-1 text-[12.5px] text-white/80 group-hover:text-white">Get directions <ArrowUpRight className="h-3.5 w-3.5" /></span>
                 </span>
               </a>

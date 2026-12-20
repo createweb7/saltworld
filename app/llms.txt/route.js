@@ -1,5 +1,6 @@
 import { OUTCOMES } from '@/lib/outcomes';
 import { siteUrl } from '@/lib/site-url';
+import { ADDRESS } from '@/lib/business';
 import floatPage from '@/lib/landing-pages/sensory-deprivation-tank';
 import saltPage from '@/lib/landing-pages/salt-therapy';
 import saunaPage from '@/lib/landing-pages/far-infrared-sauna';
@@ -23,7 +24,7 @@ export function GET() {
 
 > Salt World is a wellness centre in HSR Layout, Bengaluru, India, offering float therapy, a salt cave, far infrared sauna, ice cold plunge, red light therapy and hot and cold contrast therapy. Sessions can be booked online, solo or as a couple.
 
-- Address: Site 1, 2nd floor, 18th Main, HSR Layout, Sector 3, Bengaluru 560102
+- Address: ${ADDRESS}
 - Hours: open daily, 8 AM to 8 PM
 - Phone and WhatsApp: +91 76878 78793
 - Email: info@saltworld.in
@@ -45,6 +46,8 @@ ${OUTCOMES.map((o) => link(o.title, `/outcomes/${o.slug}`)).join('\n')}
 
 ## Optional
 
+${link('Common questions', '/common-questions')}
+${link('Contact', '/contact')}
 ${link('Shop', '/products', 'Himalayan salt lamps, pink salt and bath salts.')}
 ${link('Blog', '/journal', 'Articles on salt therapy, floating, breathing and sleep.')}
 ${link('Sitemap', '/sitemap.xml')}

@@ -1391,7 +1391,7 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
                 subtitle="Online payments are tied to your account so we can email your receipt and track it against your bookings."
               />
               <div className="text-[11.5px] text-muted-foreground text-center">
-                By confirming, you agree to our <Link href="/legal/terms" className="underline underline-offset-2">terms</Link> &amp; <Link href="/legal/refunds" className="underline underline-offset-2">refund policy</Link>.
+                By confirming, you agree to our <Link href="/terms-and-conditions" className="underline underline-offset-2">terms</Link> &amp; <Link href="/refund-policy" className="underline underline-offset-2">refund policy</Link>.
               </div>
             </>
           ) : (
@@ -1645,7 +1645,7 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
             )}
           </button>
           <div className="text-[11.5px] text-muted-foreground text-center">
-            By confirming, you agree to our <Link href="/legal/terms" className="underline underline-offset-2">terms</Link> &amp; <Link href="/legal/refunds" className="underline underline-offset-2">refund policy</Link>.
+            By confirming, you agree to our <Link href="/terms-and-conditions" className="underline underline-offset-2">terms</Link> &amp; <Link href="/refund-policy" className="underline underline-offset-2">refund policy</Link>.
           </div>
           </>
           )}

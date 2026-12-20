@@ -123,9 +123,9 @@ export default function CustomerLoginPage() {
           <div className="text-[11.5px] text-white/75 flex items-center gap-2 flex-wrap">
             <span>© Salt World</span>
             <span className="opacity-40">·</span>
-            <Link href="/legal/privacy" className="hover:text-white">Privacy</Link>
+            <Link href="/privacy-policy" className="hover:text-white">Privacy</Link>
             <span className="opacity-40">·</span>
-            <Link href="/legal/terms" className="hover:text-white">Terms</Link>
+            <Link href="/terms-and-conditions" className="hover:text-white">Terms</Link>
           </div>
         </div>
       </div>
@@ -182,8 +182,8 @@ export default function CustomerLoginPage() {
                 </div>
                 <p className="text-[11.5px] text-muted-foreground text-center leading-[1.55]">
                   By continuing you agree to our{' '}
-                  <Link href="/legal/terms" className="text-foreground underline underline-offset-2">terms</Link>{' '}and{' '}
-                  <Link href="/legal/privacy" className="text-foreground underline underline-offset-2">privacy policy</Link>.
+                  <Link href="/terms-and-conditions" className="text-foreground underline underline-offset-2">terms</Link>{' '}and{' '}
+                  <Link href="/privacy-policy" className="text-foreground underline underline-offset-2">privacy policy</Link>.
                 </p>
               </div>
             )}

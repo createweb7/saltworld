@@ -82,22 +82,8 @@ export default async function JournalIndex({ searchParams }) {
               </h3>
               <p className="mt-3 text-[14.5px] leading-[1.6] text-muted-foreground max-w-[520px] mx-auto">
                 We’re working on the launch of the Salt World Blog — essays on floatation, halotherapy,
-                circadian rhythm, and the science of stress. Join the letter to be first to read.
+                circadian rhythm, and the science of stress.
               </p>
-              <form className="mt-7 max-w-md mx-auto flex gap-2" action="/api/leads" method="post">
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="you@example.com"
-                  className="flex-1 h-11 px-4 rounded-full border border-border bg-background text-[14px] focus:outline-none focus:ring-2 focus:ring-brand/40"
-                />
-                <input type="hidden" name="source" value="journal_notify" />
-                <input type="hidden" name="name" value="Blog subscriber" />
-                <button className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold">
-                  Notify me
-                </button>
-              </form>
             </div>
           ) : (
             <div className="grid gap-8 md:gap-10 md:grid-cols-2 lg:grid-cols-3">

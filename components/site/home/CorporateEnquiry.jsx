@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { ArrowRight, Check, Loader2, MessageCircle } from 'lucide-react';
+import Captcha from '@/components/site/captcha';
+import { useEnquiry } from '@/components/site/use-enquiry';
+import { TEAM_SIZES } from '@/lib/enquiry';
 
 // Team / corporate enquiry form on the home page. Posts to /api/leads
 // (source "corporate-band"), same as before the redesign.
@@ -9,26 +11,8 @@ const WHATSAPP = 'https://wa.me/917687878793';
 const field = 'h-11 px-4 rounded-full border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring';
 
 export default function CorporateEnquiry() {
-  const [form, setForm] = useState({ name: '', email: '', company: '', teamSize: '', notes: '' });
-  const [status, setStatus] = useState('idle'); // idle | loading | ok | error
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (!form.email || !form.name) return;
-    setStatus('loading');
-    try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, source: 'corporate-band' }),
-      });
-      if (!res.ok) throw new Error('bad_response');
-      setStatus('ok');
-    } catch {
-      setStatus('error');
-    }
-  };
+  const f = useEnquiry({ source: 'corporate-band', kind: 'corporate', initial: { name: '', email: '', company: '', teamSize: '', message: '' } });
+  const { status } = f;
 
   if (status === 'ok') {
     return (
@@ -44,24 +28,24 @@ export default function CorporateEnquiry() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
+    <form ref={f.formRef} onSubmit={f.submit} noValidate className="relative space-y-3">
       <div className="text-[11px] uppercase tracking-[0.18em] font-semibold text-muted-foreground">Tell us about your team</div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <input required value={form.name} onChange={set('name')} placeholder="Your name" aria-label="Your name" className={field} />
-        <input required type="email" value={form.email} onChange={set('email')} placeholder="Work email" aria-label="Work email" className={field} />
+        <input {...f.field('name')} autoComplete="name" maxLength={80} placeholder="Your name" aria-label="Your name" className={field} />
+        <input {...f.field('email')} type="email" autoComplete="email" maxLength={254} placeholder="Work email" aria-label="Work email" className={field} />
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <input value={form.company} onChange={set('company')} placeholder="Company" aria-label="Company" className={field} />
-        <select value={form.teamSize} onChange={set('teamSize')} aria-label="Team size" className={field}>
+        <input {...f.field('company')} autoComplete="organization" maxLength={120} placeholder="Company" aria-label="Company" className={field} />
+        <select {...f.field('teamSize')} aria-label="Team size" className={field}>
           <option value="">Team size</option>
-          <option>1–15</option>
-          <option>16–50</option>
-          <option>51–150</option>
-          <option>150+</option>
+          {TEAM_SIZES.map((t) => <option key={t}>{t}</option>)}
         </select>
       </div>
-      <textarea value={form.notes} onChange={set('notes')} rows={2} aria-label="Notes about your event" placeholder="Offsite, team day, gifting? (optional)"
+      <textarea {...f.field('message')} maxLength={1000} rows={2} aria-label="Notes about your event" placeholder="Offsite, team day, gifting? (optional)"
         className="w-full px-4 py-3 rounded-2xl border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring resize-none" />
+      {['name', 'email', 'message'].map((k) => f.errors[k] && <p key={k} id={f.errorId(k)} className="text-[12.5px] text-red-700">{f.errors[k]}</p>)}
+      <input type="text" {...f.trapProps} />
+      <Captcha {...f.captchaProps} />
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <button type="submit" disabled={status === 'loading'}
           className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold hover:bg-cta-hover transition-colors disabled:opacity-70">
@@ -73,7 +57,7 @@ export default function CorporateEnquiry() {
           <MessageCircle className="h-4 w-4" /> WhatsApp us
         </a>
       </div>
-      {status === 'error' && <div className="text-[12.5px] text-red-600">Something went wrong. Please try WhatsApp or email info@saltworld.in.</div>}
+      {f.problem && <p role="alert" className="text-[12.5px] text-red-700">{f.problem}</p>}
     </form>
   );
 }

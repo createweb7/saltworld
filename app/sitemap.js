@@ -9,6 +9,7 @@ export const revalidate = 3600;
 const STATIC_PATHS = [
   '/', '/outcomes', '/couple-float', '/sensory-deprivation-tank', '/salt-therapy', '/far-infrared-sauna',
   '/ice-cold-plunge', '/red-light-therapy', '/contrast-therapy', '/pricing', '/book', '/gifts', '/products', '/journal',
+  '/contact', '/common-questions', '/terms-and-conditions', '/privacy-policy', '/refund-policy',
 ];
 
 const BATCH = 1000; // Supabase returns at most 1000 rows per request

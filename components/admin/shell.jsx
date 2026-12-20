@@ -29,6 +29,7 @@ const NAV_GROUPS = [
       { href: '/admin/bookings',        label: 'Bookings',        icon: Calendar,        shortcut: 'g b' },
       { href: '/admin/calendar-blocks', label: 'Calendar Blocks', icon: CalendarOff },
       { href: '/admin/customers',       label: 'Customers',       icon: Users,           shortcut: 'g c' },
+      { href: '/admin/enquiries',       label: 'Enquiries',       icon: MessageSquareText },
       { href: '/admin/services',        label: 'Services',        icon: Waves },
     ],
   },

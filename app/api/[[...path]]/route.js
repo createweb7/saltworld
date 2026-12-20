@@ -80,36 +80,10 @@ async function handle(req, method, segs) {
   // ------- Leads (Corporate / General) -------
   if (segs[0] === 'leads') {
     if (segs.length === 1 && method === 'POST') {
-      const body = await req.json().catch(() => ({}));
-      const now = new Date();
-      const doc = {
-        id: randomUUID(),
-        name:     body.name    || '',
-        email:    body.email   || '',
-        company:  body.company || '',
-        teamSize: body.teamSize|| '',
-        notes:    body.notes   || '',
-        source:   body.source  || 'unknown',
-        status:   'new',
-        createdAt: now.toISOString(),
-      };
-      if (!doc.email || !doc.name) {
-        return NextResponse.json({ error: 'name_email_required' }, { status: 400 });
-      }
-      const { error } = await supabase.from('leads').insert({
-        id: doc.id, name: doc.name, email: doc.email, company: doc.company, team_size: doc.teamSize,
-        notes: doc.notes, source: doc.source, status: doc.status, created_at: doc.createdAt,
-      });
-      if (error) return NextResponse.json({ error: 'insert_failed' }, { status: 500 });
-      return NextResponse.json(doc);
+      const { createEnquiry } = await import('@/lib/api/enquiries');
+      return createEnquiry(req, background);
     }
-    if (segs.length === 1 && method === 'GET') {
-      const { data: rows } = await supabase.from('leads').select('*').order('created_at', { ascending: false }).limit(200);
-      return NextResponse.json((rows || []).map((r) => ({
-        ...r.data, id: r.id, name: r.name, email: r.email, company: r.company, teamSize: r.team_size,
-        notes: r.notes, source: r.source, status: r.status, createdAt: r.created_at,
-      })));
-    }
+    // No public list: enquiries hold names and emails. Staff use /admin/enquiries.
   }
 
   // ------- Public mini-blogs (homepage strip) -------
@@ -1978,6 +1952,14 @@ async function handle(req, method, segs) {
 
   // /api/pages
   if (segs[0] === 'pages') {
+    // Everything except reading a published page is for staff who can edit content.
+    if (!(segs[1] === 'by-slug' && method === 'GET')) {
+      const { getCurrentUser } = await import('@/lib/auth');
+      const { hasPermission, PERMISSIONS } = await import('@/lib/permissions');
+      const user = await getCurrentUser();
+      if (!user) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 });
+      if (!hasPermission(user, PERMISSIONS.CMS_EDIT)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    }
     // list
     if (segs.length === 1 && method === 'GET') {
       const { data: rows } = await supabase.from('pages').select('*').order('updated_at', { ascending: false }).limit(200);

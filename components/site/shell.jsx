@@ -11,6 +11,7 @@ import AuthWidget from '@/components/site/auth-widget';
 import CartWidget from '@/components/site/cart-widget';
 import ProductCartWidget from '@/components/site/product-cart-widget';
 import { GIFT_GUIDES } from '@/lib/gift-guides';
+import { BUSINESS } from '@/lib/business';
 import { useGallaboxWidget } from '@/components/site/gallabox-widget';
 
 /* ------------------------------------------------------------------ */
@@ -343,7 +344,7 @@ export function TopNav({ transparentHero = true }) {
             ))}
             <Link href="/gifts" onClick={() => setOpen(false)} className="font-serif text-2xl tracking-tight text-foreground py-2">Gifts</Link>
             <Link href="/cart" onClick={() => setOpen(false)} className="font-serif text-2xl tracking-tight text-foreground py-2">Cart</Link>
-            <Link href="/for-teams" onClick={() => setOpen(false)} className="font-serif text-2xl tracking-tight text-foreground py-2">For teams</Link>
+            <Link href="/outcomes/corporate-wellness" onClick={() => setOpen(false)} className="font-serif text-2xl tracking-tight text-foreground py-2">For teams</Link>
           </nav>
           <div className="mt-auto space-y-2">
             <Link href="/book" onClick={() => setOpen(false)} className="flex items-center justify-center gap-1.5 h-11 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors font-semibold">
@@ -374,7 +375,7 @@ export function SiteFooter() {
             designed around the outcome you want.
           </p>
           <address className="not-italic mt-6 text-[13px] text-muted-foreground space-y-2">
-            <div className="flex items-start gap-2"><MapPin className="h-3.5 w-3.5 mt-0.5" /><span>3rd Floor, 6th Cross, Sector 7,<br />HSR Layout, Bengaluru 560102</span></div>
+            <div className="flex items-start gap-2"><MapPin className="h-3.5 w-3.5 mt-0.5" /><span>{BUSINESS.addressLines.map((l) => <span key={l} className="block">{l}</span>)}</span></div>
             <div className="flex items-center gap-2"><Phone className="h-3.5 w-3.5" /><a href="tel:+917687878793" className="hover:text-foreground">+91 76878 78793</a></div>
             <div className="flex items-center gap-2"><Mail className="h-3.5 w-3.5" /><a href="mailto:info@saltworld.in" className="hover:text-foreground">info@saltworld.in</a></div>
             <div className="flex items-center gap-2"><Clock className="h-3.5 w-3.5" /><span>Mon &ndash; Sun · 8:00 AM &ndash; 8:00 PM</span></div>
@@ -383,7 +384,7 @@ export function SiteFooter() {
         {[
           { h: 'Outcomes', l: [['Stress Relief','/outcomes/stress-relief'],['Sleep & Clarity','/outcomes/sleep-mental-clarity'],['Performance & Recovery','/outcomes/muscle-recovery'],['Couple Activities','/outcomes/couple-activities'],['Skin & Glow','/outcomes/skin-rejuvenation']] },
           { h: 'Experiences', l: [...EXPERIENCE_MENU.map((e) => [e.name, e.href]), ['Couple Float','/couple-float']] },
-          { h: 'Company', l: [['Memberships','/memberships'],['Pricing','/pricing'],['Blog','/journal'],['Shop','/products'],['Gifts','/gifts'],['For teams','/for-teams'],['Contact','/contact']] },
+          { h: 'Company', l: [['Memberships','/memberships'],['Pricing','/pricing'],['Blog','/journal'],['Shop','/products'],['Gifts','/gifts'],['For teams','/outcomes/corporate-wellness'],['Common questions','/common-questions'],['Contact','/contact']] },
         ].map((col) => (
           <div key={col.h} className="md:col-span-2">
             <div className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold">{col.h}</div>
@@ -400,7 +401,7 @@ export function SiteFooter() {
             <button type="submit" className="h-9 px-3 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold">Join</button>
           </form>
           <div className="mt-6 flex items-center gap-2">
-            <a href="#" aria-label="Instagram" className="h-9 w-9 rounded-full border border-border flex items-center justify-center hover:bg-muted transition-colors"><Instagram className="h-3.5 w-3.5" /></a>
+            <a href={BUSINESS.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="h-9 w-9 rounded-full border border-border flex items-center justify-center hover:bg-muted transition-colors"><Instagram className="h-3.5 w-3.5" /></a>
             <a href="https://wa.me/917687878793" aria-label="WhatsApp" className="h-9 w-9 rounded-full border border-border flex items-center justify-center hover:bg-muted transition-colors"><MessageCircle className="h-3.5 w-3.5" /></a>
           </div>
         </div>
@@ -415,11 +416,11 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className="max-w-[1240px] mx-auto px-5 md:px-8 py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-[11.5px] text-muted-foreground">
-          <div>© {new Date().getFullYear()} Salt World Wellness Concepts · Bengaluru · All rights reserved</div>
+          <div>© {new Date().getFullYear()} {BUSINESS.legalName} · All rights reserved</div>
           <div className="flex items-center gap-5">
-            <Link href="/legal/terms" className="hover:text-foreground">Terms</Link>
-            <Link href="/legal/privacy" className="hover:text-foreground">Privacy</Link>
-            <Link href="/legal/refunds" className="hover:text-foreground">Refunds</Link>
+            <Link href="/terms-and-conditions" className="hover:text-foreground">Terms</Link>
+            <Link href="/privacy-policy" className="hover:text-foreground">Privacy</Link>
+            <Link href="/refund-policy" className="hover:text-foreground">Refunds</Link>
           </div>
         </div>
       </div>
