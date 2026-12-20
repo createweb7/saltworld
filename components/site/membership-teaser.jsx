@@ -12,14 +12,14 @@ export default function MembershipTeaser({ rise = false }) {
           <div className={`${r}text-[11px] uppercase tracking-[0.22em] font-semibold text-muted-foreground`}>Memberships</div>
           <h2 className={`${r}mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight`}>Make it <em className="italic font-normal">a habit.</em></h2>
           <p className={`${r}mt-5 text-[15px] leading-8 text-muted-foreground max-w-[460px]`}>
-            Membership is for guests who already know the feeling. Come in once, find the experience that’s yours, and we’ll open the door to unlimited salt cave access and session packs.
+            Membership is for guests who already know the feeling. Come in once, find the experience that’s yours, and we’ll open the door to plans of 4, 8 or 12 sessions.
           </p>
 
           <ol className="mt-9">
             {[
               { t: 'Book your first visit', d: 'Any experience, solo or together.' },
               { t: 'Find your ritual', d: 'Float, salt, heat or cold. Notice what your body enjoys.' },
-              { t: 'Unlock membership', d: 'After your first visit, memberships and session packs open up for you.' },
+              { t: 'Unlock membership', d: 'After your first visit, our session plans open up for you.' },
             ].map((s, i) => (
               <li key={s.t} className={`${r}relative flex gap-5 pb-7 last:pb-0`}>
                 {i < 2 && <span aria-hidden="true" className="absolute left-[19px] top-10 bottom-0 w-px bg-border" />}

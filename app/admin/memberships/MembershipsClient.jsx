@@ -61,6 +61,7 @@ async function fetchTherapies() {
 
 export default function MembershipsClient({ user }) {
   const [tab, setTab] = useState('plans');
+  const [find, setFind] = useState('');
   const [editing, setEditing] = useState(null);
   const [newOpen, setNewOpen] = useState(false);
   const qc = useQueryClient();
@@ -88,10 +89,10 @@ export default function MembershipsClient({ user }) {
     { key: 'price', label: 'Price', render: (r) => (
       <div>
         <div className="font-mono font-semibold">{inr(r.price)}</div>
-        <div className="text-[11px] text-muted-foreground">+{r.gstPercent || 18}% GST</div>
+        <div className="text-[11px] text-muted-foreground">incl. {r.gstPercent || 18}% GST</div>
       </div>
     )},
-    { key: 'validityDays', label: 'Validity', render: (r) => `${r.validityDays}d` },
+    { key: 'validityDays', label: 'Validity', render: (r) => r.validityMonths ? `${r.validityMonths} mo` : `${r.validityDays}d` },
     { key: 'sessions', label: 'Includes', render: (r) => r.type === 'sessions' ? `${r.sessionsIncluded} sess.` : r.type === 'unlimited' ? (r.dailyUsageLimit ? `${r.dailyUsageLimit}/day` : 'unlimited') : r.type },
     { key: 'coverage', label: 'Coverage', render: (r) => (
       <div className="text-[12px]">{r.applicableTherapies?.length > 0 ? `${r.applicableTherapies.length} therapies` : 'All therapies'}</div>
@@ -160,7 +161,10 @@ export default function MembershipsClient({ user }) {
           ]} active={tab} onChange={setTab} />
         </div>
         {tab === 'plans' && (
-          <SimpleTable columns={planColumns} rows={plans} isLoading={loadingPlans} empty="No plans yet. Create your first plan to start selling memberships." />
+          <>
+          <div className="mb-3 max-w-sm"><Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search plans, e.g. couple float 8" aria-label="Search plans" /></div>
+          <SimpleTable columns={planColumns} rows={plans.filter((p) => find.toLowerCase().split(/\s+/).every((w) => p.name.toLowerCase().includes(w)))} isLoading={loadingPlans} empty="No plans yet. Create your first plan to start selling memberships." />
+          </>
         )}
         {tab === 'subs' && (
           <SimpleTable columns={subColumns} rows={subs} isLoading={loadingSubs} empty="No customer subscriptions yet." />

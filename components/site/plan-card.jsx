@@ -1,6 +1,7 @@
 // Membership plan card — used on /memberships and the /pricing Subscription Plans tab.
 import Link from 'next/link';
 import { ArrowRight, Check, Sparkles, Clock, Infinity as InfinityIcon } from 'lucide-react';
+import { planValidityLabel } from '@/lib/plan-visit';
 
 function formatCurrency(n) { return `₹${Number(n || 0).toLocaleString('en-IN')}`; }
 
@@ -24,7 +25,7 @@ export function PlanCard({ p, highlight }) {
       <h3 className="mt-1 font-serif text-[22px] leading-tight tracking-tight">{p.name}</h3>
       <div className="mt-3 flex items-baseline gap-1">
         <span className="font-serif text-[32px] leading-none tracking-tight">{formatCurrency(p.price)}</span>
-        {p.gstPercent > 0 && <span className="text-[11px] text-muted-foreground">+{p.gstPercent}% GST</span>}
+        {p.gstPercent > 0 && <span className="text-[11px] text-muted-foreground">incl. {p.gstPercent}% GST</span>}
       </div>
       <ul className="mt-4 space-y-1.5 text-[12.5px] leading-6 text-muted-foreground flex-1">
         {p.type === 'sessions' && p.sessionsIncluded > 0 && (
@@ -33,7 +34,7 @@ export function PlanCard({ p, highlight }) {
         {p.type === 'unlimited' && (
           <li className="flex items-center gap-2"><InfinityIcon className="h-3.5 w-3.5 text-brand shrink-0" /> Unlimited access</li>
         )}
-        <li className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-brand shrink-0" /> {p.validityDays}-day validity</li>
+        <li className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-brand shrink-0" /> Use within {planValidityLabel(p)}</li>
         {dailyLine && <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand shrink-0" /> {dailyLine}</li>}
         {p.applicableTherapies.length === 0 && (
           <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand shrink-0" /> Any therapy</li>

@@ -43,7 +43,7 @@ export default async function AccountMembershipsPage() {
         <div className="max-w-[880px] mx-auto px-5 md:px-8">
           <Link href="/account" className="inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> Back to account</Link>
           <h1 className="mt-4 font-serif text-[36px] md:text-[46px] leading-none tracking-tight">Memberships</h1>
-          <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[560px]">Active plans, remaining sessions, and usage history. Sessions auto-apply when you book covered therapies.</p>
+          <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[560px]">Active plans, remaining sessions, and usage history. Choose “Use my membership” when you confirm a booking.</p>
         </div>
       </section>
 
@@ -128,6 +128,10 @@ function MembershipCard({ s, muted }) {
           </div>
         </div>
       </div>
+
+      {s.status === 'active' && plan.visit?.packageSlug && remaining > 0 && dLeft > 0 && !muted && (
+        <Link href={`/book?package=${plan.visit.packageSlug}`} className="mt-4 h-10 px-4 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold inline-flex items-center gap-1.5">Book a session <ArrowRight className="h-3.5 w-3.5" /></Link>
+      )}
 
       {s.usage?.length > 0 && (
         <details className="mt-4 pt-4 border-t border-border">

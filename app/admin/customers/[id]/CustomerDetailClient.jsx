@@ -574,10 +574,15 @@ function ActionBtn({ icon: Icon, label, busy, onClick, tone = 'default' }) {
 
 function GrantMembershipModal({ customerId, plans, onClose, onGranted }) {
   const [planId, setPlanId] = useState('');
+  const [find, setFind] = useState('');
   const [method, setMethod] = useState('offline'); // offline, complimentary, online
   const [paymentRef, setPaymentRef] = useState('');
   const [busy, setBusy] = useState(false);
   const chosen = plans.find((p) => p.id === planId);
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const choices = plans
+    .filter((p) => p.active !== false && (p.id === planId || words.every((w) => p.name.toLowerCase().includes(w))))
+    .sort((a, b) => (Number(a.order) || 100) - (Number(b.order) || 100));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -610,11 +615,13 @@ function GrantMembershipModal({ customerId, plans, onClose, onGranted }) {
         <form onSubmit={submit} className="space-y-3">
           <div>
             <label className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Plan</label>
+            <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search, e.g. solo float 60 8" aria-label="Search plans"
+              className="mt-1 w-full h-10 px-3 rounded-md border border-border bg-background text-[13px]" />
             <select value={planId} onChange={(e) => setPlanId(e.target.value)} required
               className="mt-1 w-full h-10 px-3 rounded-md border border-border bg-background text-[13px]">
-              <option value="">Choose a plan\u2026</option>
-              {plans.filter((p) => p.active !== false).map((p) => (
-                <option key={p.id} value={p.id}>{p.name} \u2014 &#8377;{Number(p.price || 0).toLocaleString('en-IN')}</option>
+              <option value="">{choices.length} plans, choose one…</option>
+              {choices.map((p) => (
+                <option key={p.id} value={p.id}>{p.name} · &#8377;{Number(p.price || 0).toLocaleString('en-IN')}</option>
               ))}
             </select>
           </div>

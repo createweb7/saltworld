@@ -414,7 +414,13 @@ async function handle(req, method, segs) {
         .split(',').map((s) => s.trim()).filter(Boolean);
       const branchId  = u.searchParams.get('branchId') || null;
       const atIso     = u.searchParams.get('atIso') || null;
+      const sessionMode = u.searchParams.get('sessionMode') || null;
+      const floatMin  = Number(u.searchParams.get('floatDurationMin')) || null;
+      const guests    = Number(u.searchParams.get('guests')) || 1;
+      const children  = Number(u.searchParams.get('children')) || 0;
+      const lines = therapies.map((slug) => ({ slug, sessionMode, durationMin: slug === 'float-therapy' ? floatMin : null }));
 
+      const { checkPlanVisit, sessionsForBooking } = await import('@/lib/plan-visit');
       const { validateForBooking } = await import('@/lib/memberships');
       const { data: activeRows } = await supabase.from('member_subscriptions').select('*')
         .eq('customer_id', customer.id).eq('status', 'active').order('expires_at', { ascending: true });
@@ -425,6 +431,9 @@ async function handle(req, method, segs) {
         // A sub is "eligible" only if it covers EVERY selected therapy AND
         // has enough sessions (or is unlimited/wallet).
         const perTherapy = [];
+        // Package plans cover one exact visit (therapies, Solo/Couple, float length).
+        const visit = checkPlanVisit(sub.planSnapshot, { lines, guests, children });
+        if (visit && !visit.ok) continue;
         let allOk = true;
         for (const t of therapies) {
           const r = await validateForBooking({
@@ -433,9 +442,9 @@ async function handle(req, method, segs) {
           perTherapy.push({ therapySlug: t, ...r });
           if (!r.ok) allOk = false;
         }
-        // For 'sessions' plans, ensure we actually have >= therapies.length remaining.
+        // For 'sessions' plans, ensure enough sessions are left for this booking.
         const plan = sub.planSnapshot || {};
-        const willConsume = therapies.length || 1;
+        const willConsume = sessionsForBooking(plan, therapies.length);
         if (plan.type === 'sessions' && (sub.sessionsRemaining || 0) < willConsume) {
           allOk = false;
           perTherapy.push({ therapySlug: '*', ok: false, reason: 'insufficient_sessions_for_journey' });
@@ -1102,6 +1111,7 @@ async function handle(req, method, segs) {
               type:            quote.discounts.membership.type,
               sessionsConsumed:quote.discounts.membership.sessionsConsumed,
               coveredSlugs:    quote.discounts.membership.coveredSlugs,
+              perVisit:        quote.discounts.membership.perVisit,
             };
             doc.membershipSubscriptionId = membershipApplied.subscriptionId;
             doc.membershipApplied        = membershipApplied;
@@ -1176,7 +1186,8 @@ async function handle(req, method, segs) {
         } catch (e) { console.error('commitQuoteSideEffects failed', e); }
       }
 
-      // If membership was applied, consume one session per therapy in the journey.
+      // If membership was applied, consume its sessions: one for the whole visit
+      // on package plans, otherwise one per therapy in the journey.
       // We do this AFTER the booking insert so consumption is only recorded
       // once we actually own the slot (allocateJourney succeeded above).
       if (membershipApplied) {
@@ -1184,7 +1195,8 @@ async function handle(req, method, segs) {
           const { consumeForBooking } = await import('@/lib/memberships');
           const { toSubscription } = await import('@/lib/db-mappers');
           // Re-fetch AFTER each consume so sessionsRemaining reflects prior calls.
-          for (const t of therapySlugs) {
+          const usedFor = membershipApplied.perVisit ? [therapySlugs.join(' + ')] : therapySlugs;
+          for (const t of usedFor) {
             const { data: subRow } = await supabase.from('member_subscriptions').select('*').eq('id', membershipApplied.subscriptionId).maybeSingle();
             if (!subRow) break;
             await consumeForBooking({
@@ -1201,7 +1213,7 @@ async function handle(req, method, segs) {
           const { data: after } = await supabase.from('member_subscriptions').select('*').eq('id', membershipApplied.subscriptionId).maybeSingle();
           const sub = after ? toSubscription(after) : null;
           if (sub && (sub.planSnapshot?.type || 'sessions') === 'sessions') {
-            const n = therapySlugs.length;
+            const n = usedFor.length;
             background(() => import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) => emit(NOTIFY_EVENTS.MEMBERSHIP_SESSION_USED, {
               to: { phone: doc.contact?.phone, email: doc.contact?.email, name: doc.contact?.name },
               customerId: doc.customerId, bookingId: doc.id, branchId: doc.branchId,
@@ -1307,7 +1319,8 @@ async function handle(req, method, segs) {
       if (!newStart && body.slotDate && body.slotTime) newStart = `${body.slotDate}T${body.slotTime}:00+05:30`;
       if (!newStart) return NextResponse.json({ error: 'startAt_required' }, { status: 400 });
       const therapySlugs = (doc.therapies || []).map((t) => t.slug).filter(Boolean);
-      const sessionMode = body.sessionMode || doc.sessionMode || null;
+      // A plan-paid visit keeps its Solo/Couple: switching here would be free.
+      const sessionMode = (doc.payment === 'membership' ? null : body.sessionMode) || doc.sessionMode || null;
       // An explicit per-leg plan (from the "auto build" recommendation picker)
       // pins the exact journey the customer saw — same as booking creation —
       // instead of re-deriving whichever order allocateJourney judges best for

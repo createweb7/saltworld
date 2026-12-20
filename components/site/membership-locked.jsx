@@ -31,7 +31,7 @@ export function MembershipLocked({ name }) {
             {first ? <>{first}, your first visit <em className="italic font-normal">is the key.</em></> : <>Your first visit <em className="italic font-normal">is the key.</em></>}
           </h1>
           <p className="mt-5 text-[15px] leading-8 text-muted-foreground max-w-[480px]">
-            Memberships are for guests who already know the feeling. We don’t see a booking on your account yet. Book any experience once and unlimited salt cave access and session packs open up for you.
+            Memberships are for guests who already know the feeling. We don’t see a booking on your account yet. Book any experience once and plans of 4, 8 or 12 sessions open up for you.
           </p>
 
           <ol className="mt-8">

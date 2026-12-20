@@ -5,6 +5,9 @@ import { TopNav, SiteFooter } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
 import { getCurrentCustomer } from '@/lib/customer-auth';
 import { hasBookedBefore } from '@/lib/membership-eligibility';
+import { loadTherapyMeta } from '@/lib/priced-packages';
+import { singleVisitPrice } from '@/lib/plan-cards';
+import { planValidityLabel } from '@/lib/plan-visit';
 import PurchaseButton from './PurchaseButton';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +42,9 @@ export default async function PlanDetailPage({ params }) {
   if (!customer) redirect(`/account/login?next=${encodeURIComponent(`/memberships/${slug}`)}`);
   if (!(await hasBookedBefore(customer))) redirect('/memberships');
 
+  const single = p.visit ? singleVisitPrice(p, await loadTherapyMeta()) : null;
+  const full = single ? single * p.sessionsIncluded : 0;
+
   const inr = (n) => `\u20B9${Number(n || 0).toLocaleString('en-IN')}`;
 
   return (
@@ -66,15 +72,26 @@ export default async function PlanDetailPage({ params }) {
                   <li className="flex items-center gap-3"><Check className="h-4 w-4 text-brand" /> {p.sessionsIncluded} sessions</li>
                 )}
                 {p.type === 'unlimited' && <li className="flex items-center gap-3"><InfinityIcon className="h-4 w-4 text-brand" /> Unlimited access within validity</li>}
-                <li className="flex items-center gap-3"><Clock className="h-4 w-4 text-brand" /> {p.validityDays}-day validity</li>
+                <li className="flex items-center gap-3"><Clock className="h-4 w-4 text-brand" /> Use within {planValidityLabel(p)}</li>
                 {p.dailyUsageLimit > 0 && <li className="flex items-center gap-3"><Check className="h-4 w-4 text-brand" /> {p.dailyUsageLimit} session{p.dailyUsageLimit > 1 ? 's' : ''} per day</li>}
-                {p.applicableTherapies.length === 0
+                {p.visit ? <li className="flex items-center gap-3"><Check className="h-4 w-4 text-brand" /> 1 session = 1 full visit{p.visit.mode === 'couple' ? ' for two' : ''}</li> : p.applicableTherapies.length === 0
                   ? <li className="flex items-center gap-3"><Check className="h-4 w-4 text-brand" /> Redeemable on any therapy</li>
                   : <li className="flex items-start gap-3"><Check className="h-4 w-4 mt-1 text-brand" /> <span>Redeemable on {p.applicableTherapies.map((t) => t.replace(/-/g, ' ')).join(', ')}</span></li>}
                 {p.freezeAllowed && <li className="flex items-center gap-3"><Check className="h-4 w-4 text-brand" /> Freeze anytime</li>}
                 {p.giftable && <li className="flex items-center gap-3"><Check className="h-4 w-4 text-brand" /> Giftable</li>}
               </ul>
             </div>
+
+            {p.visit && (p.includes || []).length > 0 && (
+              <div>
+                <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-3">Every visit includes</h2>
+                <ul className="space-y-2 text-[14.5px] leading-7">
+                  {p.includes.map((x, i) => (
+                    <li key={i} className="flex items-start gap-3"><Check className="h-4 w-4 mt-1.5 text-brand shrink-0" /> <span>{x}</span></li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {(p.benefits || []).length > 0 && (
               <div>
@@ -95,6 +112,9 @@ export default async function PlanDetailPage({ params }) {
           <aside className="rounded-2xl border border-border bg-card p-6 h-fit md:sticky md:top-24">
             <div className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground">Total</div>
             <div className="mt-1 font-serif text-[36px] leading-none tracking-tight">{inr(p.price)}</div>
+            {single > 0 && (
+              <div className="mt-2 text-[12.5px]">{inr(Math.round(p.price / p.sessionsIncluded))} a visit{full > p.price && <span className="font-semibold text-brand"> · Save {inr(full - p.price)}</span>}</div>
+            )}
             <div className="text-[11.5px] text-muted-foreground mt-1">Includes {p.gstPercent}% GST</div>
             <div className="mt-5 pt-5 border-t border-border">
               <PurchaseButton

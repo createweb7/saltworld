@@ -1346,6 +1346,7 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
   // once signed in, those prefill from the account instead of being typed
   // twice, rather than collecting them first and then hitting a login wall.
   const needsLoginGate = payment === 'online' && !customerId && !isStaff && !selectedMembershipId;
+  const usesSessions = eligibleMemberships.find((e) => e.subscription?.id === selectedMembershipId)?.willConsume || 1;
   return (
     <div>
       <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{isDirectMode ? 'Step 3 of 3' : 'Step 4 of 4'}</div>
@@ -1577,7 +1578,7 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
             <div className="rounded-xl border border-brand bg-brand-soft p-4">
               <div className="text-[13px] font-medium">Covered by your membership</div>
               <div className="text-[11.5px] text-muted-foreground mt-1">
-                One session will be deducted per therapy on confirmation. No card required.
+                {usesSessions === 1 ? '1 session' : `${usesSessions} sessions`} will be deducted on confirmation. No card required.
               </div>
             </div>
           ) : (
@@ -1796,7 +1797,7 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
           {selectedMembershipId && (
             <div className="mt-1 flex items-baseline justify-between text-[11.5px] text-brand">
               <span>Covered by your membership</span>
-              <span className="font-mono">1 session/therapy</span>
+              <span className="font-mono">{usesSessions === 1 ? '1 session' : `${usesSessions} sessions`}</span>
             </div>
           )}
           {!selectedMembershipId && coupon?.applied && (
@@ -2303,6 +2304,10 @@ export default function BookingClient({ initialOutcome }) {
     const qs = new URLSearchParams();
     qs.set('therapies', bookTherapies.join(','));
     if (slot?.startIso) qs.set('atIso', slot.startIso);
+    qs.set('sessionMode', sessionMode);
+    qs.set('floatDurationMin', String(floatDurationMin));
+    qs.set('guests', String(guests));
+    qs.set('children', String(children));
     fetch(`/api/customer/subscriptions/eligible?${qs.toString()}`)
       .then((r) => (r.ok ? r.json() : { eligible: [] }))
       .then((d) => {
@@ -2317,7 +2322,7 @@ export default function BookingClient({ initialOutcome }) {
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [customerId, bookTherapies, slot?.startIso]);
+  }, [customerId, bookTherapies, slot?.startIso, sessionMode, floatDurationMin, guests, children]);
 
   // Auto-select the primary therapy when outcome changes.
   useEffect(() => {
@@ -2574,7 +2579,7 @@ export default function BookingClient({ initialOutcome }) {
       if (!r.ok) {
         const j = await r.json().catch(() => ({}));
         if (j?.error === 'membership_not_eligible') {
-          setError(`This membership doesn't cover ${j.therapySlug || 'the selected therapy'} (${j.reason || 'not_eligible'}). Uncheck "Use my membership" or pick a different plan.`);
+          setError(`This membership can't be used here: ${j.message || `it doesn't cover ${j.therapySlug || 'the selected therapy'}`}. Uncheck "Use my membership" or pick a different plan.`);
         } else if (j?.error === 'membership_insufficient_sessions') {
           setError(`Not enough sessions on this membership (have ${j.have}, need ${j.need}). Uncheck "Use my membership" to continue.`);
         } else if (j?.error === 'slot_in_past' || j?.error === 'past_time') {
