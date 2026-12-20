@@ -284,16 +284,16 @@ function AnalyticsTab() {
   };
   const items = [
     { key: 'gtmId',        label: 'Google Tag Manager container ID', hint: 'e.g. GTM-XXXXXXX', placeholder: 'GTM-XXXXXXX' },
-    { key: 'ga4Id',        label: 'Google Analytics 4 measurement ID', hint: 'e.g. G-XXXXXXXXXX', placeholder: 'G-XXXXXXXXXX' },
-    { key: 'metaPixelId',  label: 'Meta Pixel ID', hint: 'Facebook / Instagram tracking', placeholder: '000000000000000' },
-    { key: 'googleAdsId',  label: 'Google Ads conversion ID', hint: 'e.g. AW-XXXXXXXXXX', placeholder: 'AW-XXXXXXXXXX' },
-    { key: 'clarityId',    label: 'Microsoft Clarity project ID', hint: 'From clarity.microsoft.com', placeholder: 'xxxxxxxxxx' },
+    { key: 'ga4Id',        label: 'Google Analytics 4 measurement ID', hint: 'Leave blank if it is already inside your Tag Manager container, or visits count twice', placeholder: 'G-XXXXXXXXXX' },
+    { key: 'metaPixelId',  label: 'Meta Pixel ID', hint: 'Only a pixel that is not already inside Tag Manager', placeholder: '000000000000000' },
+    { key: 'googleAdsId',  label: 'Google Ads conversion ID', hint: 'Leave blank if it is already inside Tag Manager', placeholder: 'AW-XXXXXXXXXX' },
+    { key: 'clarityId',    label: 'Microsoft Clarity project ID', hint: 'Leave blank if it is already inside Tag Manager', placeholder: 'xxxxxxxxxx' },
   ];
   return (
     <div className="max-w-[720px] space-y-4">
       <div className="rounded-lg border border-blue-500/30 bg-blue-500/5 p-3.5 text-[12.5px] leading-[1.5]">
         <div className="font-semibold text-[13px] mb-0.5">Marketing tracking</div>
-        Add any of the IDs below. Leave blank to disable. Changes go live within ~10 seconds — no re-deploy required.
+        Add any of the IDs below. Leave blank to disable. Changes go live within ~10 seconds — no re-deploy required. Tags run on saltworld.in only, not on test addresses.
       </div>
       {items.map((it) => (
         <Field key={it.key} label={it.label} hint={it.hint}>

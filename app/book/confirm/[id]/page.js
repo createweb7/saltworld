@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getSupabase } from '@/lib/supabase';
 import { toBookingFull } from '@/lib/db-mappers';
 import { Wordmark } from '@/components/site/shell';
+import TrackSale from '@/components/site/track-sale';
 import { Check, Phone, MessageCircle, MapPin, Sparkles, Clock } from 'lucide-react';
 
 async function fetchBooking(id) {
@@ -64,6 +65,10 @@ export default async function ConfirmPage({ params }) {
   }) : '—';
   const slotTime = b.startAt ? fmtIstTime(b.startAt) : null;
 
+  // Paid online in the last day: opening an old confirmation link is not a sale.
+  const isNewSale = b.status === 'confirmed' && ['paid', 'captured'].includes(b.paymentStatus)
+    && Date.now() - new Date(b.createdAt).getTime() < 24 * 60 * 60 * 1000;
+
   const schedule = Array.isArray(b.schedule) ? b.schedule : [];
   const therapies = Array.isArray(b.therapies) ? b.therapies : [];
   const isMulti = schedule.length > 1;
@@ -72,6 +77,7 @@ export default async function ConfirmPage({ params }) {
 
   return (
     <div className="min-h-screen bg-background">
+      {isNewSale && <TrackSale id={b.ref || b.id} value={b.total} kind="booking" />}
       <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl border-b border-border">
         <div className="max-w-[1000px] mx-auto px-5 md:px-8 h-14 flex items-center justify-between">
           <Wordmark />

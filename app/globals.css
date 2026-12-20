@@ -269,3 +269,9 @@
 @keyframes om-words { 0%,14% { transform: translateY(0); } 20%,34% { transform: translateY(-16.6667%); } 40%,54% { transform: translateY(-33.3333%); } 60%,74% { transform: translateY(-50%); } 80%,94% { transform: translateY(-66.6667%); } 100% { transform: translateY(-83.3333%); } }
 .om-words { animation: om-words 12.5s cubic-bezier(.7,0,.3,1) infinite; }
 @media (prefers-reduced-motion: reduce) { .om *, .om-words { animation: none !important; } .om-pop { opacity: 1; } }
+
+/* Gallabox chat widget: only on pages that show the WhatsApp button, below
+   menus and dialogs (Gallabox's own z-index covers everything). */
+.gb-waw { display: none; z-index: 55 !important; }
+html[data-wa-chat='on'] .gb-waw { display: block; }
+@media print { html .gb-waw { display: none !important; } }

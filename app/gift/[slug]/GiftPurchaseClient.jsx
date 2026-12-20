@@ -9,6 +9,7 @@ import GiftCardPreview from '@/components/site/gift-card-preview';
 import OccasionPicker from '@/components/site/occasion-picker';
 import { GIFT_DESIGNS } from '@/lib/gift-designs';
 import { cn } from '@/components/ss/utils';
+import { trackSale } from '@/lib/tracking';
 
 function loadRazorpayScript() {
   return new Promise((resolve, reject) => {
@@ -179,6 +180,7 @@ export default function GiftPurchaseClient({ outcome, therapies, therapyMeta }) 
         rzp.open();
       });
 
+      trackSale({ id: coJson.order.id, value: gift.amount, kind: 'gift' });
       router.push(`/account/gifts/${gift.id}`);
     } catch (e) {
       toast.error(e.message || 'Something went wrong.');

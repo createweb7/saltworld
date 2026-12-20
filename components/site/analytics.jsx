@@ -1,16 +1,19 @@
 // Public Analytics injector — pulls the marketing tags configured in
 // Admin → Settings → Analytics from /api/analytics-config and injects the
 // appropriate <script> tags. No IDs → no scripts loaded (privacy by default).
+// Loads on saltworld.in only, never on previews, localhost or admin screens.
 
 'use client';
 
 import { useEffect, useState } from 'react';
 import Script from 'next/script';
+import { SALE_EVENT, flushSales, isLiveHost, isWhatsappChatLink, trackWhatsappClick } from '@/lib/tracking';
 
 export default function Analytics() {
   const [cfg, setCfg] = useState(null);
 
   useEffect(() => {
+    if (!isLiveHost(window.location.hostname) || window.location.pathname.startsWith('/admin')) return undefined;
     let cancelled = false;
     fetch('/api/analytics-config')
       .then((r) => (r.ok ? r.json() : {}))
@@ -18,6 +21,39 @@ export default function Analytics() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
+
+  // Sales and WhatsApp clicks. Wait for the tags to be ready (up to 8s, in
+  // case one is blocked) so the first event isn't lost.
+  useEffect(() => {
+    if (!cfg) return undefined;
+    const wantsGoogle = Boolean(cfg.gtmId || cfg.ga4Id || cfg.googleAdsId);
+    const wantsMeta = Boolean(cfg.gtmId || cfg.metaPixelId);
+    if (!wantsGoogle && !wantsMeta) return undefined;
+
+    let ready = false;
+    let tries = 0;
+    const flush = () => { if (ready) flushSales({ ga4Id: cfg.ga4Id }); };
+    const timer = setInterval(() => {
+      tries += 1;
+      if (((!wantsGoogle || window.google_tag_manager) && (!wantsMeta || window.fbq)) || tries >= 32) {
+        clearInterval(timer);
+        ready = true;
+        flush();
+      }
+    }, 250);
+
+    const onClick = (e) => {
+      const link = e.target?.closest?.('a[href]');
+      if (link && isWhatsappChatLink(link.href)) trackWhatsappClick();
+    };
+    window.addEventListener(SALE_EVENT, flush);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener(SALE_EVENT, flush);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, [cfg]);
 
   if (!cfg) return null;
 
@@ -45,10 +81,14 @@ export default function Analytics() {
         </>
       )}
 
-      {/* Meta Pixel */}
+      {/* Meta Pixel. Tag Manager may load a pixel of its own: start after it and
+          use trackSingle, so neither pixel counts a page view twice. */}
       {cfg.metaPixelId && (
         <Script id="meta-pixel" strategy="afterInteractive">
-          {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '${cfg.metaPixelId}'); fbq('track', 'PageView');`}
+          {`(function(){var id='${cfg.metaPixelId}',viaGtm=${cfg.gtmId ? 'true' : 'false'},tries=0;
+function start(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',id);fbq('trackSingle',id,'PageView');}
+function wait(){if(!viaGtm||window.fbq||++tries>20)start();else setTimeout(wait,200);}
+wait();})();`}
         </Script>
       )}
 

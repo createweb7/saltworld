@@ -11,6 +11,7 @@ import AuthWidget from '@/components/site/auth-widget';
 import CartWidget from '@/components/site/cart-widget';
 import ProductCartWidget from '@/components/site/product-cart-widget';
 import { GIFT_GUIDES } from '@/lib/gift-guides';
+import { useGallaboxWidget } from '@/components/site/gallabox-widget';
 
 /* ------------------------------------------------------------------ */
 /* Announcement Bar — dismissible, persists in localStorage           */
@@ -59,11 +60,14 @@ export function AnnouncementBar({
 }
 
 /* ------------------------------------------------------------------ */
-/* Sticky WhatsApp FAB — always visible, right-hand rail              */
+/* Sticky WhatsApp FAB — the Gallabox chat widget, with a plain       */
+/* WhatsApp link until it loads (or if it is blocked)                 */
 /* ------------------------------------------------------------------ */
 
 export function WhatsAppFab({ phone = '917687878793', message = 'Hi! I have a question about Salt World.' }) {
+  const widgetReady = useGallaboxWidget();
   const href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  if (widgetReady) return null;
   return (
     <a
       href={href}

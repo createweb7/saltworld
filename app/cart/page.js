@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Minus, Plus, Trash2, ShoppingCart, Loader2 } fro
 import { TopNav, SiteFooter } from '@/components/site/shell';
 import { getCart, setQty, removeFromCart } from '@/lib/product-cart';
 import { cn } from '@/components/ss/utils';
+import { trackSale } from '@/lib/tracking';
 
 const formatINR = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
@@ -129,6 +130,7 @@ export default function CartPage() {
 
       localStorage.setItem('sw-product-cart-v1', '[]');
       window.dispatchEvent(new CustomEvent('sw-cart-change', { detail: [] }));
+      trackSale({ id: orderRecord.ref || orderRecord.id, value: orderRecord.total, kind: 'shop' });
       router.push(`/account/orders/${orderRecord.id}`);
     } catch (e) {
       toast.error(e.message || 'Something went wrong.');

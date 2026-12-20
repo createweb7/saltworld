@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Script from 'next/script';
 import { toast } from 'sonner';
 import { ArrowRight, Loader2, UserPlus } from 'lucide-react';
+import { trackSale } from '@/lib/tracking';
 import { InlineSignIn } from '@/components/site/inline-sign-in';
 
 // Handles the full purchase flow for a membership plan: sign-in gate (inline,
@@ -88,6 +89,7 @@ export default function PurchaseButton({ plan, initialCustomer }) {
             });
             const j = await res.json();
             if (!res.ok || !j.ok) throw new Error(j.error || 'purchase_failed');
+            trackSale({ id: response.razorpay_order_id, value: orderJson.order.amount / 100, kind: 'membership' });
             toast.success(`${plan.name} activated!`);
             window.location.assign('/account/memberships');
           } catch (e) {
