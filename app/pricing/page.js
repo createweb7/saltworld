@@ -1,6 +1,7 @@
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { loadTherapyMeta, pricedPackages } from '@/lib/priced-packages';
 import PricingClient from './PricingClient';
+import { siteUrl } from '@/lib/site-url';
 
 // Prices come from the live therapy catalog, so admin price changes show here.
 export const dynamic = 'force-dynamic';
@@ -8,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Pricing · Salt World',
   description: 'Salt Cave, Float, Infrared Sauna, Ice Cold Plunge and Red Light Therapy: Solo and Couple prices, combo packages and memberships at Salt World, HSR Layout, Bengaluru.',
-  alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/pricing` },
+  alternates: { canonical: siteUrl('/pricing') },
 };
 
 export default async function PricingPage() {

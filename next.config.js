@@ -41,7 +41,15 @@ const nextConfig = {
           { key: "Access-Control-Allow-Headers", value: "*" },
         ]
       : baseHeaders;
-    return [{ source: "/(.*)", headers }];
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
+    return [
+      { source: "/(.*)", headers },
+      // Search engines index saltworld.in only, never the Vercel copy.
+      { source: "/(.*)", has: [{ type: "host", value: ".*\\.vercel\\.app" }], headers: noindex },
+      // Private or internal pages.
+      ...["/account/:path*", "/admin/:path*", "/cart", "/book/confirm/:path*", "/builder/:path*", "/strategy"]
+        .map((source) => ({ source, headers: noindex })),
+    ];
   },
 };
 

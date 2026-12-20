@@ -3,12 +3,22 @@ import { ArrowRight, BookOpen } from 'lucide-react';
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
 import { cleanBlogText } from '@/lib/blog-text';
+import { siteUrl } from '@/lib/site-url';
 
-export const metadata = {
-  title: 'Blog · Salt World',
+// Each page of the list is its own address; otherwise Google treats page 2
+// onwards as copies of page 1.
+export async function generateMetadata({ searchParams }) {
+  const page = Math.max(1, Number((await searchParams)?.page) || 1);
+  return {
+    ...BLOG_META,
+    title: page > 1 ? `Blog, page ${page}` : 'Blog',
+    alternates: { canonical: siteUrl(page > 1 ? `/journal?page=${page}` : '/journal') },
+  };
+}
+
+const BLOG_META = {
   description:
     'Editorial notes on sleep, stress, longevity, floatation, salt therapy and the science of feeling better — from the Salt World team in Bengaluru.',
-  alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/journal` },
 };
 
 export const dynamic = 'force-dynamic';

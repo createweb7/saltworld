@@ -4,6 +4,7 @@ import { getSupabase } from '@/lib/supabase';
 import { toTherapy } from '@/lib/db-mappers';
 import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
 import GiftPurchaseClient from './GiftPurchaseClient';
+import { siteUrl } from '@/lib/site-url';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }) {
   return {
     title: `Gift ${outcome.title}`,
     description: `Gift the ${outcome.title} experience at Salt World — pick one or several therapies, add a personal note, and send it (or print it) yourself.`,
-    alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/gift/${slug}` },
+    alternates: { canonical: siteUrl(`/gift/${slug}`) },
   };
 }
 

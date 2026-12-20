@@ -2,13 +2,14 @@ import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
 import { toProduct, toProductCategory } from '@/lib/db-mappers';
 import ProductsGrid from './ProductsGrid';
+import { siteUrl } from '@/lib/site-url';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Shop',
   description: 'Himalayan salt lamps, therapeutic bath salts and wellness essentials — the same salts we use in-studio, for home.',
-  alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/products` },
+  alternates: { canonical: siteUrl('/products') },
 };
 
 async function loadCatalog() {

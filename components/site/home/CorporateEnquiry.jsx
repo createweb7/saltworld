@@ -47,12 +47,12 @@ export default function CorporateEnquiry() {
     <form onSubmit={onSubmit} className="space-y-3">
       <div className="text-[11px] uppercase tracking-[0.18em] font-semibold text-muted-foreground">Tell us about your team</div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <input required value={form.name} onChange={set('name')} placeholder="Your name" className={field} />
-        <input required type="email" value={form.email} onChange={set('email')} placeholder="Work email" className={field} />
+        <input required value={form.name} onChange={set('name')} placeholder="Your name" aria-label="Your name" className={field} />
+        <input required type="email" value={form.email} onChange={set('email')} placeholder="Work email" aria-label="Work email" className={field} />
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <input value={form.company} onChange={set('company')} placeholder="Company" className={field} />
-        <select value={form.teamSize} onChange={set('teamSize')} className={field}>
+        <input value={form.company} onChange={set('company')} placeholder="Company" aria-label="Company" className={field} />
+        <select value={form.teamSize} onChange={set('teamSize')} aria-label="Team size" className={field}>
           <option value="">Team size</option>
           <option>1–15</option>
           <option>16–50</option>
@@ -60,7 +60,7 @@ export default function CorporateEnquiry() {
           <option>150+</option>
         </select>
       </div>
-      <textarea value={form.notes} onChange={set('notes')} rows={2} placeholder="Offsite, team day, gifting? (optional)"
+      <textarea value={form.notes} onChange={set('notes')} rows={2} aria-label="Notes about your event" placeholder="Offsite, team day, gifting? (optional)"
         className="w-full px-4 py-3 rounded-2xl border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring resize-none" />
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <button type="submit" disabled={status === 'loading'}

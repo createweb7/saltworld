@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getSupabase } from '@/lib/supabase';
 import { toPage } from '@/lib/db-mappers';
 import { PageRenderer } from '@/components/ss/renderer';
+import { siteUrl } from '@/lib/site-url';
 
 async function fetchPage(slug) {
   const supabase = getSupabase();
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description,
-    alternates: seo.canonical ? { canonical: seo.canonical } : undefined,
+    alternates: { canonical: seo.canonical || siteUrl(`/${slug}`) },
     openGraph: {
       title, description,
       images: seo.ogImage ? [{ url: seo.ogImage }] : undefined,

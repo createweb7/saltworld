@@ -5,6 +5,7 @@ import Reveal from '@/components/site/home/Reveal';
 import OutcomeMotif from '@/components/site/outcome-motif';
 import { OUTCOMES } from '@/lib/outcomes';
 import { OUTCOME_PAGES, EXPERIENCE } from '@/lib/outcome-pages';
+import { siteUrl } from '@/lib/site-url';
 
 // Outcomes index: no photos (home and Experiences carry those). Each outcome
 // is a coloured tile with its own animated line drawing.
@@ -12,7 +13,7 @@ export const metadata = {
   title: 'Outcomes',
   description:
     'Choose what you want to feel: less stress, better sleep, faster recovery, easier breathing, glowing skin and more. Each outcome shows the Salt World experiences that help, with live prices.',
-  alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/outcomes` },
+  alternates: { canonical: siteUrl('/outcomes') },
 };
 
 const WHATSAPP = 'https://wa.me/917687878793';

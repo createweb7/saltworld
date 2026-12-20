@@ -54,6 +54,7 @@ export function useGallaboxWidget() {
 
     const onMessage = (e) => {
       if (e.origin !== URL || e.data?.src !== 'gb.whatsapp.widget' || e.data.fn !== 'ready') return;
+      document.getElementById('gb-waw-iframe')?.setAttribute('title', 'WhatsApp chat with Salt World');
       ready = true;
       setIsReady(true);
     };

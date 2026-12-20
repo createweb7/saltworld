@@ -144,10 +144,10 @@ function Suggestion({ m }) {
               {m.duration && <><span className="hidden sm:inline"> · </span>{m.duration}</>}{m.price && <> · {m.price}</>}
             </span>
           </p>
-          <p className="mt-1 leading-snug">
-            <span className="font-serif text-[21px] tracking-tight">{m.name}</span>
-            <span className="text-[13.5px] text-white/70"> &nbsp;{m.why}</span>
-          </p>
+          <div className="mt-1 leading-snug">
+            <h2 className="inline font-serif text-[21px] tracking-tight">{m.name}</h2>
+            <p className="inline text-[13.5px] text-white/70"> &nbsp;{m.why}</p>
+          </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Link href={m.book} className="h-9 px-4 rounded-full bg-cta text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-cta-hover transition-colors">

@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowRight, Check, ChevronDown, FlaskConical, Quote, Spa
 import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
 import { loadTherapyMeta } from '@/lib/priced-packages';
 import LandingBookingCard from './LandingBookingCard';
+import { siteUrl } from '@/lib/site-url';
 
 // Shared template for the old site's therapy landing pages (salt-therapy,
 // sensory-deprivation-tank, ice-cold-plunge, …), in the /couple-float look.
@@ -11,13 +12,12 @@ import LandingBookingCard from './LandingBookingCard';
 // (/book?therapy=…) with all of that therapy's options.
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
-const BASE = process.env.NEXT_PUBLIC_BASE_URL || '';
 
 export function landingMetadata(page) {
   return {
     title: page.seo.title,
     description: page.seo.description,
-    alternates: { canonical: `${BASE}/${page.slug}` },
+    alternates: { canonical: siteUrl(`/${page.slug}`) },
     openGraph: { title: page.seo.title, description: page.seo.description, images: [page.hero.img] },
   };
 }

@@ -17,6 +17,7 @@ import icePage from '@/lib/landing-pages/ice-cold-plunge';
 import lightPage from '@/lib/landing-pages/red-light-therapy';
 import contrastPage from '@/lib/landing-pages/contrast-therapy';
 import SectionLink from '@/components/site/section-link';
+import { siteUrl } from '@/lib/site-url';
 
 // One page per outcome. The outcome list and therapy mapping come from
 // lib/outcomes.js, page copy from lib/outcome-pages.js, prices live from the
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }) {
   const page = OUTCOME_PAGES[slug];
   if (!o || !page) return { title: 'Not found' };
   const title = `${o.title} in Bengaluru · Salt World`;
-  const url = `${process.env.NEXT_PUBLIC_BASE_URL || ''}/outcomes/${slug}`;
+  const url = siteUrl(`/outcomes/${slug}`);
   return {
     title: { absolute: title },
     description: page.intro,
@@ -101,15 +102,14 @@ export default async function OutcomePage({ params }) {
   const others = OUTCOMES.filter((o) => o.slug !== slug && !related.includes(o));
   const bookHref = page.corporate ? '#enquire' : `/book?outcome=${slug}`;
 
-  const base = process.env.NEXT_PUBLIC_BASE_URL || '';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-          { '@type': 'ListItem', position: 2, name: 'Outcomes', item: `${base}/outcomes` },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: 'Outcomes', item: siteUrl('/outcomes') },
           { '@type': 'ListItem', position: 3, name: outcome.title },
         ],
       },

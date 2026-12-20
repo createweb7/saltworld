@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
 import { cleanBlogHtml, cleanBlogText } from '@/lib/blog-text';
+import { siteUrl } from '@/lib/site-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }) {
   if (!p) return { title: 'Not found · Salt World Blog' };
   const title = `${p.title} · Salt World Blog`;
   const description = cleanBlogText(p.excerpt) || p.title;
-  const url = `${process.env.NEXT_PUBLIC_BASE_URL || ''}/journal/${slug}`;
+  const url = siteUrl(`/journal/${slug}`);
   return {
     title,
     description,

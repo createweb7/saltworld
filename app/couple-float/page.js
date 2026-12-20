@@ -8,6 +8,7 @@ import { getPricingPackage, packagePrice } from '@/lib/pricing-packages';
 import BookingCard from './BookingCard';
 import { ZEROS, WHY, BENEFITS, ADDONS, REVIEWS, REELS, FAQS, POLICY, SEO_SECTIONS } from './content';
 import SectionLink from '@/components/site/section-link';
+import { siteUrl } from '@/lib/site-url';
 
 // Old site's best-selling page, same URL (saltworld.in/couple-float).
 // Prices come from the live therapy catalog via the same function /pricing
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Couple Float Tank in Bengaluru | Float Therapy for Couples | SaltWorld',
   description: "Float together in India's largest float tank at Salt World, HSR Layout, Bengaluru. Private room, zero gravity, add a cake or flowers. A unique anniversary, birthday or Valentine's gift. Book online.",
-  alternates: { canonical: `${process.env.NEXT_PUBLIC_BASE_URL || ''}/couple-float` },
+  alternates: { canonical: siteUrl('/couple-float') },
   openGraph: { images: ['/couple-float/hero-tank.webp'] },
 };
 

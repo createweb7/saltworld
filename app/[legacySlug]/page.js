@@ -10,6 +10,7 @@ import GiftExperienceGrid from '@/components/site/gift-experience-grid';
 import GoogleReviewsSection from '@/components/site/google-reviews-section';
 import TripAdvisorReviewsSection from '@/components/site/tripadvisor-reviews-section';
 import InstagramReels from '@/components/site/instagram-reels';
+import { siteUrl } from '@/lib/site-url';
 
 // Serves CMS pages (app/p/[slug] is the editor-facing path) at the bare
 // root URL instead — e.g. /gifts-for-husband-in-bangalore, not
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description,
-    alternates: { canonical: seo.canonical || `https://saltworld.in/${legacySlug}` },
+    alternates: { canonical: seo.canonical || siteUrl(`/${legacySlug}`) },
     openGraph: {
       title, description,
       images: seo.ogImage ? [{ url: seo.ogImage }] : undefined,

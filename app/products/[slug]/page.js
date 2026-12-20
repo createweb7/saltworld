@@ -5,6 +5,7 @@ import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
 import { toProduct } from '@/lib/db-mappers';
 import AddToCartPanel from './AddToCartPanel';
+import { siteUrl } from '@/lib/site-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }) {
   if (!p) return { title: 'Not found' };
   const title = `${p.name} · Shop`;
   const description = p.shortDescription || p.name;
-  const url = `${process.env.NEXT_PUBLIC_BASE_URL || ''}/products/${slug}`;
+  const url = siteUrl(`/products/${p.slug || slug}`);
   return {
     title, description,
     alternates: { canonical: url },
