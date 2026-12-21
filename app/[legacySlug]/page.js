@@ -13,6 +13,7 @@ import InstagramReels from '@/components/site/instagram-reels';
 import { siteUrl } from '@/lib/site-url';
 import SaltGuidePage, { saltGuideMetadata } from '@/components/site/salt-guide-page';
 import { saltGuidePage } from '@/lib/salt-guide';
+import { withLegacySeo } from '@/lib/legacy-seo';
 
 // Serves CMS pages (app/p/[slug] is the editor-facing path) at the bare
 // root URL instead — e.g. /gifts-for-husband-in-bangalore, not
@@ -33,13 +34,13 @@ export async function generateMetadata({ params }) {
   const { legacySlug } = await params;
   // The old site's salt-therapy pages live in code (lib/salt-guide).
   const guide = saltGuidePage(legacySlug);
-  if (guide) return saltGuideMetadata(guide);
+  if (guide) return withLegacySeo(`/${legacySlug}`, saltGuideMetadata(guide));
   const page = await fetchPage(legacySlug);
   if (!page) return { title: 'Not found' };
   const seo = page.seo || {};
   const title = seo.metaTitle || page.title;
   const description = seo.metaDescription || page.description || '';
-  return {
+  return withLegacySeo(`/${legacySlug}`, {
     title,
     description,
     alternates: { canonical: seo.canonical || siteUrl(`/${legacySlug}`) },
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }) {
       title, description,
       images: seo.ogImage ? [seo.ogImage] : undefined,
     },
-  };
+  });
 }
 
 export default async function RootCmsPage({ params }) {

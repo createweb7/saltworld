@@ -9,14 +9,15 @@ import saunaPage from '@/lib/landing-pages/far-infrared-sauna';
 import icePage from '@/lib/landing-pages/ice-cold-plunge';
 import lightPage from '@/lib/landing-pages/red-light-therapy';
 import contrastPage from '@/lib/landing-pages/contrast-therapy';
+import { withLegacySeo } from '@/lib/legacy-seo';
 
 // Every therapy page's FAQs in one place (old site URL kept). No FAQ structured
 // data here: the therapy pages already carry it for these same questions.
-export const metadata = {
+export const metadata = withLegacySeo('/common-questions', {
   title: 'Common Questions',
   description: 'Answers about the salt cave, float tank, infrared sauna, ice cold plunge, red light and contrast therapy at Salt World, HSR Layout, Bengaluru.',
   alternates: { canonical: siteUrl('/common-questions') },
-};
+});
 
 const GROUPS = [
   { id: 'salt-cave', name: 'Salt cave', href: '/salt-therapy', faqs: saltPage.faqs },

@@ -23,12 +23,18 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await loadPost(slug);
   if (!p) return { title: 'Not found · Salt World Blog' };
-  const title = `${p.title} · Salt World Blog`;
-  const description = cleanBlogText(p.excerpt) || p.title;
+  // Old-site SEO tags (copied over during migration) win, word for word, so
+  // search listings don't change; posts without them fall back to the title.
+  const seo = p.seo || {};
+  const tidy = (v) => String(v || '').replace(/\\r|\\n|\r|\n/g, ' ').replace(/\s+/g, ' ').trim();
+  const title = tidy(seo.title) || `${p.title} · Salt World Blog`;
+  const description = tidy(seo.description) || cleanBlogText(p.excerpt) || p.title;
+  const keywords = tidy(seo.keywords) || undefined;
   const url = siteUrl(`/journal/${slug}`);
   return {
-    title,
+    title: { absolute: title },
     description,
+    keywords,
     alternates: { canonical: url },
     openGraph: {
       title, description, url, type: 'article',

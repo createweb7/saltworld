@@ -4,12 +4,13 @@ import { TopNav, SiteFooter } from '@/components/site/shell';
 import ContactForm from '@/components/site/contact-form';
 import { BUSINESS, MAPS_URL } from '@/lib/business';
 import { siteUrl } from '@/lib/site-url';
+import { withLegacySeo } from '@/lib/legacy-seo';
 
-export const metadata = {
+export const metadata = withLegacySeo('/contact', {
   title: 'Contact',
   description: `Call, WhatsApp or visit Salt World in HSR Layout, Bengaluru. Phone ${BUSINESS.phone}. Open daily, 8 AM to 8 PM.`,
   alternates: { canonical: siteUrl('/contact') },
-};
+});
 
 const WAYS = [
   { icon: MessageCircle, label: 'WhatsApp', value: BUSINESS.phone, note: 'Questions, offers and help with a booking', href: `${BUSINESS.whatsapp}?text=${encodeURIComponent('Hi! I have a question about Salt World.')}`, external: true },

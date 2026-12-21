@@ -4,16 +4,19 @@ import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
 import { cleanBlogText } from '@/lib/blog-text';
 import { siteUrl } from '@/lib/site-url';
+import { withLegacySeo } from '@/lib/legacy-seo';
 
 // Each page of the list is its own address; otherwise Google treats page 2
 // onwards as copies of page 1.
 export async function generateMetadata({ searchParams }) {
   const page = Math.max(1, Number((await searchParams)?.page) || 1);
-  return {
+  const meta = {
     ...BLOG_META,
     title: page > 1 ? `Blog, page ${page}` : 'Blog',
     alternates: { canonical: siteUrl(page > 1 ? `/journal?page=${page}` : '/journal') },
   };
+  // Page 1 carries the old /blog page's tags; later pages keep their own titles.
+  return page > 1 ? meta : withLegacySeo('/journal', meta);
 }
 
 const BLOG_META = {

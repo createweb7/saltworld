@@ -22,17 +22,18 @@ import contrastPage from '@/lib/landing-pages/contrast-therapy';
 import SectionLink from '@/components/site/section-link';
 import { siteUrl } from '@/lib/site-url';
 import { BUSINESS } from '@/lib/business';
+import { withLegacySeo } from '@/lib/legacy-seo';
 
 // Home page. Everything on it is real: photos from the therapy landing pages,
 // prices from the live therapy catalog and package engine,
 // and reviews guests left on Google / TripAdvisor.
 export const revalidate = 300;
 
-export const metadata = {
+export const metadata = withLegacySeo('/', {
   title: { absolute: 'Salt World · Float, Salt Cave, Sauna, Ice Plunge & Red Light in Bengaluru' },
   description: 'Salt World, HSR Layout, Bengaluru: Asia’s largest float tank, a natural salt cave, far infrared sauna, ice cold plunge, red light therapy and hot & cold contrast. Solo or couple. Book online.',
   alternates: { canonical: siteUrl('/') },
-};
+});
 
 const WHATSAPP = 'https://wa.me/917687878793';
 const PHONE = '+91 76878 78793';
