@@ -2733,8 +2733,23 @@ export default function BookingClient({ initialOutcome }) {
                 : 'Choose one or more therapies')}
               {stepId === 'slot' && (slot ? `→ ${new Date(slot.date + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' })} at ${slot.time}` : 'Pick a date and time')}
             </div>
+            {/* Running price beside Continue, so it's seen without scrolling
+                to the summary card. Waits for Solo / Couple when that changes it. */}
+            {(stepId === 'therapy' || stepId === 'slot') && therapies.length > 0 && (
+              <div className="ml-auto text-right leading-tight">
+                {hasSessionModeChoice && !sessionModeTouched ? (
+                  <div className="text-[12px] text-muted-foreground">Pick Solo or Couple<span className="hidden sm:inline"> for the price</span></div>
+                ) : totalRupees > 0 ? (
+                  <>
+                    <div className="font-mono text-[17px] md:text-[18px] font-semibold">₹{totalRupees.toLocaleString('en-IN')}</div>
+                    <div className="text-[11px] text-muted-foreground">total</div>
+                  </>
+                ) : null}
+              </div>
+            )}
             <button onClick={next} disabled={!canNext}
-              className="ml-auto inline-flex items-center gap-2 h-11 px-6 rounded-full bg-cta text-white text-[14px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cta-hover transition-colors">
+              className={cn('inline-flex items-center gap-2 h-11 px-6 rounded-full bg-cta text-white text-[14px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cta-hover transition-colors',
+                (stepId === 'therapy' || stepId === 'slot') && therapies.length > 0 ? 'ml-3' : 'ml-auto')}>
               Continue <ArrowRight className="h-4 w-4" />
             </button>
           </div>
