@@ -39,7 +39,7 @@ export const renderBlock = (b) => {
           <div className="max-w-[760px] mx-auto">
             {p.title && <h2 className="font-serif text-3xl md:text-4xl tracking-tight mb-6">{p.title}</h2>}
             <div
-              className="prose prose-sm max-w-none [&_h2]:font-serif [&_h2]:font-bold [&_h2]:mt-8 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-[15px] [&_h3]:mt-6 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 text-[13px] leading-[1.65] text-foreground/90"
+              className="prose prose-sm max-w-none [&_h2]:font-serif [&_h2]:font-bold [&_h2]:text-[20px] [&_h2]:mt-8 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-[15px] [&_h3]:mt-6 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 text-[13px] leading-[1.65] text-foreground/90"
               dangerouslySetInnerHTML={{ __html: p.html || '' }}
             />
           </div>
