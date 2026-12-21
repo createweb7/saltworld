@@ -273,7 +273,7 @@ function PartyPicker({ options, hasSessionMode, hasFloatOnly, sessionMode, sessi
   );
 }
 
-function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta = {}, isDirectMode = false, sessionMode, setSessionMode, sessionModeTouched, setSessionModeTouched, totalRupees = 0, party = {} }) {
+function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta = {}, isDirectMode = false, sessionMode, setSessionMode, sessionModeTouched, setSessionModeTouched, totalRupees = 0, party = {}, floatDurationMin = 90, setFloatDurationMin = () => {} }) {
   const o = getOutcome(outcome);
   // Prefer DB override (admin-configurable), fall back to static outcome data.
   const therapies = mappingOverride?.length ? mappingOverride : (o?.protocol?.therapies || []);
@@ -290,7 +290,8 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
   const contrast = isContrastPair(values);
 
   // Resolve the true duration for a therapy: static override > DB meta > outcome-level fallback.
-  const durationFor = (t) => t.durationMin || therapyMeta[t.slug]?.durationMin || baseDuration;
+  const durationFor = (t) => (String(t.slug).includes('float') && floatDurationMin ? Number(floatDurationMin)
+    : t.durationMin || therapyMeta[t.slug]?.durationMin || baseDuration);
   // Resolve price: DB `defaultPrice` (source of truth in admin Services) →
   // outcome-level rate × role-multiplier fallback.
   const priceFor = (t) => {
@@ -347,6 +348,7 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
                 <div className="text-[10.5px] uppercase tracking-[0.16em] text-brand font-semibold">Your therapy</div>
                 <div className="mt-1.5 font-serif text-[28px] md:text-[32px] leading-tight text-foreground">{primary.label}</div>
                 <div className="mt-1 text-[13px] text-muted-foreground">{durationFor(primary)} min &middot; single session</div>
+                {String(primary.slug).includes('float') && <FloatDurationPicker value={floatDurationMin} onChange={setFloatDurationMin} />}
               </div>
               <Link href="/book" className="text-[12.5px] font-medium text-brand hover:underline">
                 Change therapy &rarr;
@@ -384,6 +386,8 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
             </div>
           </div>
         )}
+
+        {hasFloat && !String(primary?.slug).includes('float') && <FloatDurationPicker value={floatDurationMin} onChange={setFloatDurationMin} boxed />}
 
         {/* Session-mode (solo/couple) toggle — same requirement as the
             outcome flow: Float/Sauna/Red Light/Cold Plunge are priced off a
@@ -463,6 +467,8 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
         })}
       </div>
 
+      {hasFloat && <FloatDurationPicker value={floatDurationMin} onChange={setFloatDurationMin} boxed />}
+
       {/* Session-mode (solo/couple) toggle — any selected therapy priced off
           a durationOptions matrix (Float, Sauna, Red Light, Cold Plunge).
           Decided here, before date & time, since it also affects which
@@ -487,6 +493,28 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
       </div>
     </div>
   );
+}
+
+// Float length, chosen on the Therapy step right under the Float card.
+// 90 min is the default (the business prefers it); 60 stays one tap away.
+function FloatDurationPicker({ value, onChange, boxed = false }) {
+  const inner = (
+    <>
+      <div className="text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground font-semibold mb-2">Float duration</div>
+      <div className="inline-flex rounded-full border border-border p-0.5 bg-card">
+        {[90, 60].map((m) => (
+          <button key={m} type="button" onClick={() => onChange(m)}
+            className={cn('h-9 px-4 text-[12.5px] font-medium rounded-full transition-all',
+              Number(value) === m ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
+            {m} min{m === 90 ? ' · recommended' : ''}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+  return boxed
+    ? <div className="mt-6 rounded-2xl border border-border bg-card p-5">{inner}</div>
+    : <div className="mt-4">{inner}</div>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -788,24 +816,8 @@ function StepSlot({ isDirectMode = false, therapies, therapyMeta, value, onChang
           see StepTherapy — since it also affects which rooms this step
           searches. sessionMode is still read below to filter results. */}
 
-      {/* Float duration toggle — only if float-therapy is in the journey */}
-      {hasFloat && (
-        <div className="mt-4">
-          <div className="text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground font-semibold mb-2">Float duration</div>
-          <div className="inline-flex rounded-full border border-border p-0.5 bg-card">
-            <button type="button" onClick={() => { setFloatDurationMin(60); onChange(null); }}
-              className={cn('h-9 px-4 text-[12.5px] font-medium rounded-full transition-all',
-                floatDurationMin === 60 ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
-              60 min
-            </button>
-            <button type="button" onClick={() => { setFloatDurationMin(90); onChange(null); }}
-              className={cn('h-9 px-4 text-[12.5px] font-medium rounded-full transition-all',
-                floatDurationMin === 90 ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
-              90 min
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Float duration (60 / 90) is chosen on the Therapy step — see
+          FloatDurationPicker in StepTherapy. */}
 
       {/* Hot & Cold Contrast: Sauna + Cold Plunge in the booking — choose how
           they run before any times are shown (they change what's bookable). */}
@@ -1972,7 +1984,7 @@ export default function BookingClient({ initialOutcome }) {
     lastTherapiesRef.current = key;
     if (outcome !== 'couple-activities') setSessionModeTouched(false);
   }, [therapies]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [floatDurationMin, setFloatDurationMin] = useState(usePkg && pkg.floatMin ? pkg.floatMin : initialResolvedOutcome === 'couple-activities' ? 90 : 60); // float-therapy: 60 | 90
+  const [floatDurationMin, setFloatDurationMin] = useState(usePkg && pkg.floatMin ? pkg.floatMin : 90); // float-therapy: 60 | 90, 90 by default
   const [guests, setGuests] = useState(1); // adult headcount for shared-capacity therapies (e.g. Salt Cave)
   const [children, setChildren] = useState(0); // charged children joining, max 3, 1 free accompanying adult each
   // Session type beyond Solo/Couple: 'group' (3+ people, one therapy on its
@@ -2637,9 +2649,10 @@ export default function BookingClient({ initialOutcome }) {
       <BookingHeader stepIdx={stepIdx} onBack={back} steps={steps} />
 
       <main className="max-w-[1200px] mx-auto px-4 md:px-8 pt-10 md:pt-14 pb-28 md:pb-16">
-        {stepId === 'outcome' && <StepOutcome value={outcome} onChange={(v) => { setOutcome(v); setTherapies([]); setOutcomeMap(null); const couple = v === 'couple-activities'; setSessionMode(couple ? 'couple' : 'single'); setPartyType(couple ? 'couple' : 'solo'); setFloatDurationMin(couple ? 90 : 60); }} />}
+        {stepId === 'outcome' && <StepOutcome value={outcome} onChange={(v) => { setOutcome(v); setTherapies([]); setOutcomeMap(null); const couple = v === 'couple-activities'; setSessionMode(couple ? 'couple' : 'single'); setPartyType(couple ? 'couple' : 'solo'); setFloatDurationMin(90); }} />}
         {stepId === 'therapy' && <StepTherapy outcome={outcome} values={therapies} onChange={setTherapies} mappingOverride={outcomeMap?.therapies} therapyMeta={therapyMeta} isDirectMode={isDirectTherapyMode}
           sessionMode={sessionMode} setSessionMode={setSessionMode} sessionModeTouched={sessionModeTouched} setSessionModeTouched={setSessionModeTouched} party={party}
+          floatDurationMin={floatDurationMin} setFloatDurationMin={(m) => { setFloatDurationMin(m); setSlot(null); }}
           totalRupees={totalRupees} />}
         {stepId === 'slot'    && <StepSlot isDirectMode={isDirectTherapyMode} therapies={bookTherapies} contrast={isContrast} contrastOption={contrastOption}
           setContrastOption={(v) => { setContrastOption(v); setSlot(null); }} therapyMeta={therapyMeta} value={slot} onChange={setSlot} sessionMode={sessionMode}
