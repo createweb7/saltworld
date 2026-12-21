@@ -49,6 +49,11 @@ const nextConfig = {
       ...OLD_SITE_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },
+  // Old press-clipping PDFs (saltworld.in/uploads/media/…) now live in
+  // public/press/files, since public/uploads/ is git-ignored.
+  async rewrites() {
+    return [{ source: '/uploads/media/:file*', destination: '/press/files/:file*' }];
+  },
   async headers() {
     const baseHeaders = [
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
