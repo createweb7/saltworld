@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Gift as GiftIcon } from 'lucide-react';
-import { OUTCOMES } from '@/lib/outcomes';
+import { GIFTABLE_OUTCOMES, giftFromPrice } from '@/lib/outcomes';
 import { formatINR } from '@/lib/gift-designs';
 import GiftCardPreview from '@/components/site/gift-card-preview';
 
@@ -8,9 +8,6 @@ import GiftCardPreview from '@/components/site/gift-card-preview';
 // Pulls straight from the same OUTCOMES pricing data the main /gifts page uses,
 // so the packages and prices shown here can never drift from what's actually
 // bookable — no pricing is hardcoded into page copy anywhere.
-const GIFTABLE_OUTCOMES = OUTCOMES.filter((o) =>
-  [o.pricing?.single, o.pricing?.pack, o.pricing?.membership].some((t) => t && Number(String(t.price).replace(/[^\d]/g, '')) > 0)
-);
 
 export default function GiftExperienceGrid({ title = 'Gift a specific experience', subtitle = 'Pick an outcome and gift that full journey — the recipient books their own date and time.' }) {
   return (
@@ -27,10 +24,7 @@ export default function GiftExperienceGrid({ title = 'Gift a specific experience
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {GIFTABLE_OUTCOMES.map((o) => {
                 const Icon = o.icon;
-                const fromPrice = [o.pricing?.single, o.pricing?.pack, o.pricing?.membership]
-                  .map((t) => Number(String(t?.price || '').replace(/[^\d]/g, '')))
-                  .filter((n) => n > 0)
-                  .sort((a, b) => a - b)[0];
+                const fromPrice = giftFromPrice(o);
                 return (
                   <Link key={o.slug} href={`/gift/${o.slug}`} className="group rounded-2xl border border-border bg-card p-5 hover:border-foreground/30 transition-colors">
                     <div className="h-10 w-10 rounded-full bg-brand/10 text-brand inline-flex items-center justify-center">

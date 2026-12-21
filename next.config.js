@@ -18,6 +18,8 @@ const OLD_SITE_REDIRECTS = [
   ['/anti-pollution-mask', '/products'],
   // Page built but hidden for now (lib/salt-guide/guides.js, hidden: true).
   ['/open-salt-cave-salt-therapy-business', '/contact'],
+  // Team packages are sold by enquiry, not as gift cards (lib/outcomes.js isGiftable).
+  ['/gift/corporate-wellness', '/outcomes/corporate-wellness'],
   // Links used earlier on this site.
   ['/for-teams', '/outcomes/corporate-wellness'],
   ['/legal/terms', '/terms-and-conditions'],
@@ -26,7 +28,7 @@ const OLD_SITE_REDIRECTS = [
 ];
 
 // Redirects for pages that will come back: temporary, so search engines keep the old address.
-const TEMPORARY = new Set(['/open-salt-cave-salt-therapy-business']);
+const TEMPORARY = new Set(['/open-salt-cave-salt-therapy-business', '/gift/corporate-wellness']);
 
 const nextConfig = {
   output: 'standalone',

@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
-import { getOutcome } from '@/lib/outcomes';
+import { notFound, redirect } from 'next/navigation';
+import { getOutcome, isGiftable } from '@/lib/outcomes';
 import { getSupabase } from '@/lib/supabase';
 import { toTherapy } from '@/lib/db-mappers';
 import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
@@ -21,6 +21,8 @@ export default async function GiftExperiencePage({ params }) {
   const { slug } = await params;
   const outcome = getOutcome(slug);
   if (!outcome) notFound();
+  // Team packages are sold by enquiry, not as gift cards.
+  if (!isGiftable(outcome)) redirect(`/outcomes/${slug}`);
 
   const therapies = outcome.protocol?.therapies || [];
   const supabase = getSupabase();

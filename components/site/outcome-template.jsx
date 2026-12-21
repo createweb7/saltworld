@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/components/ss/utils';
 import { TopNav, SiteFooter, StickyBookingBar, useRise } from './shell';
-import { getOutcome, getRelated } from '@/lib/outcomes';
+import { getOutcome, getRelated, isGiftable } from '@/lib/outcomes';
 
 function Hero({ outcome }) {
   return (
@@ -177,9 +177,11 @@ function Pricing({ outcome }) {
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Choose your rhythm</div>
             <h2 className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">Simple, transparent pricing.</h2>
           </div>
-          <Link href={`/gift/${outcome.slug}`} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors">
-            <Gift className="h-3.5 w-3.5" /> Gift this experience instead
-          </Link>
+          {isGiftable(outcome) && (
+            <Link href={`/gift/${outcome.slug}`} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors">
+              <Gift className="h-3.5 w-3.5" /> Gift this experience instead
+            </Link>
+          )}
         </div>
         <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-4">
           {tiles.map((t, i) => (

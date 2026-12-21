@@ -9,7 +9,7 @@ import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
 import GiftCardPreview from '@/components/site/gift-card-preview';
 import OccasionPicker from '@/components/site/occasion-picker';
 import { GIFT_DESIGNS, DENOMINATIONS, MIN_GIFT_AMOUNT, formatINR } from '@/lib/gift-designs';
-import { OUTCOMES } from '@/lib/outcomes';
+import { GIFTABLE_OUTCOMES, giftFromPrice } from '@/lib/outcomes';
 import { cn } from '@/components/ss/utils';
 
 function loadRazorpayScript() {
@@ -30,9 +30,6 @@ function loadRazorpayScript() {
   });
 }
 
-const GIFTABLE_OUTCOMES = OUTCOMES.filter((o) =>
-  [o.pricing?.single, o.pricing?.pack, o.pricing?.membership].some((t) => t && Number(String(t.price).replace(/[^\d]/g, '')) > 0)
-);
 
 export default function GiftsPage() {
   const router = useRouter();
@@ -186,10 +183,7 @@ export default function GiftsPage() {
             <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {GIFTABLE_OUTCOMES.map((o) => {
                 const Icon = o.icon;
-                const fromPrice = [o.pricing?.single, o.pricing?.pack, o.pricing?.membership]
-                  .map((t) => Number(String(t?.price || '').replace(/[^\d]/g, '')))
-                  .filter((n) => n > 0)
-                  .sort((a, b) => a - b)[0];
+                const fromPrice = giftFromPrice(o);
                 return (
                   <Link key={o.slug} href={`/gift/${o.slug}`} className="group rounded-2xl border border-border bg-card p-5 hover:border-foreground/30 transition-colors">
                     <div className="h-10 w-10 rounded-full bg-brand/10 text-brand inline-flex items-center justify-center">

@@ -1,5 +1,5 @@
 import { getSupabase } from '@/lib/supabase';
-import { OUTCOMES } from '@/lib/outcomes';
+import { OUTCOMES, GIFTABLE_OUTCOMES } from '@/lib/outcomes';
 import { siteUrl } from '@/lib/site-url';
 import { SALT_GUIDE_PAGES } from '@/lib/salt-guide';
 
@@ -39,7 +39,7 @@ export default async function sitemap() {
     ...STATIC_PATHS.map((p) => entry(p)),
     ...SALT_GUIDE_PAGES.map((p) => entry(`/${p.slug}`)),
     ...OUTCOMES.map((o) => entry(`/outcomes/${o.slug}`)),
-    ...OUTCOMES.map((o) => entry(`/gift/${o.slug}`)),
+    ...GIFTABLE_OUTCOMES.map((o) => entry(`/gift/${o.slug}`)),
     // "-2-2-2" slugs are leftover copies made in the page editor.
     ...pages.filter((p) => !/(-2){2,}$/.test(p.slug)).map((p) => entry(`/${p.slug}`, p.updated_at)),
     ...products.map((p) => entry(`/products/${p.slug || p.id}`, p.updated_at)),
