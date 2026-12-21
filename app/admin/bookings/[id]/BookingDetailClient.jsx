@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, LogIn, Play, Square, XCircle, UserX, Loader2, Users, Calendar, PauseCircle, Wallet, CalendarPlus, X } from 'lucide-react';
+import { ArrowLeft, Check, LogIn, Play, Square, XCircle, UserX, Loader2, Users, Calendar, PauseCircle, Wallet, CalendarPlus, X, Sparkles, Copy } from 'lucide-react';
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { cn } from '@/components/ss/utils';
 import RescheduleDialog from '@/components/booking/RescheduleDialog';
@@ -106,6 +106,7 @@ export default function BookingDetailClient({ user, id }) {
             </div>
 
             <SessionsList booking={b} />
+            {['checked_in', 'in_session', 'completed'].includes(b.status) && <ComboUpgradeAdmin booking={b} onChanged={refresh} />}
             {(b.heldSessions || []).length > 0 && <HeldSessions booking={b} onChanged={refresh} />}
 
             {!['cancelled', 'completed', 'no_show'].includes(b.status) && b.sessionMode !== 'couple' && (
@@ -209,6 +210,101 @@ function ConvertToCoupleAdmin({ booking, onConverted }) {
         {paying ? 'Processing…' : `Collect +₹${quote.diffInr.toLocaleString('en-IN')} & convert`}
       </button>
       <div className="mt-1.5 text-[11px] text-muted-foreground">Opens Razorpay Checkout for the price difference — same date & time.</div>
+    </div>
+  );
+}
+
+// Post-session combo upgrade at the counter (lib/combo-upgrade.js). Shown
+// once the guest has checked in; open for 24 hours after the session.
+const COMBO_NAMES = { 'salt-therapy': 'Salt Cave', 'float-therapy': 'Float', 'infrared-sauna': 'Infrared Sauna', 'cold-plunge': 'Ice Cold Plunge', 'red-light-therapy': 'Red Light' };
+const comboLabel = (o) => o.slugs.map((sl) => (sl === 'float-therapy' && o.floatDurationMin ? `Float ${o.floatDurationMin}` : COMBO_NAMES[sl] || sl)).join(' + ');
+const fmtWhen = (iso) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+
+function ComboUpgradeAdmin({ booking: b, onChanged }) {
+  const [data, setData] = useState(null);
+  const [key, setKey] = useState(null);
+  const [method, setMethod] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => fetch(`/api/admin/bookings/${b.id}/combo-upgrade`).then((r) => (r.ok ? r.json() : null)).then(setData).catch(() => setData(null));
+  useEffect(() => { load(); }, [b.id, b.status, b.updatedAt]);
+
+  if (!data) return null;
+  if (data.upgrade) {
+    const u = data.upgrade;
+    return (
+      <div className="mt-6 rounded-lg border border-border px-4 py-3 text-[13px]">
+        <div className="text-[11.5px] uppercase tracking-[0.14em] text-muted-foreground font-semibold mb-1">Combo upgrade</div>
+        Upgraded to <b>{comboLabel(u)}</b> on {fmtWhen(u.at)} · {inr(u.payInr)} paid {u.provider === 'razorpay' ? 'online by the guest' : `by ${u.method?.toUpperCase()}`}.
+        <span className="block text-[11.5px] text-muted-foreground mt-0.5">The added therapies are under Held sessions below: tick them and Rebook to give them a time.</span>
+      </div>
+    );
+  }
+  if (!data.eligible || !data.options?.length) return null;
+  const opt = data.options.find((o) => o.key === key);
+  const payAtVisit = b.payment === 'at-visit';
+
+  const confirm = async () => {
+    if (!opt || !method) return;
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/admin/bookings/${b.id}/combo-upgrade`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: opt.key, method }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'failed');
+      toast.success(`Upgraded to ${comboLabel(opt)}. Rebook the added therapies below.`);
+      setKey(null); setMethod(null);
+      onChanged();
+    } catch (e) {
+      toast.error(e.message === 'window_closed' ? 'The 24-hour upgrade window has closed.' : 'Could not upgrade this booking.');
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="mt-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+        <div className="text-[11.5px] uppercase tracking-[0.14em] text-muted-foreground font-semibold inline-flex items-center gap-1.5">
+          <Sparkles className="h-3.5 w-3.5" /> Upgrade to combo
+        </div>
+        <div className="text-[11.5px] text-muted-foreground">
+          Open until {fmtWhen(data.window.deadline)}
+          {data.offerSentAt && <> · WhatsApp offer sent {fmtWhen(data.offerSentAt)}</>}
+          <button onClick={() => navigator.clipboard.writeText(data.link).then(() => toast.success('Guest link copied'))}
+            className="ml-2 inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"><Copy className="h-3 w-3" /> Copy guest link</button>
+        </div>
+      </div>
+      <div className="rounded-lg border border-border divide-y divide-border max-h-[320px] overflow-auto">
+        {data.options.map((o) => (
+          <label key={o.key} className={cn('flex items-center gap-3 px-4 py-2.5 text-[13px] cursor-pointer', key === o.key && 'bg-muted')}>
+            <input type="radio" name="combo" checked={key === o.key} onChange={() => setKey(o.key)} className="h-4 w-4" />
+            <span className="flex-1 min-w-0">
+              <span className="font-medium">{comboLabel(o)}</span>
+              <span className="block text-[11px] text-muted-foreground">
+                Combo {inr(o.comboPriceInr)} − already {inr(o.paidInr)}{o.separateInr ? ` · adds ${inr(o.separateInr)} of therapies` : ''}
+              </span>
+            </span>
+            <span className="font-mono text-[13px] font-semibold">+{inr(o.payInr)}</span>
+          </label>
+        ))}
+      </div>
+      {opt && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-[12.5px]">Collect <b>{inr(opt.payInr)}</b> by</span>
+          {['cash', 'card', 'upi'].map((m) => (
+            <button key={m} onClick={() => setMethod(m)}
+              className={cn('h-8 px-3 rounded-md border text-[12.5px] font-medium', method === m ? 'border-foreground bg-foreground text-background' : 'border-border hover:bg-muted')}>
+              {m.toUpperCase()}
+            </button>
+          ))}
+          <button onClick={confirm} disabled={!method || busy}
+            className="h-8 px-3 rounded-md bg-brand text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-40">
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Paid, upgrade
+          </button>
+        </div>
+      )}
+      {payAtVisit && (
+        <div className="mt-2 text-[11.5px] text-muted-foreground">This booking is pay at visit: if the guest hasn't paid its {inr(b.total)} yet, collect that too.</div>
+      )}
     </div>
   );
 }

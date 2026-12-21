@@ -1412,6 +1412,98 @@ async function handle(req, method, segs) {
     }
   }
 
+  // ------- Post-session combo upgrade, guest side (lib/combo-upgrade.js) -------
+  // Reached from the private link in the WhatsApp offer — the signed token
+  // stands in for a login (many bookings have no customer account).
+  //   GET  /api/combo-upgrade/:token          -> booking summary, options, held sessions
+  //   POST /api/combo-upgrade/:token/order    { key } -> Razorpay order
+  //   POST /api/combo-upgrade/:token/verify   { key, razorpay_order_id, razorpay_payment_id, razorpay_signature }
+  //   POST /api/combo-upgrade/:token/rebook   { sessionIds, startAt | slotDate+slotTime, plan? }
+  if (segs[0] === 'combo-upgrade' && segs[1]) {
+    const cu = await import('@/lib/combo-upgrade');
+    const bid = cu.bookingIdFromToken(segs[1]);
+    if (!bid) return NextResponse.json({ error: 'invalid_link' }, { status: 404 });
+    const supabase = getSupabase();
+
+    if (segs.length === 2 && method === 'GET') {
+      const q = await cu.quoteComboUpgrade(supabase, bid);
+      if (!q.ok) return NextResponse.json({ error: 'invalid_link' }, { status: 404 });
+      const b = q.booking;
+      return NextResponse.json({
+        firstName: String(b.contact?.name || '').trim().split(/\s+/)[0] || '',
+        ref: b.ref, sessionMode: b.sessionMode === 'couple' ? 'couple' : 'single', guests: b.guests, children: b.children || 0,
+        startAt: b.startAt, therapies: (b.therapies || []).map((t) => ({ slug: t.slug, label: t.label, durationMin: t.durationMin || null })),
+        eligible: !q.blocker, reason: q.blocker, options: q.options, window: q.window,
+        upgrade: b.comboUpgrade ? { slugs: b.comboUpgrade.slugs, payInr: b.comboUpgrade.payInr, at: b.comboUpgrade.at } : null,
+        heldSessions: (b.heldSessions || []).filter((h) => h.fromComboUpgrade)
+          .map((h) => ({ id: h.id, slug: h.slug, label: h.label, durationMin: h.durationMin, status: h.status, expiresAt: h.expiresAt, rebookedRef: h.rebookedRef || null })),
+      });
+    }
+
+    if (segs[2] === 'order' && method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      const q = await cu.quoteComboUpgrade(supabase, bid);
+      if (!q.ok || q.blocker) return NextResponse.json({ error: q.blocker || q.error }, { status: 400 });
+      const opt = q.options.find((o) => o.key === body.key);
+      if (!opt) return NextResponse.json({ error: 'option_not_available' }, { status: 400 });
+      const { createOrder, razorpayIsConfigured, getPublicKeyId } = await import('@/lib/razorpay');
+      if (!(await razorpayIsConfigured())) return NextResponse.json({ error: 'razorpay_not_configured' }, { status: 503 });
+      let order;
+      try {
+        order = await createOrder({ amountPaise: opt.payInr * 100, currency: 'INR', receipt: `${q.booking.ref}-combo`.slice(0, 24),
+          notes: { bookingId: bid, kind: 'combo_upgrade', key: opt.key } });
+      } catch (e) {
+        return NextResponse.json({ error: 'razorpay_error', details: String(e?.message || e) }, { status: 502 });
+      }
+      await supabase.from('booking_payments').insert({
+        id: randomUUID(), booking_id: bid, provider: 'razorpay', provider_order_id: order.id, amount: order.amount,
+        status: 'created', created_at: new Date().toISOString(), raw: { kind: 'combo_upgrade', key: opt.key, payInr: opt.payInr, currency: order.currency },
+      });
+      return NextResponse.json({ order: { id: order.id, amount: order.amount, currency: order.currency }, keyId: await getPublicKeyId(), payInr: opt.payInr,
+        prefill: { name: q.booking.contact?.name || '', email: q.booking.contact?.email || '', contact: q.booking.contact?.phone || '' } });
+    }
+
+    if (segs[2] === 'verify' && method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body;
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) return NextResponse.json({ error: 'missing_fields' }, { status: 400 });
+      const { data: rec } = await supabase.from('booking_payments').select('*').eq('booking_id', bid).eq('provider_order_id', razorpay_order_id).maybeSingle();
+      if (!rec || rec.raw?.kind !== 'combo_upgrade') return NextResponse.json({ error: 'payment_record_not_found' }, { status: 400 });
+      if (rec.status === 'verified') return NextResponse.json({ ok: true, alreadyApplied: true });
+      const nowIso = new Date().toISOString();
+      const { verifySignature } = await import('@/lib/razorpay');
+      if (!(await verifySignature({ orderId: razorpay_order_id, paymentId: razorpay_payment_id, signature: razorpay_signature }))) {
+        await supabase.from('booking_payments').update({ status: 'signature_failed', provider_payment_id: razorpay_payment_id, updated_at: nowIso }).eq('id', rec.id);
+        return NextResponse.json({ error: 'signature_mismatch' }, { status: 400 });
+      }
+      const r = await cu.applyComboUpgrade(supabase, { bookingId: bid, key: rec.raw.key, method: 'online', provider: 'razorpay', paymentId: razorpay_payment_id, by: 'customer' });
+      if (!r.ok) {
+        // Paid but can't apply (e.g. reception upgraded it meanwhile) — kept
+        // for reception to sort out; the payment is on file.
+        await supabase.from('booking_payments').update({ status: 'paid_unapplied', provider_payment_id: razorpay_payment_id, updated_at: nowIso,
+          raw: { ...rec.raw, failReason: r.error } }).eq('id', rec.id);
+        return NextResponse.json({ error: 'upgrade_failed_after_payment', reason: r.error }, { status: 409 });
+      }
+      await supabase.from('booking_payments').update({ status: 'verified', provider_payment_id: razorpay_payment_id, updated_at: nowIso }).eq('id', rec.id);
+      return NextResponse.json({ ok: true });
+    }
+
+    if (segs[2] === 'rebook' && method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      const { data: row } = await supabase.from('bookings').select('*').eq('id', bid).maybeSingle();
+      if (!row) return NextResponse.json({ error: 'invalid_link' }, { status: 404 });
+      // Guests can only book the sessions their combo upgrade added.
+      const mine = new Set((row.data?.heldSessions || []).filter((h) => h.fromComboUpgrade).map((h) => h.id));
+      const ids = Array.isArray(body.sessionIds) ? body.sessionIds : [];
+      if (!ids.length || ids.some((x) => !mine.has(x))) return NextResponse.json({ error: 'invalid_sessions' }, { status: 400 });
+      const { rebookHeldSessions } = await import('@/lib/held-rebook');
+      const r = await rebookHeldSessions({ supabase, row, sessionIds: ids, body, createdBy: 'customer', background });
+      if (!r.ok) return NextResponse.json({ error: r.code, ...(r.extra || {}) }, { status: r.status });
+      return NextResponse.json({ ok: true, rebooked: { ref: r.rebooked.ref, slotDate: r.rebooked.slotDate, slotTime: r.rebooked.slotTime } });
+    }
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  }
+
   // ------- Public booking rules (used by customer portal to decide affordance) -------
   if (segs[0] === 'booking-rules' && method === 'GET') {
     const { loadBookingRules } = await import('@/lib/booking-rules');

@@ -5,7 +5,7 @@ import { siteUrl } from '@/lib/site-url';
 // Google has to be able to open a page to see that it must not index it.
 export default function robots() {
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/api/admin'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/api/admin', '/upgrade/'] },
     sitemap: siteUrl('/sitemap.xml'),
   };
 }
