@@ -220,6 +220,31 @@ export default async function TherapyLanding({ page }) {
         </section>
       )}
 
+      {/* Guide pages */}
+      {page.guides?.items?.length > 0 && (
+        <section className="py-14 md:py-20 bg-card border-y border-border">
+          <div className="max-w-[1180px] mx-auto px-5 md:px-8">
+            <Eyebrow>{page.guides.eyebrow || 'Salt therapy guide'}</Eyebrow>
+            <H2>{page.guides.h}</H2>
+            <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+              {page.guides.items.map((g) => (
+                <Link key={g.href} href={g.href} className="group rounded-2xl border border-border bg-background overflow-hidden flex flex-col hover:border-foreground/30 transition-colors">
+                  <div className="aspect-[4/3] overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={g.img} alt={g.alt} loading="lazy" className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-500" />
+                  </div>
+                  <div className="p-4 md:p-5 flex-1 flex flex-col">
+                    <div className="font-serif text-[18px] md:text-[21px] leading-tight tracking-tight">{g.title}</div>
+                    <p className="mt-1.5 text-[12.5px] md:text-[13.5px] leading-5 md:leading-6 text-muted-foreground flex-1">{g.body}</p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold">Read <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" /></span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Videos */}
       {page.videos?.length > 0 && (
         <section className="py-14 md:py-20 bg-[#0b1a1f] text-white">

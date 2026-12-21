@@ -38,7 +38,7 @@ ${link('Couple float', '/couple-float', 'Float therapy for two in a shared tank.
 
 ## Salt therapy guide
 
-${GUIDES.filter((g) => g.group === 'guide').map((g) => link(g.name, `/${g.slug}`, g.seo.description)).join('\n')}
+${GUIDES.filter((g) => g.group === 'guide' && !g.hidden).map((g) => link(g.name, `/${g.slug}`, g.seo.description)).join('\n')}
 
 ## Salt therapy and common conditions
 
@@ -60,7 +60,6 @@ ${OUTCOMES.map((o) => link(o.title, `/outcomes/${o.slug}`)).join('\n')}
 
 ${link('Common questions', '/common-questions')}
 ${link('Salt World in the media', '/media', 'Press coverage.')}
-${link('Open a salt room', '/open-salt-cave-salt-therapy-business', 'Turnkey salt rooms for businesses and homes.')}
 ${link('Contact', '/contact')}
 ${link('Shop', '/products', 'Himalayan salt lamps, pink salt and bath salts.')}
 ${link('Blog', '/journal', 'Articles on salt therapy, floating, breathing and sleep.')}

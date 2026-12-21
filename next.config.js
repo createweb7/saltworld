@@ -16,12 +16,17 @@ const OLD_SITE_REDIRECTS = [
   // Already 404 on the old site.
   ['/himalayan-rock-salt', '/products'],
   ['/anti-pollution-mask', '/products'],
+  // Page built but hidden for now (lib/salt-guide/guides.js, hidden: true).
+  ['/open-salt-cave-salt-therapy-business', '/contact'],
   // Links used earlier on this site.
   ['/for-teams', '/outcomes/corporate-wellness'],
   ['/legal/terms', '/terms-and-conditions'],
   ['/legal/privacy', '/privacy-policy'],
   ['/legal/refunds', '/refund-policy'],
 ];
+
+// Redirects for pages that will come back: temporary, so search engines keep the old address.
+const TEMPORARY = new Set(['/open-salt-cave-salt-therapy-business']);
 
 const nextConfig = {
   output: 'standalone',
@@ -46,7 +51,7 @@ const nextConfig = {
       // Old site's standalone gift-card purchase page — the new /gifts
       // page covers the same job (buy a gift card) plus more.
       { source: '/giftcards', destination: '/gifts', permanent: true },
-      ...OLD_SITE_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: true })),
+      ...OLD_SITE_REDIRECTS.map(([source, destination]) => ({ source, destination, permanent: !TEMPORARY.has(source) })),
     ];
   },
   // Old press-clipping PDFs (saltworld.in/uploads/media/…) now live in

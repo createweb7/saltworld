@@ -384,7 +384,7 @@ export function SiteFooter() {
         {[
           { h: 'Outcomes', l: [['Stress Relief','/outcomes/stress-relief'],['Sleep & Clarity','/outcomes/sleep-mental-clarity'],['Performance & Recovery','/outcomes/muscle-recovery'],['Couple Activities','/outcomes/couple-activities'],['Skin & Glow','/outcomes/skin-rejuvenation']] },
           { h: 'Experiences', l: [...EXPERIENCE_MENU.map((e) => [e.name, e.href]), ['Couple Float','/couple-float']] },
-          { h: 'Company', l: [['Memberships','/memberships'],['Pricing','/pricing'],['Blog','/journal'],['Shop','/products'],['Gifts','/gifts'],['For teams','/outcomes/corporate-wellness'],['Common questions','/common-questions'],['In the media','/media'],['Open a salt room','/open-salt-cave-salt-therapy-business'],['Contact','/contact']] },
+          { h: 'Company', l: [['Memberships','/memberships'],['Pricing','/pricing'],['Blog','/journal'],['Shop','/products'],['Gifts','/gifts'],['For teams','/outcomes/corporate-wellness'],['Common questions','/common-questions'],['In the media','/media'],['Contact','/contact']] },
         ].map((col) => (
           <div key={col.h} className="md:col-span-2">
             <div className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold">{col.h}</div>
