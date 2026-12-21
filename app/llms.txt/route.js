@@ -7,6 +7,8 @@ import saunaPage from '@/lib/landing-pages/far-infrared-sauna';
 import icePage from '@/lib/landing-pages/ice-cold-plunge';
 import lightPage from '@/lib/landing-pages/red-light-therapy';
 import contrastPage from '@/lib/landing-pages/contrast-therapy';
+import { CONDITIONS } from '@/lib/salt-guide/conditions';
+import { GUIDES } from '@/lib/salt-guide/guides';
 
 // Plain summary of the site for AI assistants (https://llmstxt.org).
 // Prices are left to the pricing page so this can't go out of date.
@@ -34,6 +36,16 @@ export function GET() {
 ${THERAPIES.map(([name, page]) => link(name, `/${page.slug}`, page.seo.description)).join('\n')}
 ${link('Couple float', '/couple-float', 'Float therapy for two in a shared tank.')}
 
+## Salt therapy guide
+
+${GUIDES.filter((g) => g.group === 'guide').map((g) => link(g.name, `/${g.slug}`, g.seo.description)).join('\n')}
+
+## Salt therapy and common conditions
+
+Salt therapy is offered as a complementary wellness session, alongside medical care, not instead of it.
+
+${CONDITIONS.map((c) => link(c.name, `/${c.slug}`)).join('\n')}
+
 ## Book and prices
 
 ${link('Pricing', '/pricing', 'Current prices for single therapies and combination packages, solo and couple.')}
@@ -47,6 +59,8 @@ ${OUTCOMES.map((o) => link(o.title, `/outcomes/${o.slug}`)).join('\n')}
 ## Optional
 
 ${link('Common questions', '/common-questions')}
+${link('Salt World in the media', '/media', 'Press coverage.')}
+${link('Open a salt room', '/open-salt-cave-salt-therapy-business', 'Turnkey salt rooms for businesses and homes.')}
 ${link('Contact', '/contact')}
 ${link('Shop', '/products', 'Himalayan salt lamps, pink salt and bath salts.')}
 ${link('Blog', '/journal', 'Articles on salt therapy, floating, breathing and sleep.')}

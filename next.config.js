@@ -3,31 +3,19 @@
 const OLD_SITE_REDIRECTS = [
   ['/blog', '/journal'],
   ['/booknow', '/book'],
-  ['/session', '/salt-therapy'],
-  ['/how-salt-therapy-work', '/salt-therapy'],
-  ['/salt-therapy/how-salt-therapy-work', '/salt-therapy'],
-  ['/evolution', '/salt-therapy'],
-  ['/clinical-studies', '/salt-therapy'],
-  ['/halite-yoga-salt-room-yoga', '/salt-therapy'],
-  ['/quit-smoking', '/salt-therapy'],
-  // Condition pages: not copied, their treatment claims need a medical/legal review.
-  ...['asthma', 'bronchiectasis', 'hay-fever-allergies', 'copd', 'sinusitis', 'snoring', 'cough', 'eczema-psoriasis', 'ent', 'cystic-fibrosis', 'cold-flu']
-    .map((c) => [`/salt-therapy-${c}`, '/salt-therapy']),
+  // The salt-therapy guide and condition pages (lib/salt-guide) keep their
+  // old root addresses; only this nested copy needs sending on.
+  ['/salt-therapy/how-salt-therapy-work', '/how-salt-therapy-work'],
   // Broken relative links on old blog posts: /<post>/salt-therapy-hay-fever-allergies
-  ['/when-wont-allergies-go-away/salt-therapy-hay-fever-allergies', '/journal/why-wont-allergies-go-away'],
-  ['/:post/salt-therapy-hay-fever-allergies', '/journal/:post'],
+  ['/:post/salt-therapy-hay-fever-allergies', '/salt-therapy-hay-fever-allergies'],
   ['/respiratory', '/outcomes/respiratory-wellness'],
   ['/immunity', '/outcomes/respiratory-wellness'],
-  ['/childcare', '/salt-therapy'],
   ['/skin', '/outcomes/skin-rejuvenation'],
   ['/endurance', '/outcomes/muscle-recovery'],
   ['/epsom-salt', '/products/therapeutic-epsom-salt'],
+  // Already 404 on the old site.
   ['/himalayan-rock-salt', '/products'],
   ['/anti-pollution-mask', '/products'],
-  ['/open-salt-cave-salt-therapy-business', '/contact'],
-  ['/media', '/'],
-  ['/uploads/media/:path*', '/'],
-  ['/:file(study-.+\\.pdf)', '/salt-therapy'],
   // Links used earlier on this site.
   ['/for-teams', '/outcomes/corporate-wellness'],
   ['/legal/terms', '/terms-and-conditions'],

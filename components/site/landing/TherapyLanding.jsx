@@ -157,22 +157,30 @@ export default async function TherapyLanding({ page }) {
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {page.benefits.items.map((b) => {
               const Icon = b.icon || Check;
-              return (
-                <div key={b.title} className="rounded-2xl border border-border bg-background p-5">
+              const body = (
+                <>
                   <Icon className="h-5 w-5 text-brand" />
                   <div className="mt-3 text-[15px] font-semibold">{b.title}</div>
                   <p className="mt-1 text-[13.5px] leading-6 text-muted-foreground">{b.body}</p>
-                </div>
+                  {b.href && <span className="mt-3 inline-flex items-center gap-1 text-[12.5px] font-semibold">Read more <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" /></span>}
+                </>
               );
+              return b.href
+                ? <Link key={b.title} href={b.href} className="group rounded-2xl border border-border bg-background p-5 hover:border-foreground/30 transition-colors">{body}</Link>
+                : <div key={b.title} className="rounded-2xl border border-border bg-background p-5">{body}</div>;
             })}
           </div>
           {page.benefits.list?.length > 0 && (
             <div className="mt-10">
               {page.benefits.listTitle && <div className="text-[13px] font-semibold mb-3">{page.benefits.listTitle}</div>}
               <div className="flex flex-wrap gap-2">
-                {page.benefits.list.map((x) => (
-                  <span key={x} className="h-8 px-3 rounded-full border border-border bg-background text-[12.5px] inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-brand" /> {x}</span>
-                ))}
+                {page.benefits.list.map((x) => {
+                  const [label, href] = Array.isArray(x) ? x : [x];
+                  const cls = 'h-8 px-3 rounded-full border border-border bg-background text-[12.5px] inline-flex items-center gap-1.5';
+                  return href
+                    ? <Link key={label} href={href} className={`${cls} hover:border-foreground/30 underline-offset-2 hover:underline`}><Check className="h-3.5 w-3.5 text-brand" /> {label}</Link>
+                    : <span key={label} className={cls}><Check className="h-3.5 w-3.5 text-brand" /> {label}</span>;
+                })}
               </div>
             </div>
           )}
@@ -189,6 +197,13 @@ export default async function TherapyLanding({ page }) {
               {page.how.paras.map((p) => (
                 <p key={p.slice(0, 40)} className="mt-4 text-[15px] leading-8 text-muted-foreground">{p}</p>
               ))}
+              {page.how.links?.length > 0 && (
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {page.how.links.map(([label, href]) => (
+                    <Link key={href} href={href} className="h-9 px-4 rounded-full border border-border text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-muted transition-colors">{label} <ArrowRight className="h-3.5 w-3.5" /></Link>
+                  ))}
+                </div>
+              )}
             </div>
             {page.how.steps?.length > 0 && (
               <ol className="rounded-3xl border border-border bg-card p-6 md:p-7 space-y-4">
@@ -239,6 +254,9 @@ export default async function TherapyLanding({ page }) {
                 </div>
               ))}
             </div>
+            {page.science.more && (
+              <Link href={page.science.more.href} className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-semibold underline underline-offset-4 decoration-border hover:decoration-foreground">{page.science.more.label} <ArrowRight className="h-4 w-4" /></Link>
+            )}
           </div>
         </section>
       )}
@@ -283,7 +301,7 @@ export default async function TherapyLanding({ page }) {
 
       {/* Who should avoid */}
       {page.avoid && (
-        <section className="py-14 md:py-20 border-t border-border">
+        <section id="safety" className="py-14 md:py-20 border-t border-border scroll-mt-24">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8">
             <Eyebrow>Your safety</Eyebrow>
             <H2>{page.avoid.h}</H2>

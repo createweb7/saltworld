@@ -19,9 +19,9 @@ function Row({ label, id, error, errorId, children, className = '' }) {
   );
 }
 
-export default function ContactForm() {
-  const f = useEnquiry({ source: 'contact', kind: 'contact', initial: { name: '', phone: '', email: '', topic: '', message: '' } });
-  const row = (k, label) => ({ label, id: `contact-${k}`, error: f.errors[k], errorId: f.errorId(k) });
+export default function ContactForm({ source = 'contact', topic = '', messageLabel = 'Message' }) {
+  const f = useEnquiry({ source, kind: 'contact', initial: { name: '', phone: '', email: '', topic, message: '' } });
+  const row = (k, label) => ({ label, id: `${source}-${k}`, error: f.errors[k], errorId: f.errorId(k) });
 
   if (f.status === 'ok') {
     return (
@@ -44,7 +44,7 @@ export default function ContactForm() {
           {ENQUIRY_TOPICS.map((t) => <option key={t}>{t}</option>)}
         </select>
       </Row>
-      <Row {...row('message', 'Message')} className="sm:col-span-2">
+      <Row {...row('message', messageLabel)} className="sm:col-span-2">
         <textarea {...f.field('message')} rows={5} maxLength={MESSAGE_MAX} className={`${look(f.errors.message)} py-3 leading-7 resize-y`} />
         <p className="mt-1 text-right text-[12px] text-muted-foreground">{f.form.message.length} / {MESSAGE_MAX}</p>
       </Row>

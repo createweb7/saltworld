@@ -11,6 +11,8 @@ import GoogleReviewsSection from '@/components/site/google-reviews-section';
 import TripAdvisorReviewsSection from '@/components/site/tripadvisor-reviews-section';
 import InstagramReels from '@/components/site/instagram-reels';
 import { siteUrl } from '@/lib/site-url';
+import SaltGuidePage, { saltGuideMetadata } from '@/components/site/salt-guide-page';
+import { saltGuidePage } from '@/lib/salt-guide';
 
 // Serves CMS pages (app/p/[slug] is the editor-facing path) at the bare
 // root URL instead — e.g. /gifts-for-husband-in-bangalore, not
@@ -29,6 +31,9 @@ async function fetchPage(slug) {
 
 export async function generateMetadata({ params }) {
   const { legacySlug } = await params;
+  // The old site's salt-therapy pages live in code (lib/salt-guide).
+  const guide = saltGuidePage(legacySlug);
+  if (guide) return saltGuideMetadata(guide);
   const page = await fetchPage(legacySlug);
   if (!page) return { title: 'Not found' };
   const seo = page.seo || {};
@@ -54,6 +59,8 @@ export async function generateMetadata({ params }) {
 
 export default async function RootCmsPage({ params }) {
   const { legacySlug } = await params;
+  const guide = saltGuidePage(legacySlug);
+  if (guide) return <SaltGuidePage page={guide} />;
   const page = await fetchPage(legacySlug);
   if (!page) notFound();
 

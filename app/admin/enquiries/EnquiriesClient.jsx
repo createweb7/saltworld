@@ -10,7 +10,7 @@ import { formatDateTime, formatRelative } from '@/lib/date';
 import { ENQUIRY_STATUSES } from '@/lib/enquiry';
 
 const LABEL = { new: 'New', contacted: 'Contacted', closed: 'Closed', spam: 'Spam' };
-const FORM = { contact: 'Contact page', 'corporate-band': 'Team enquiry, home page', website: 'Old website form' };
+const FORM = { contact: 'Contact page', 'corporate-band': 'Team enquiry, home page', 'salt-room-business': 'Open a salt room page', website: 'Old website form' };
 const action = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-border text-[12.5px] font-medium hover:bg-muted';
 
 async function load() {
