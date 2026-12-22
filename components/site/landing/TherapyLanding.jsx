@@ -25,9 +25,20 @@ export function landingMetadata(page) {
 const Eyebrow = ({ children }) => (
   <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{children}</div>
 );
-const H2 = ({ children, className = '' }) => (
-  <h2 className={`mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight ${className}`}>{children}</h2>
+const H2 = ({ children, className = '', as: Tag = 'h2' }) => (
+  <Tag className={`mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight ${className}`}>{children}</Tag>
 );
+
+// Section heading. Pages with `headings` (the old site's h1/h2/h3 outline,
+// kept for SEO) put the old heading text in the small label as the real <h2>
+// and show the big design line as plain text; sections the old page didn't
+// have get no heading tag, so the page outline matches the old one.
+const EYEBROW_CLS = 'text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold';
+function SectionHead({ page, k, eyebrow, h, className = '' }) {
+  const old = page.headings?.[k];
+  if (old) return (<><h2 className={EYEBROW_CLS}>{old}</h2><H2 as="div" className={className}>{h}</H2></>);
+  return (<><Eyebrow>{eyebrow}</Eyebrow><H2 as={page.headings ? 'div' : 'h2'} className={className}>{h}</H2></>);
+}
 
 /** The therapy's options and prices as admin set them in the catalog. */
 function therapyRates(t) {
@@ -82,11 +93,14 @@ export default async function TherapyLanding({ page }) {
         <div className="relative w-full max-w-[1180px] mx-auto px-5 md:px-8 pb-12 md:pb-20 pt-2 md:pt-32">
           <div className="max-w-[680px] text-white">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1 text-[11px] uppercase tracking-[0.2em] font-semibold">
-              <Sparkles className="h-3 w-3" /> {h.eyebrow}
+              <Sparkles className="h-3 w-3 shrink-0" />
+              {page.headings?.h1 ? <><h1>{page.headings.h1}</h1>{h.place ? <span className="font-normal opacity-80">· {h.place}</span> : null}</> : h.eyebrow}
             </div>
-            <h1 className="mt-4 font-serif text-[44px] md:text-[72px] leading-[0.98] tracking-tight text-balance">
-              {h.title} {h.titleEm && <em className="italic font-normal">{h.titleEm}</em>}
-            </h1>
+            {(() => { const Big = page.headings?.h1 ? 'p' : 'h1'; return (
+              <Big className="mt-4 font-serif text-[44px] md:text-[72px] leading-[0.98] tracking-tight text-balance">
+                {h.title} {h.titleEm && <em className="italic font-normal">{h.titleEm}</em>}
+              </Big>
+            ); })()}
             <p className="mt-5 text-[16px] md:text-[18px] leading-8 text-white/85 max-w-[560px]">{h.body}</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a href="#book" className="h-12 px-6 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
@@ -108,8 +122,7 @@ export default async function TherapyLanding({ page }) {
       <section className="py-14 md:py-20">
         <div className="max-w-[1180px] mx-auto px-5 md:px-8 grid lg:grid-cols-[1fr_400px] gap-10 lg:gap-14 items-start">
           <div>
-            <Eyebrow>{page.intro.eyebrow}</Eyebrow>
-            <H2>{page.intro.h}</H2>
+            <SectionHead page={page} k="intro" eyebrow={page.intro.eyebrow} h={page.intro.h} />
             {page.intro.paras.map((p) => (
               <p key={p.slice(0, 40)} className="mt-4 text-[15.5px] leading-8 text-muted-foreground max-w-[620px]">{p}</p>
             ))}
@@ -151,8 +164,7 @@ export default async function TherapyLanding({ page }) {
       {/* Benefits */}
       <section className="py-14 md:py-20 bg-card border-y border-border">
         <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-          <Eyebrow>{page.benefits.eyebrow || 'Benefits'}</Eyebrow>
-          <H2 className="max-w-[760px]">{page.benefits.h}</H2>
+          <SectionHead page={page} k="benefits" eyebrow={page.benefits.eyebrow || 'Benefits'} h={page.benefits.h} className="max-w-[760px]" />
           {page.benefits.intro && <p className="mt-4 text-[15px] leading-7 text-muted-foreground max-w-[680px]">{page.benefits.intro}</p>}
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {page.benefits.items.map((b) => {
@@ -192,8 +204,7 @@ export default async function TherapyLanding({ page }) {
         <section className="py-14 md:py-20">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-10 items-start">
             <div>
-              <Eyebrow>{page.how.eyebrow || 'How it works'}</Eyebrow>
-              <H2>{page.how.h}</H2>
+              <SectionHead page={page} k="how" eyebrow={page.how.eyebrow || 'How it works'} h={page.how.h} />
               {page.how.paras.map((p) => (
                 <p key={p.slice(0, 40)} className="mt-4 text-[15px] leading-8 text-muted-foreground">{p}</p>
               ))}
@@ -207,7 +218,7 @@ export default async function TherapyLanding({ page }) {
             </div>
             {page.how.steps?.length > 0 && (
               <ol className="rounded-3xl border border-border bg-card p-6 md:p-7 space-y-4">
-                {page.how.stepsTitle && <div className="text-[10.5px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">{page.how.stepsTitle}</div>}
+                {page.how.stepsTitle && (() => { const T = page.headings?.howSteps ? 'h3' : 'div'; return <T className="text-[10.5px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">{page.headings?.howSteps || page.how.stepsTitle}</T>; })()}
                 {page.how.steps.map((s, i) => (
                   <li key={s} className="flex gap-4">
                     <span className="h-8 w-8 shrink-0 rounded-full bg-brand-soft text-brand text-[13px] font-semibold flex items-center justify-center">{i + 1}</span>
@@ -224,8 +235,7 @@ export default async function TherapyLanding({ page }) {
       {page.guides?.items?.length > 0 && (
         <section className="py-14 md:py-20 bg-card border-y border-border">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-            <Eyebrow>{page.guides.eyebrow || 'Salt therapy guide'}</Eyebrow>
-            <H2>{page.guides.h}</H2>
+            <SectionHead page={page} k="guides" eyebrow={page.guides.eyebrow || 'Salt therapy guide'} h={page.guides.h} />
             <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
               {page.guides.items.map((g) => (
                 <Link key={g.href} href={g.href} className="group rounded-2xl border border-border bg-background overflow-hidden flex flex-col hover:border-foreground/30 transition-colors">
@@ -250,7 +260,7 @@ export default async function TherapyLanding({ page }) {
         <section className="py-14 md:py-20 bg-[#0b1a1f] text-white">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8">
             <div className="text-[11px] uppercase tracking-[0.2em] text-white/60 font-semibold">Watch</div>
-            <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">{page.videosTitle || 'See it for yourself.'}</h2>
+            <H2 as={page.headings ? 'div' : 'h2'}>{page.videosTitle || 'See it for yourself.'}</H2>
             <div className={`mt-8 grid gap-4 ${page.videos.length > 1 ? 'md:grid-cols-2' : 'max-w-[860px]'}`}>
               {page.videos.map((v) => (
                 <div key={v} className="aspect-video rounded-2xl overflow-hidden border border-white/10 bg-black">
@@ -267,8 +277,7 @@ export default async function TherapyLanding({ page }) {
       {page.science && (
         <section className="py-14 md:py-20">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-            <Eyebrow>{page.science.eyebrow || 'The research'}</Eyebrow>
-            <H2 className="max-w-[760px]">{page.science.h}</H2>
+            <SectionHead page={page} k="science" eyebrow={page.science.eyebrow || 'The research'} h={page.science.h} className="max-w-[760px]" />
             <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {page.science.items.map((s) => (
                 <div key={s.title} className="rounded-2xl border border-border bg-card p-5">
@@ -290,8 +299,7 @@ export default async function TherapyLanding({ page }) {
       {page.experts?.length > 0 && (
         <section className="py-14 md:py-20 bg-card border-y border-border">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-            <Eyebrow>Insights from the pros</Eyebrow>
-            <H2>What experts say.</H2>
+            <SectionHead page={page} k="experts" eyebrow="Insights from the pros" h="What experts say." />
             <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {page.experts.map((e) => (
                 <figure key={e.name} className="rounded-2xl border border-border bg-background p-5 flex flex-col">
@@ -309,8 +317,7 @@ export default async function TherapyLanding({ page }) {
       {page.reviews?.length > 0 && (
         <section className="py-14 md:py-20">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-            <Eyebrow>Testimonials</Eyebrow>
-            <H2>{page.reviewsTitle || 'What our guests say.'}</H2>
+            <SectionHead page={page} k="reviews" eyebrow="Testimonials" h={page.reviewsTitle || 'What our guests say.'} />
             <div className="mt-8 grid md:grid-cols-2 gap-4">
               {page.reviews.map((r) => (
                 <figure key={r.author} className="rounded-2xl border border-border bg-card p-5 flex flex-col">
@@ -328,8 +335,7 @@ export default async function TherapyLanding({ page }) {
       {page.avoid && (
         <section id="safety" className="py-14 md:py-20 border-t border-border scroll-mt-24">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-            <Eyebrow>Your safety</Eyebrow>
-            <H2>{page.avoid.h}</H2>
+            <SectionHead page={page} k="avoid" eyebrow="Your safety" h={page.avoid.h} />
             {page.avoid.intro && <p className="mt-4 text-[15px] leading-7 text-muted-foreground max-w-[700px]">{page.avoid.intro}</p>}
             <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {page.avoid.items.map((a) => (
@@ -350,13 +356,12 @@ export default async function TherapyLanding({ page }) {
       {/* FAQs */}
       <section className="py-14 md:py-20 bg-card border-y border-border">
         <div className="max-w-[820px] mx-auto px-5 md:px-8">
-          <Eyebrow>FAQs</Eyebrow>
-          <H2>{page.faqTitle || 'Questions, answered.'}</H2>
+          <SectionHead page={page} k="faq" eyebrow="FAQs" h={page.faqTitle || 'Questions, answered.'} />
           <div className="mt-8 divide-y divide-border border-y border-border">
             {page.faqs.map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="cursor-pointer list-none flex items-start justify-between gap-4 text-[15px] font-semibold">
-                  {f.q} <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
+                  {(() => { const Q = page.headings ? (page.headings.faqTag || 'h3') : 'span'; return <Q className="text-[15px] font-semibold">{f.q}</Q>; })()} <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
                 </summary>
                 <p className="mt-2 text-[14.5px] leading-7 text-muted-foreground whitespace-pre-line">{f.a}</p>
               </details>
@@ -375,7 +380,12 @@ export default async function TherapyLanding({ page }) {
           <div className="max-w-[820px] mx-auto px-5 md:px-8 space-y-8">
             {page.seoSections.map((s) => (
               <div key={s.h}>
-                <h2 className="font-serif text-[24px] tracking-tight">{s.h}</h2>
+                {(() => {
+                  // tag: 'h2' | 'h3' as on the old page; untagged copy on a
+                  // `headings` page isn't a heading there, so it gets none here.
+                  const T = s.tag || (page.headings ? 'div' : 'h2');
+                  return <T className={`font-serif tracking-tight ${T === 'h3' ? 'text-[20px]' : 'text-[24px]'}`}>{s.h}</T>;
+                })()}
                 {(Array.isArray(s.p) ? s.p : [s.p]).map((p) => (
                   <p key={p.slice(0, 40)} className="mt-2 text-[14.5px] leading-7 text-muted-foreground">{p}</p>
                 ))}
