@@ -62,7 +62,7 @@ ${link('Common questions', '/common-questions')}
 ${link('Salt World in the media', '/media', 'Press coverage.')}
 ${link('Contact', '/contact')}
 ${link('Shop', '/products', 'Himalayan salt lamps, pink salt and bath salts.')}
-${link('Blog', '/journal', 'Articles on salt therapy, floating, breathing and sleep.')}
+${link('Blog', '/blog', 'Articles on salt therapy, floating, breathing and sleep.')}
 ${link('Sitemap', '/sitemap.xml')}
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

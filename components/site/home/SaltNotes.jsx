@@ -26,7 +26,7 @@ export default function SaltNotes() {
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Salt notes</div>
             <div className="mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight"><h2>Small reads. A minute each.</h2></div>
           </div>
-          <SectionLink href="/journal">The journal</SectionLink>
+          <SectionLink href="/blog">The journal</SectionLink>
         </div>
         <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {items.slice(0, 4).map((n) => {

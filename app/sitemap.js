@@ -1,6 +1,7 @@
 import { getSupabase } from '@/lib/supabase';
 import { OUTCOMES, GIFTABLE_OUTCOMES } from '@/lib/outcomes';
 import { siteUrl } from '@/lib/site-url';
+import { blogPath } from '@/lib/blog-url';
 import { SALT_GUIDE_PAGES } from '@/lib/salt-guide';
 
 // Built from the live content, so new blog posts, products and CMS pages are
@@ -9,7 +10,7 @@ export const revalidate = 3600;
 
 const STATIC_PATHS = [
   '/', '/outcomes', '/couple-float', '/sensory-deprivation-tank', '/salt-therapy', '/far-infrared-sauna',
-  '/ice-cold-plunge', '/red-light-therapy', '/contrast-therapy', '/pricing', '/book', '/gifts', '/products', '/journal',
+  '/ice-cold-plunge', '/red-light-therapy', '/contrast-therapy', '/pricing', '/book', '/gifts', '/products', '/blog',
   '/contact', '/common-questions', '/terms-and-conditions', '/privacy-policy', '/refund-policy',
 ];
 
@@ -29,7 +30,7 @@ async function rows(table, columns, filter) {
 export default async function sitemap() {
   const published = (q) => q.eq('status', 'published');
   const [posts, pages, products] = await Promise.all([
-    rows('blog_posts', 'id, slug, updated_at', published),
+    rows('blog_posts', 'id, slug, updated_at, legacyBlogId:data->>legacyBlogId', published),
     rows('pages', 'id, slug, updated_at', published),
     rows('products', 'id, updated_at, slug:data->>slug', (q) => q.eq('active', true)),
   ]);
@@ -43,6 +44,6 @@ export default async function sitemap() {
     // "-2-2-2" slugs are leftover copies made in the page editor.
     ...pages.filter((p) => !/(-2){2,}$/.test(p.slug)).map((p) => entry(`/${p.slug}`, p.updated_at)),
     ...products.map((p) => entry(`/products/${p.slug || p.id}`, p.updated_at)),
-    ...posts.map((p) => entry(`/journal/${p.slug}`, p.updated_at)),
+    ...posts.map((p) => entry(blogPath(p), p.updated_at)),
   ];
 }

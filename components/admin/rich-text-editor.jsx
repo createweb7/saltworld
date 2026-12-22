@@ -52,7 +52,7 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Start w
 
   const setLink = () => {
     const previousUrl = editor.getAttributes('link').href;
-    const url = window.prompt('URL (internal e.g. /journal/foo or external https://…)', previousUrl || '');
+    const url = window.prompt('URL (internal e.g. /blog or /post-name/123 or external https://…)', previousUrl || '');
     if (url === null) return;
     if (url === '') { editor.chain().focus().extendMarkRange('link').unsetLink().run(); return; }
     editor.chain().focus().extendMarkRange('link').setLink({ href: url, target: url.startsWith('http') ? '_blank' : '_self' }).run();

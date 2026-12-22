@@ -1,7 +1,8 @@
 // Old saltworld.in addresses (from its sitemap) that have no page of their own
 // here, sent to the closest one.
 const OLD_SITE_REDIRECTS = [
-  ['/blog', '/journal'],
+  // Blog list: /blog, as on the old site (it was /journal here for a while).
+  ['/journal', '/blog'],
   ['/booknow', '/book'],
   // The salt-therapy guide and condition pages (lib/salt-guide) keep their
   // old root addresses; only this nested copy needs sending on.

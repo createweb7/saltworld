@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Plus, Trash2, Edit3, Upload, Image as ImageIcon, FileText, ExternalLink, Copy, ArrowUp, ArrowDown } from 'lucide-react';
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
+import { blogPath } from '@/lib/blog-url';
 import {
   SimpleTable, Tabs, Drawer, Field, Input, Textarea, Select,
   PrimaryBtn, GhostBtn,
@@ -90,7 +91,7 @@ function BlogTab({ data, loading }) {
     if (res.ok) { toast.success('Deleted'); qc.invalidateQueries({ queryKey: ['cms-blog'] }); }
   };
   const columns = [
-    { key: 'title',    label: 'Title', render: (r) => <div><div className="font-medium text-[13px]">{r.title}</div><div className="text-[11px] text-muted-foreground font-mono">/journal/{r.slug}</div></div> },
+    { key: 'title',    label: 'Title', render: (r) => <div><div className="font-medium text-[13px]">{r.title}</div><div className="text-[11px] text-muted-foreground font-mono">{blogPath(r)}</div></div> },
     { key: 'category', label: 'Category' },
     { key: 'status',   label: 'Status', render: (r) => <span className={`inline-flex items-center h-5 px-2 rounded-full text-[10.5px] font-semibold ${r.status === 'published' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-muted text-muted-foreground'}`}>{r.status}</span> },
     { key: 'updatedAt',label: 'Updated', render: (r) => new Date(r.updatedAt || r.createdAt).toLocaleDateString() },
@@ -168,7 +169,7 @@ function BlogEditor({ initial, onClose, onSaved }) {
         </div>
         <Field label="Cover image URL"><Input value={form.coverUrl} onChange={(e) => setForm({ ...form, coverUrl: e.target.value })} placeholder="https://…" /></Field>
         <Field label="Excerpt"><Textarea rows={2} value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="One or two sentences shown in listing cards + search snippets." /></Field>
-        <Field label="Body" hint="Notion-style editor — internal links (/journal/…), external links, images, videos, tables, quotes, headings, lists.">
+        <Field label="Body" hint="Notion-style editor — internal links (/blog, /post-name/123), external links, images, videos, tables, quotes, headings, lists.">
           <RichTextEditor value={form.body} onChange={(html) => setForm({ ...form, body: html })} minHeight={360} placeholder="Start writing your essay…" />
         </Field>
 

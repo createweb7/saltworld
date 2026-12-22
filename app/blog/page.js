@@ -4,6 +4,7 @@ import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
 import { getSupabase } from '@/lib/supabase';
 import { cleanBlogText } from '@/lib/blog-text';
 import { siteUrl } from '@/lib/site-url';
+import { blogPath } from '@/lib/blog-url';
 import { withLegacySeo } from '@/lib/legacy-seo';
 
 // Each page of the list is its own address; otherwise Google treats page 2
@@ -13,10 +14,10 @@ export async function generateMetadata({ searchParams }) {
   const meta = {
     ...BLOG_META,
     title: page > 1 ? `Blog, page ${page}` : 'Blog',
-    alternates: { canonical: siteUrl(page > 1 ? `/journal?page=${page}` : '/journal') },
+    alternates: { canonical: siteUrl(page > 1 ? `/blog?page=${page}` : '/blog') },
   };
   // Page 1 carries the old /blog page's tags; later pages keep their own titles.
-  return page > 1 ? meta : withLegacySeo('/journal', meta);
+  return page > 1 ? meta : withLegacySeo('/blog', meta);
 }
 
 const BLOG_META = {
@@ -95,7 +96,7 @@ export default async function JournalIndex({ searchParams }) {
                   {p.coverUrl ? (
                     // Square card to match the (mostly square) cover artwork;
                     // object-contain so portrait/landscape covers aren't cropped.
-                    <Link href={`/journal/${p.slug}`} tabIndex={-1} aria-hidden="true" className="block aspect-square rounded-2xl overflow-hidden bg-muted">
+                    <Link href={blogPath(p)} tabIndex={-1} aria-hidden="true" className="block aspect-square rounded-2xl overflow-hidden bg-muted">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={p.coverUrl}
@@ -104,7 +105,7 @@ export default async function JournalIndex({ searchParams }) {
                       />
                     </Link>
                   ) : (
-                    <Link href={`/journal/${p.slug}`} tabIndex={-1} aria-hidden="true" className="aspect-square rounded-2xl bg-gradient-to-br from-brand/10 to-muted flex items-center justify-center">
+                    <Link href={blogPath(p)} tabIndex={-1} aria-hidden="true" className="aspect-square rounded-2xl bg-gradient-to-br from-brand/10 to-muted flex items-center justify-center">
                       <BookOpen className="h-8 w-8 text-brand/40" />
                     </Link>
                   )}
@@ -112,7 +113,7 @@ export default async function JournalIndex({ searchParams }) {
                     {p.category || 'Wellness'} · {formatDate(p.publishedAt || p.createdAt)}
                   </div>
                   <Link
-                    href={`/journal/${p.slug}`}
+                    href={blogPath(p)}
                     className="block mt-2 font-serif text-[24px] md:text-[28px] leading-[1.08] tracking-tight hover:underline underline-offset-4 decoration-2 decoration-brand/40"
                   >
                     <h2>{p.title}</h2>
@@ -123,7 +124,7 @@ export default async function JournalIndex({ searchParams }) {
                     </p>
                   )}
                   <Link
-                    href={`/journal/${p.slug}`}
+                    href={blogPath(p)}
                     className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium hover:gap-1.5 transition-all"
                   >
                     Read the essay <ArrowRight className="h-3 w-3" />
@@ -136,7 +137,7 @@ export default async function JournalIndex({ searchParams }) {
           {totalPages > 1 && (
             <nav className="mt-14 md:mt-20 flex items-center justify-center gap-2" aria-label="Blog pagination">
               <Link
-                href={page > 1 ? `/journal?page=${page - 1}` : '#'}
+                href={page > 1 ? `/blog?page=${page - 1}` : '#'}
                 aria-disabled={page <= 1}
                 className={`h-9 px-4 rounded-full border border-border text-[13px] font-medium inline-flex items-center gap-1 transition-colors ${page <= 1 ? 'pointer-events-none opacity-40' : 'hover:bg-muted'}`}
               >
@@ -144,7 +145,7 @@ export default async function JournalIndex({ searchParams }) {
               </Link>
               <span className="text-[12.5px] text-muted-foreground px-2">Page {page} of {totalPages}</span>
               <Link
-                href={page < totalPages ? `/journal?page=${page + 1}` : '#'}
+                href={page < totalPages ? `/blog?page=${page + 1}` : '#'}
                 aria-disabled={page >= totalPages}
                 className={`h-9 px-4 rounded-full border border-border text-[13px] font-medium inline-flex items-center gap-1 transition-colors ${page >= totalPages ? 'pointer-events-none opacity-40' : 'hover:bg-muted'}`}
               >
