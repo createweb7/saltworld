@@ -515,7 +515,7 @@ function MembershipsTab({ subs = [], customerId, qc }) {
           customerId={customerId}
           plans={plans.data || []}
           onClose={() => setGranting(false)}
-          onGranted={() => { setGranting(false); qc.invalidateQueries({ queryKey: ['admin-customer', customerId] }); }}
+          onGranted={() => { setGranting(false); qc.invalidateQueries({ queryKey: ['customer', customerId] }); }}
         />
       )}
     </div>
@@ -524,6 +524,7 @@ function MembershipsTab({ subs = [], customerId, qc }) {
 
 function SubscriptionRow({ sub, customerId, qc }) {
   const [busy, setBusy] = useState(null);
+  const [dialog, setDialog] = useState(null); // 'extend' | 'adjust'
   const plan = sub.planSnapshot || {};
   const badgeCls =
     sub.status === 'active'          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
@@ -531,7 +532,8 @@ function SubscriptionRow({ sub, customerId, qc }) {
   : sub.status === 'pending_payment' ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
   : 'bg-muted text-muted-foreground';
 
-  const call = async (action, body = {}) => {
+  const DONE = { freeze: 'Membership frozen', unfreeze: 'Membership unfrozen', 'mark-paid': 'Membership marked as paid', cancel: 'Membership cancelled' };
+  const call = async (action, body = {}, doneMsg) => {
     setBusy(action);
     try {
       const res = await fetch(`/api/admin/memberships/subs/${sub.id}/${action}`, {
@@ -540,10 +542,13 @@ function SubscriptionRow({ sub, customerId, qc }) {
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || 'failed');
-      toast.success(`Membership ${action.replace('-', ' ')}\u2019d.`);
-      qc.invalidateQueries({ queryKey: ['admin-customer', customerId] });
+      toast.success(doneMsg || DONE[action] || 'Membership updated');
+      // Show the new end date / session count straight away.
+      await qc.invalidateQueries({ queryKey: ['customer', customerId] });
+      return true;
     } catch (e) {
-      toast.error(`Could not ${action}: ${e.message || 'error'}`);
+      toast.error(`Could not ${action.replace('-', ' ')}: ${e.message || 'error'}`);
+      return false;
     } finally { setBusy(null); }
   };
 
@@ -583,20 +588,130 @@ function SubscriptionRow({ sub, customerId, qc }) {
         )}
         {(sub.status === 'active' || sub.status === 'frozen') && (
           <>
-            <ActionBtn icon={CalendarPlus} label="Extend" busy={busy === 'extend'}
-              onClick={() => { const d = Number(prompt('Extend by how many days?', '30')); if (d > 0) call('extend', { days: d, note: 'admin extension' }); }} />
-            <ActionBtn icon={Sliders} label="Adjust" busy={busy === 'adjust'}
-              onClick={() => {
-                const sd = Number(prompt('Adjust sessions by (positive to add, negative to remove):', '0'));
-                const wd = Number(prompt('Adjust wallet balance by (INR):', '0'));
-                if (sd || wd) call('adjust', { sessionsDelta: sd || 0, walletDelta: wd || 0, note: 'admin adjustment' });
-              }} />
+            <ActionBtn icon={CalendarPlus} label="Extend" busy={busy === 'extend'} onClick={() => setDialog('extend')} />
+            {/* Sessions only: the wallet has its own tab. Unlimited plans have no count to adjust. */}
+            {plan.type === 'sessions' && (
+              <ActionBtn icon={Sliders} label="Adjust sessions" busy={busy === 'adjust'} onClick={() => setDialog('adjust')} />
+            )}
             <ActionBtn icon={X} label="Cancel" busy={busy === 'cancel'} tone="danger"
               onClick={() => { if (!confirm('Cancel this membership? This cannot be undone.')) return; const r = prompt('Reason:') || 'admin cancellation'; call('cancel', { reason: r }); }} />
           </>
         )}
       </div>
+      {dialog === 'extend' && (
+        <ExtendDialog sub={sub} busy={busy === 'extend'} onClose={() => setDialog(null)}
+          onSave={async (days, note) => {
+            const newEnd = new Date(new Date(sub.endAt).getTime() + days * 86400000);
+            if (await call('extend', { days, note: note || 'admin extension' }, `Extended by ${days} day${days === 1 ? '' : 's'}, now ends ${fmtDate(newEnd)}`)) setDialog(null);
+          }} />
+      )}
+      {dialog === 'adjust' && (
+        <AdjustSessionsDialog sub={sub} busy={busy === 'adjust'} onClose={() => setDialog(null)}
+          onSave={async (delta, note) => {
+            const left = (Number(sub.sessionsRemaining) || 0) + delta;
+            if (await call('adjust', { sessionsDelta: delta, walletDelta: 0, note: note || 'admin adjustment' }, `${delta > 0 ? 'Added' : 'Removed'} ${Math.abs(delta)} session${Math.abs(delta) === 1 ? '' : 's'}, ${left} left`)) setDialog(null);
+          }} />
+      )}
     </div>
+  );
+}
+
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+function MiniDialog({ eyebrow, title, children, onClose, footer }) {
+  return (
+    <div className="fixed inset-0 z-[100] bg-foreground/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-background rounded-2xl border border-border shadow-xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">{eyebrow}</div>
+            <h2 className="mt-1 font-serif text-2xl">{title}</h2>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="h-8 w-8 rounded-full hover:bg-muted inline-flex items-center justify-center"><X className="h-4 w-4" /></button>
+        </div>
+        {children}
+        <div className="mt-5 flex items-center justify-end gap-2">{footer}</div>
+      </div>
+    </div>
+  );
+}
+
+const fieldLabel = 'text-[10.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground';
+const fieldInput = 'mt-1 w-full h-10 rounded-md border border-border bg-background px-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-brand/40';
+
+function ExtendDialog({ sub, busy, onClose, onSave }) {
+  const [days, setDays] = useState(30);
+  const [note, setNote] = useState('');
+  const n = Math.round(Number(days));
+  const ok = n > 0 && n <= 3650;
+  const newEnd = ok ? new Date(new Date(sub.endAt).getTime() + n * 86400000) : null;
+  return (
+    <MiniDialog eyebrow="Extend validity" title={sub.planName || 'Membership'} onClose={onClose}
+      footer={<>
+        <button onClick={onClose} className="h-9 px-3 rounded-md text-[12.5px] font-medium border border-border hover:bg-muted">Cancel</button>
+        <button onClick={() => onSave(n, note.trim())} disabled={!ok || busy} className="h-9 px-4 rounded-md text-[12.5px] font-semibold bg-foreground text-background disabled:opacity-40 hover:bg-foreground/90">
+          {busy ? 'Saving…' : `Extend ${ok ? `${n} day${n === 1 ? '' : 's'}` : ''}`}
+        </button>
+      </>}>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[7, 15, 30, 60, 90].map((d) => (
+          <button key={d} type="button" onClick={() => setDays(d)}
+            className={cn('h-8 px-3 rounded-full border text-[12.5px] font-medium', n === d ? 'border-foreground bg-foreground text-background' : 'border-border hover:bg-muted')}>{d} days</button>
+        ))}
+      </div>
+      <div className="mt-3">
+        <label className={fieldLabel} htmlFor="extendDays">Days</label>
+        <input id="extendDays" type="number" min={1} max={3650} value={days} onChange={(e) => setDays(e.target.value)} className={cn(fieldInput, 'font-mono')} />
+      </div>
+      <div className="mt-3 rounded-lg bg-muted/50 px-3 py-2.5 text-[12.5px]">
+        Ends <b>{fmtDate(sub.endAt)}</b>{newEnd && <> → <b className="text-emerald-700 dark:text-emerald-400">{fmtDate(newEnd)}</b></>}
+      </div>
+      <div className="mt-3">
+        <label className={fieldLabel} htmlFor="extendNote">Reason (optional)</label>
+        <input id="extendNote" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="e.g. travel, medical leave" className={cn(fieldInput, 'text-[13px]')} />
+      </div>
+    </MiniDialog>
+  );
+}
+
+function AdjustSessionsDialog({ sub, busy, onClose, onSave }) {
+  const [dir, setDir] = useState('add');
+  const [count, setCount] = useState(1);
+  const [note, setNote] = useState('');
+  const have = Number(sub.sessionsRemaining) || 0;
+  const n = Math.round(Number(count));
+  const delta = dir === 'add' ? n : -n;
+  const ok = n > 0 && have + delta >= 0;
+  return (
+    <MiniDialog eyebrow="Adjust sessions" title={sub.planName || 'Membership'} onClose={onClose}
+      footer={<>
+        <button onClick={onClose} className="h-9 px-3 rounded-md text-[12.5px] font-medium border border-border hover:bg-muted">Cancel</button>
+        <button onClick={() => onSave(delta, note.trim())} disabled={!ok || busy} className="h-9 px-4 rounded-md text-[12.5px] font-semibold bg-foreground text-background disabled:opacity-40 hover:bg-foreground/90">
+          {busy ? 'Saving…' : `${dir === 'add' ? 'Add' : 'Remove'} ${n > 0 ? n : ''} session${n === 1 ? '' : 's'}`}
+        </button>
+      </>}>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {[['add', '+ Add'], ['remove', '− Remove']].map(([d, label]) => (
+          <button key={d} type="button" onClick={() => setDir(d)}
+            className={cn('h-10 rounded-md border text-[12.5px] font-semibold transition-colors',
+              dir === d ? (d === 'add' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'border-red-500 bg-red-500/10 text-red-700 dark:text-red-400') : 'border-border text-muted-foreground hover:text-foreground')}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3">
+        <label className={fieldLabel} htmlFor="adjustCount">Sessions</label>
+        <input id="adjustCount" type="number" min={1} value={count} onChange={(e) => setCount(e.target.value)} className={cn(fieldInput, 'font-mono')} />
+      </div>
+      <div className="mt-3 rounded-lg bg-muted/50 px-3 py-2.5 text-[12.5px]">
+        Sessions left <b>{have}</b>{n > 0 && <> → <b className={ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600'}>{have + delta}</b></>}
+        {!ok && n > 0 && <span className="block text-red-600 mt-0.5">Can&rsquo;t go below zero.</span>}
+      </div>
+      <div className="mt-3">
+        <label className={fieldLabel} htmlFor="adjustNote">Reason (optional)</label>
+        <input id="adjustNote" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="e.g. complimentary session" className={cn(fieldInput, 'text-[13px]')} />
+      </div>
+    </MiniDialog>
   );
 }
 
