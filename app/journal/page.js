@@ -33,7 +33,7 @@ async function loadPublishedPosts(page = 1) {
     const supabase = getSupabase();
     const from = (page - 1) * PAGE_SIZE;
     const to = from + PAGE_SIZE - 1;
-    const { data: rows, count } = await supabase.from('blog_posts').select('*', { count: 'exact' }).eq('status', 'published').order('created_at', { ascending: false }).range(from, to);
+    const { data: rows, count } = await supabase.from('blog_posts').select('*', { count: 'exact' }).eq('status', 'published').order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, to);
     return {
       posts: (rows || []).map((r) => ({ ...r.data, id: r.id, slug: r.slug, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at })),
       total: count || 0,
@@ -95,18 +95,18 @@ export default async function JournalIndex({ searchParams }) {
                   {p.coverUrl ? (
                     // Square card to match the (mostly square) cover artwork;
                     // object-contain so portrait/landscape covers aren't cropped.
-                    <div className="aspect-square rounded-2xl overflow-hidden bg-muted">
+                    <Link href={`/journal/${p.slug}`} tabIndex={-1} aria-hidden="true" className="block aspect-square rounded-2xl overflow-hidden bg-muted">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={p.coverUrl}
                         alt={p.title}
                         className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                       />
-                    </div>
+                    </Link>
                   ) : (
-                    <div className="aspect-square rounded-2xl bg-gradient-to-br from-brand/10 to-muted flex items-center justify-center">
+                    <Link href={`/journal/${p.slug}`} tabIndex={-1} aria-hidden="true" className="aspect-square rounded-2xl bg-gradient-to-br from-brand/10 to-muted flex items-center justify-center">
                       <BookOpen className="h-8 w-8 text-brand/40" />
-                    </div>
+                    </Link>
                   )}
                   <div className="mt-5 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
                     {p.category || 'Wellness'} · {formatDate(p.publishedAt || p.createdAt)}

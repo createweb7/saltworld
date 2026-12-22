@@ -19,6 +19,47 @@ async function loadPost(slug) {
   }
 }
 
+// The posts either side of this one, in the blog list's order (newest first):
+// "Previous" is the older post, "Next" the newer one.
+async function loadNeighbours(post) {
+  try {
+    const supabase = getSupabase();
+    const cols = 'slug, created_at, title:data->>title, coverUrl:data->>coverUrl';
+    // Many migrated posts share a timestamp, so id breaks ties (same order as the list).
+    const t = `"${post.createdAt}"`;
+    const [{ data: older }, { data: newer }] = await Promise.all([
+      supabase.from('blog_posts').select(cols).eq('status', 'published')
+        .or(`created_at.lt.${t},and(created_at.eq.${t},id.lt.${post.id})`)
+        .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(1),
+      supabase.from('blog_posts').select(cols).eq('status', 'published')
+        .or(`created_at.gt.${t},and(created_at.eq.${t},id.gt.${post.id})`)
+        .order('created_at', { ascending: true }).order('id', { ascending: true }).limit(1),
+    ]);
+    return { prev: older?.[0] || null, next: newer?.[0] || null };
+  } catch {
+    return { prev: null, next: null };
+  }
+}
+
+function NeighbourLink({ post, dir }) {
+  const isPrev = dir === 'prev';
+  return (
+    <Link href={`/journal/${post.slug}`}
+      className={`group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 hover:border-foreground/30 transition-colors ${isPrev ? '' : 'sm:flex-row-reverse sm:text-right'}`}>
+      {post.coverUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={post.coverUrl} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+      )}
+      <span className="min-w-0">
+        <span className={`flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold ${isPrev ? '' : 'sm:justify-end'}`}>
+          {isPrev ? <><ArrowLeft className="h-3 w-3" /> Previous post</> : <>Next post <ArrowRight className="h-3 w-3" /></>}
+        </span>
+        <span className="mt-1 block text-[15px] font-medium leading-snug line-clamp-2 group-hover:underline underline-offset-4">{post.title}</span>
+      </span>
+    </Link>
+  );
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await loadPost(slug);
@@ -56,6 +97,7 @@ export default async function JournalPost({ params }) {
   const { slug } = await params;
   const post = await loadPost(slug);
   if (!post) notFound();
+  const { prev, next } = await loadNeighbours(post);
 
   return (
     <div className="min-h-screen bg-background">
@@ -92,6 +134,12 @@ export default async function JournalPost({ params }) {
               Written by <span className="text-foreground font-medium">{post.author}</span>
             </div>
           )}
+          {(prev || next) && (
+            <nav aria-label="More posts" className="mt-10 pt-8 border-t border-border grid sm:grid-cols-2 gap-3">
+              {prev ? <NeighbourLink post={prev} dir="prev" /> : <span className="hidden sm:block" />}
+              {next && <NeighbourLink post={next} dir="next" />}
+            </nav>
+          )}
         </div>
       </article>
 
@@ -101,7 +149,7 @@ export default async function JournalPost({ params }) {
             Ready to feel it, not just read about it?
           </h3></div>
           <div className="mt-6 flex justify-center gap-3 flex-wrap">
-            <Link href="/outcomes" className="h-11 px-5 rounded-full border border-border text-[14px] font-medium hover:bg-background transition-colors">Browse outcomes</Link>
+            <Link href="/outcomes" className="h-11 px-5 rounded-full border border-border text-[14px] font-medium hover:bg-background transition-colors inline-flex items-center">Browse outcomes</Link>
             <Link href="/book" className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors inline-flex items-center gap-1.5 text-[14px] font-semibold">Book a session <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
