@@ -190,7 +190,7 @@ export default function RescheduleDialog({ booking, basePath, onClose, onSaved, 
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">{eyebrow}</div>
-            <h2 className="mt-1 font-serif text-2xl">{title}</h2>
+            <div className="mt-1 font-serif text-2xl"><h2>{title}</h2></div>
             <p className="mt-1 text-[12.5px] text-muted-foreground">
               {therapySlugs.length} {therapySlugs.length === 1 ? 'therapy' : 'therapies'}
               {sessionMode ? ` · ${sessionMode === 'couple' ? 'Couple' : 'Solo'}` : ''}

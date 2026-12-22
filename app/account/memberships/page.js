@@ -9,7 +9,7 @@ import FreezeButton from './FreezeButton';
 import UnfreezeButton from './UnfreezeButton';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Memberships \u00b7 Salt World' };
+export const metadata = { title: 'Memberships' };
 
 async function loadMemberships(customerId) {
   const supabase = getSupabase();

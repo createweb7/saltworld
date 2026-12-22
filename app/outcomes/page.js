@@ -67,9 +67,9 @@ export default function OutcomesIndex() {
             <div className="rise text-[11px] uppercase tracking-[0.22em] font-semibold text-muted-foreground">
               Outcomes · {cards.length} ways in
             </div>
-            <h1 className="rise mt-4 font-serif text-[44px] sm:text-[60px] md:text-[88px] leading-[1.02] tracking-tight">
+            <div className="sr-only"><h1>I want to feel better.</h1></div>
+            <div aria-hidden="true" className="rise mt-4 font-serif text-[44px] sm:text-[60px] md:text-[88px] leading-[1.02] tracking-tight">
               I want to
-              <span className="sr-only"> feel better.</span>
               <span aria-hidden="true" className="block h-[1.3em] -mb-[0.2em] overflow-hidden text-brand">
                 <span className="block om-words">
                   {WORDS.map((w, i) => (
@@ -77,7 +77,7 @@ export default function OutcomesIndex() {
                   ))}
                 </span>
               </span>
-            </h1>
+            </div>
             <p className="rise mt-6 text-[15.5px] md:text-[17px] leading-8 text-muted-foreground max-w-[560px]">
               Pick what matters to you. Each outcome shows which experiences help, in what order and how often.
             </p>
@@ -108,7 +108,7 @@ export default function OutcomesIndex() {
                     </div>
 
                     <div className="relative flex-1 self-stretch flex flex-col justify-center">
-                      <h2 className="font-serif text-[28px] md:text-[32px] leading-[1.04] tracking-tight text-foreground">{o.title}</h2>
+                      <div className="font-serif text-[28px] md:text-[32px] leading-[1.04] tracking-tight text-foreground"><h2>{o.title}</h2></div>
                       <p className="mt-2 text-[15px] leading-6 text-foreground/70">
                         {o.page.headline} <em className="italic">{o.page.headlineEm}</em>
                       </p>

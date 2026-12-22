@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await loadPlan(slug);
   if (!p) return { title: 'Not found' };
-  return { title: `${p.name} · Salt World`, description: p.description || '' };
+  return { title: p.name, description: p.description || '' };
 }
 
 export default async function PlanDetailPage({ params }) {
@@ -57,7 +57,7 @@ export default async function PlanDetailPage({ params }) {
           <div className="mt-4 flex items-center gap-2">
             <span className="inline-flex items-center h-5 px-2 rounded-full text-[10.5px] font-semibold bg-brand/10 text-brand uppercase tracking-[0.14em]">{p.type === 'unlimited' ? 'Unlimited' : 'Session pack'}</span>
           </div>
-          <h1 className="mt-3 font-serif text-[40px] md:text-[52px] leading-[1.05] tracking-tight text-balance">{p.name}</h1>
+          <div className="mt-3 font-serif text-[40px] md:text-[52px] leading-[1.05] tracking-tight text-balance"><h1>{p.name}</h1></div>
           {p.description && <p className="mt-4 text-[16px] leading-8 text-muted-foreground">{p.description}</p>}
         </div>
       </section>
@@ -66,7 +66,7 @@ export default async function PlanDetailPage({ params }) {
         <div className="max-w-[880px] mx-auto px-5 md:px-8 grid md:grid-cols-[1fr_320px] gap-8">
           <div className="space-y-6">
             <div>
-              <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-3">Included</h2>
+              <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-3"><h2>Included</h2></div>
               <ul className="space-y-2 text-[14.5px] leading-7">
                 {p.type === 'sessions' && p.sessionsIncluded > 0 && (
                   <li className="flex items-center gap-3"><Check className="h-4 w-4 text-brand" /> {p.sessionsIncluded} sessions</li>
@@ -84,7 +84,7 @@ export default async function PlanDetailPage({ params }) {
 
             {p.visit && (p.includes || []).length > 0 && (
               <div>
-                <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-3">Every visit includes</h2>
+                <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-3"><h2>Every visit includes</h2></div>
                 <ul className="space-y-2 text-[14.5px] leading-7">
                   {p.includes.map((x, i) => (
                     <li key={i} className="flex items-start gap-3"><Check className="h-4 w-4 mt-1.5 text-brand shrink-0" /> <span>{x}</span></li>
@@ -95,7 +95,7 @@ export default async function PlanDetailPage({ params }) {
 
             {(p.benefits || []).length > 0 && (
               <div>
-                <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-3">Member perks</h2>
+                <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-3"><h2>Member perks</h2></div>
                 <ul className="space-y-2 text-[14.5px] leading-7">
                   {p.benefits.map((b, i) => (
                     <li key={i} className="flex items-center gap-3"><Sparkles className="h-4 w-4 text-brand" /> {b.label || b.code}</li>

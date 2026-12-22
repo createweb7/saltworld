@@ -19,7 +19,7 @@ export const HeroSection = ({
     <div className="relative grid md:grid-cols-2 gap-10 p-8 md:p-12 items-center">
       <div>
         <Pill tone="brand"><Sparkles className="h-3 w-3" /> {eyebrow}</Pill>
-        <h1 className="mt-4 text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05]">{title}</h1>
+        <div className="mt-4 text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05]"><h1>{title}</h1></div>
         <p className="mt-4 text-[16px] leading-7 text-muted-foreground max-w-md">{subtitle}</p>
         <div className="mt-6 flex flex-wrap gap-2">
           <Button variant="primary" size="lg" href={primaryCta.href} iconRight={<ArrowRight className="h-4 w-4" />}>{primaryCta.label}</Button>
@@ -60,7 +60,7 @@ export const CTASection = ({
     )}>
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <h3 className={cn('text-2xl md:text-3xl font-semibold tracking-tight', inverted ? 'text-background' : 'text-foreground')}>{title}</h3>
+          <div className={cn('text-2xl md:text-3xl font-semibold tracking-tight', inverted ? 'text-background' : 'text-foreground')}><h3>{title}</h3></div>
           <p className={cn('mt-2 text-[15px]', inverted ? 'text-background/70' : 'text-muted-foreground')}>{subtitle}</p>
         </div>
         <div className="flex gap-2 shrink-0">

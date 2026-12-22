@@ -26,12 +26,14 @@ const ACTIONS = [
   { key: 'cancel',   label: 'Cancel',      icon: XCircle, status: 'cancelled' },
 ];
 
-export default function BookingDetailClient({ user, id }) {
+export default function BookingDetailClient({ user, id, back = null }) {
   const qc = useQueryClient();
   const { data: b, isLoading } = useQuery({ queryKey: ['booking', id], queryFn: () => fetchBooking(id) });
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
   const [holdOpen, setHoldOpen] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ['booking', id] });
+  // Moving between linked bookings keeps the way back to the customer.
+  const bookingHref = (bid) => `/admin/bookings/${bid}${back ? `?customer=${back.customerId}${back.tab ? `&tab=${back.tab}` : ''}` : ''}`;
 
   const doAction = async (key) => {
     try {
@@ -44,7 +46,12 @@ export default function BookingDetailClient({ user, id }) {
 
   return (
     <AdminShell user={user} title={b ? `Booking ${b.ref}` : 'Booking'}
-      actions={<Link href="/admin/bookings" className="h-8 px-3 rounded-md border border-border text-[12.5px] inline-flex items-center gap-1.5 hover:bg-muted"><ArrowLeft className="h-3 w-3" /> Bookings</Link>}
+      actions={back ? (
+        <div className="flex items-center gap-2">
+          <Link href={`/admin/customers/${back.customerId}${back.tab && back.tab !== 'overview' ? `?tab=${back.tab}` : ''}`} className="h-8 px-3 rounded-md border border-border text-[12.5px] font-medium inline-flex items-center gap-1.5 hover:bg-muted"><ArrowLeft className="h-3 w-3" /> Back to {b?.contact?.name ? b.contact.name.split(' ')[0] : 'customer'}</Link>
+          <Link href="/admin/bookings" className="h-8 px-3 rounded-md text-[12.5px] text-muted-foreground inline-flex items-center hover:bg-muted">All bookings</Link>
+        </div>
+      ) : <Link href="/admin/bookings" className="h-8 px-3 rounded-md border border-border text-[12.5px] inline-flex items-center gap-1.5 hover:bg-muted"><ArrowLeft className="h-3 w-3" /> Bookings</Link>}
     >
       {isLoading && <div className="text-center py-16"><Loader2 className="h-4 w-4 mx-auto animate-spin text-muted-foreground" /></div>}
       {b && (
@@ -54,7 +61,7 @@ export default function BookingDetailClient({ user, id }) {
             {b.carriedOverFrom && (
               <div className="mb-4 rounded-lg border border-blue-500/30 bg-blue-500/5 px-4 py-2.5 text-[12.5px]">
                 Prepaid sessions carried over from{' '}
-                <Link href={`/admin/bookings/${b.carriedOverFrom.bookingId}`} className="font-mono font-semibold underline underline-offset-2">{b.carriedOverFrom.ref}</Link>
+                <Link href={bookingHref(b.carriedOverFrom.bookingId)} className="font-mono font-semibold underline underline-offset-2">{b.carriedOverFrom.ref}</Link>
                 {' '}&mdash; nothing to collect.
               </div>
             )}
@@ -108,7 +115,7 @@ export default function BookingDetailClient({ user, id }) {
 
             <SessionsList booking={b} />
             {['checked_in', 'in_session', 'completed'].includes(b.status) && <ComboUpgradeAdmin booking={b} onChanged={refresh} />}
-            {(b.heldSessions || []).length > 0 && <HeldSessions booking={b} onChanged={refresh} />}
+            {(b.heldSessions || []).length > 0 && <HeldSessions booking={b} onChanged={refresh} bookingHref={bookingHref} />}
 
             {!['cancelled', 'completed', 'no_show'].includes(b.status) && b.sessionMode !== 'couple' && (
               <ConvertToCoupleAdmin booking={b} onConverted={() => qc.invalidateQueries({ queryKey: ['booking', id] })} />

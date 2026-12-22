@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowRight, Check, ChevronDown, FlaskConical, Quote, Spa
 import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
 import { loadTherapyMeta } from '@/lib/priced-packages';
 import LandingBookingCard from './LandingBookingCard';
-import { siteUrl } from '@/lib/site-url';
+import { siteUrl, pageTitle } from '@/lib/site-url';
 
 // Shared template for the old site's therapy landing pages (salt-therapy,
 // sensory-deprivation-tank, ice-cold-plunge, …), in the /couple-float look.
@@ -15,7 +15,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 export function landingMetadata(page) {
   return {
-    title: page.seo.title,
+    title: pageTitle(page.seo.title),
     description: page.seo.description,
     alternates: { canonical: siteUrl(`/${page.slug}`) },
     openGraph: { title: page.seo.title, description: page.seo.description, images: [page.hero.img] },
@@ -25,8 +25,10 @@ export function landingMetadata(page) {
 const Eyebrow = ({ children }) => (
   <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{children}</div>
 );
+// Heading tags stay bare (<h2>text</h2>, as on the old site); the look sits on a wrapper.
+const Bare = ({ as: Tag, className, children }) => (Tag === 'div' ? <div className={className}>{children}</div> : <div className={className}><Tag>{children}</Tag></div>);
 const H2 = ({ children, className = '', as: Tag = 'h2' }) => (
-  <Tag className={`mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight ${className}`}>{children}</Tag>
+  <Bare as={Tag} className={`mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight ${className}`}>{children}</Bare>
 );
 
 // Section heading. Pages with `headings` (the old site's h1/h2/h3 outline,
@@ -36,7 +38,7 @@ const H2 = ({ children, className = '', as: Tag = 'h2' }) => (
 const EYEBROW_CLS = 'text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold';
 function SectionHead({ page, k, eyebrow, h, className = '' }) {
   const old = page.headings?.[k];
-  if (old) return (<><h2 className={EYEBROW_CLS}>{old}</h2><H2 as="div" className={className}>{h}</H2></>);
+  if (old) return (<><Bare as="h2" className={EYEBROW_CLS}>{old}</Bare><H2 as="div" className={className}>{h}</H2></>);
   return (<><Eyebrow>{eyebrow}</Eyebrow><H2 as={page.headings ? 'div' : 'h2'} className={className}>{h}</H2></>);
 }
 
@@ -96,11 +98,15 @@ export default async function TherapyLanding({ page }) {
               <Sparkles className="h-3 w-3 shrink-0" />
               {page.headings?.h1 ? <><h1>{page.headings.h1}</h1>{h.place ? <span className="font-normal opacity-80">· {h.place}</span> : null}</> : h.eyebrow}
             </div>
-            {(() => { const Big = page.headings?.h1 ? 'p' : 'h1'; return (
-              <Big className="mt-4 font-serif text-[44px] md:text-[72px] leading-[0.98] tracking-tight text-balance">
+            {page.headings?.h1 ? (
+              <p className="mt-4 font-serif text-[44px] md:text-[72px] leading-[0.98] tracking-tight text-balance">
                 {h.title} {h.titleEm && <em className="italic font-normal">{h.titleEm}</em>}
-              </Big>
-            ); })()}
+              </p>
+            ) : (
+              <div className="mt-4 font-serif text-[44px] md:text-[72px] leading-[0.98] tracking-tight text-balance">
+                <h1>{h.title}{h.titleEm ? ` ${h.titleEm}` : ''}</h1>
+              </div>
+            )}
             <p className="mt-5 text-[16px] md:text-[18px] leading-8 text-white/85 max-w-[560px]">{h.body}</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a href="#book" className="h-12 px-6 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
@@ -218,7 +224,7 @@ export default async function TherapyLanding({ page }) {
             </div>
             {page.how.steps?.length > 0 && (
               <ol className="rounded-3xl border border-border bg-card p-6 md:p-7 space-y-4">
-                {page.how.stepsTitle && (() => { const T = page.headings?.howSteps ? 'h3' : 'div'; return <T className="text-[10.5px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">{page.headings?.howSteps || page.how.stepsTitle}</T>; })()}
+                {page.how.stepsTitle && (() => { const T = page.headings?.howSteps ? 'h3' : 'div'; return <Bare as={T} className="text-[10.5px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">{page.headings?.howSteps || page.how.stepsTitle}</Bare>; })()}
                 {page.how.steps.map((s, i) => (
                   <li key={s} className="flex gap-4">
                     <span className="h-8 w-8 shrink-0 rounded-full bg-brand-soft text-brand text-[13px] font-semibold flex items-center justify-center">{i + 1}</span>
@@ -317,7 +323,7 @@ export default async function TherapyLanding({ page }) {
       {page.reviews?.length > 0 && (
         <section className="py-14 md:py-20">
           <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-            <SectionHead page={page} k="reviews" eyebrow="Testimonials" h={page.reviewsTitle || 'What our guests say.'} />
+            <SectionHead page={page} k="reviews" eyebrow="Testimonials" h={page.reviewsTitle || 'What do our guests say?'} />
             <div className="mt-8 grid md:grid-cols-2 gap-4">
               {page.reviews.map((r) => (
                 <figure key={r.author} className="rounded-2xl border border-border bg-card p-5 flex flex-col">
@@ -361,7 +367,7 @@ export default async function TherapyLanding({ page }) {
             {page.faqs.map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="cursor-pointer list-none flex items-start justify-between gap-4 text-[15px] font-semibold">
-                  {(() => { const Q = page.headings ? (page.headings.faqTag || 'h3') : 'span'; return <Q className="text-[15px] font-semibold">{f.q}</Q>; })()} <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
+                  <h3>{f.q}</h3> <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
                 </summary>
                 <p className="mt-2 text-[14.5px] leading-7 text-muted-foreground whitespace-pre-line">{f.a}</p>
               </details>
@@ -384,7 +390,7 @@ export default async function TherapyLanding({ page }) {
                   // tag: 'h2' | 'h3' as on the old page; untagged copy on a
                   // `headings` page isn't a heading there, so it gets none here.
                   const T = s.tag || (page.headings ? 'div' : 'h2');
-                  return <T className={`font-serif tracking-tight ${T === 'h3' ? 'text-[20px]' : 'text-[24px]'}`}>{s.h}</T>;
+                  return <Bare as={T} className={`font-serif tracking-tight ${T === 'h3' ? 'text-[20px]' : 'text-[24px]'}`}>{s.h}</Bare>;
                 })()}
                 {(Array.isArray(s.p) ? s.p : [s.p]).map((p) => (
                   <p key={p.slice(0, 40)} className="mt-2 text-[14.5px] leading-7 text-muted-foreground">{p}</p>

@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/date';
 import BookingActions from './BookingActions';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Booking · Salt World' };
+export const metadata = { title: 'Booking' };
 
 function fmtTimeRange(fromIso, toIso) {
   const f = new Date(fromIso), t = new Date(toIso);

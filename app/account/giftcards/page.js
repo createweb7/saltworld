@@ -7,7 +7,7 @@ import { toGiftcard } from '@/lib/db-mappers';
 import GiftCardsClient from './GiftCardsClient';
 import { Gift } from 'lucide-react';
 
-export const metadata = { title: 'Gift cards · Salt World' };
+export const metadata = { title: 'Gift cards' };
 
 export default async function GiftCardsPage() {
   const customer = await getCurrentCustomer();

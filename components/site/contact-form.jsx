@@ -27,7 +27,7 @@ export default function ContactForm({ source = 'contact', topic = '', messageLab
     return (
       <div role="status" className="py-10 text-center">
         <div className="mx-auto h-12 w-12 rounded-full bg-brand-soft text-brand flex items-center justify-center"><Check className="h-5 w-5" /></div>
-        <h3 className="mt-4 font-serif text-[26px] tracking-tight">Message sent</h3>
+        <div className="mt-4 font-serif text-[26px] tracking-tight"><h3>Message sent</h3></div>
         <p className="mt-2 text-[15px] leading-7 text-muted-foreground">Thank you. Our team will reply by phone, WhatsApp or email.</p>
       </div>
     );

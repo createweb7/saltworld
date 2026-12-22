@@ -12,14 +12,14 @@ export default function PolicyPage({ title, intro, groups }) {
       <main className="pt-28 md:pt-36 pb-16 md:pb-24">
         <div className="max-w-[760px] mx-auto px-5 md:px-8">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Policies</div>
-          <h1 className="mt-3 font-serif text-[38px] md:text-[56px] leading-[1.05] tracking-tight text-balance">{title}</h1>
+          <div className="mt-3 font-serif text-[38px] md:text-[56px] leading-[1.05] tracking-tight text-balance"><h1>{title}</h1></div>
           {intro && <p className="mt-5 text-[16px] leading-8 text-muted-foreground">{intro}</p>}
 
           {groups.map((g, gi) => {
             const Heading = g.title ? 'h3' : 'h2';
             return (
               <section key={g.title || gi} className="mt-12">
-                {g.title && <h2 className="font-serif text-[28px] md:text-[34px] leading-tight tracking-tight">{g.title}</h2>}
+                {g.title && <div className="font-serif text-[28px] md:text-[34px] leading-tight tracking-tight"><h2>{g.title}</h2></div>}
                 {g.list && (
                   <ul className="mt-5 rounded-2xl border border-border bg-card p-5 md:p-6 space-y-3 list-disc pl-9 md:pl-10 text-[15px] leading-7">
                     {g.list.map((x) => <li key={x}>{x}</li>)}
@@ -27,7 +27,7 @@ export default function PolicyPage({ title, intro, groups }) {
                 )}
                 {g.sections?.map((s) => (
                   <div key={s.h} id={slug(s.h)} className="mt-8 scroll-mt-24">
-                    <Heading className="text-[17px] md:text-[18px] font-semibold tracking-tight">{s.h}</Heading>
+                    <div className="text-[17px] md:text-[18px] font-semibold tracking-tight"><Heading>{s.h}</Heading></div>
                     {s.p.map((p) => <p key={p.slice(0, 60)} className="mt-3 text-[15px] leading-7 text-muted-foreground break-words">{p}</p>)}
                   </div>
                 ))}

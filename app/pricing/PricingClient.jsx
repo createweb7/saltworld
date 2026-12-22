@@ -99,7 +99,7 @@ export default function PricingClient({ packages = [] }) {
           {groups.map((g) => (
             <section key={g.n} className="pb-10">
               <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-                <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-4">{GROUP_TITLES[g.n] || `${g.n} therapies`}</h2>
+                <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-4"><h2>{GROUP_TITLES[g.n] || `${g.n} therapies`}</h2></div>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {g.items.map((p) => <PackageCard key={p.slug} p={p} />)}
                 </div>

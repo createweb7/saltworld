@@ -7,7 +7,7 @@ import { getSupabase } from '@/lib/supabase';
 import { TopNav, SiteFooter } from '@/components/site/shell';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Wallet · Salt World' };
+export const metadata = { title: 'Wallet' };
 
 async function loadWallet(customerId) {
   const [balance, txs, cfg] = await Promise.all([

@@ -27,9 +27,9 @@ export function MembershipLocked({ name }) {
 
         <div className="order-1 lg:order-2">
           <div className="text-[11px] uppercase tracking-[0.22em] font-semibold text-muted-foreground">Memberships</div>
-          <h1 className="mt-3 font-serif text-[40px] md:text-[56px] leading-[1.02] tracking-tight text-balance">
-            {first ? <>{first}, your first visit <em className="italic font-normal">is the key.</em></> : <>Your first visit <em className="italic font-normal">is the key.</em></>}
-          </h1>
+          <div className="mt-3 font-serif text-[40px] md:text-[56px] leading-[1.02] tracking-tight text-balance"><h1>
+            {first ? <>{first}, your first visit is the key.</> : <>Your first visit is the key.</>}
+          </h1></div>
           <p className="mt-5 text-[15px] leading-8 text-muted-foreground max-w-[480px]">
             Memberships are for guests who already know the feeling. We don’t see a booking on your account yet. Book any experience once and plans of 4, 8 or 12 sessions open up for you.
           </p>

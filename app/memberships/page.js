@@ -11,7 +11,7 @@ import { hasBookedBefore } from '@/lib/membership-eligibility';
 import { MembershipLocked } from '@/components/site/membership-locked';
 
 export const metadata = {
-  title: 'Memberships · Salt World',
+  title: 'Memberships',
   description: 'Plans of 4, 8 or 12 sessions for any Salt World experience, solo or as a couple.',
 };
 
@@ -43,7 +43,7 @@ export default async function MembershipsIndex() {
       <section className="pt-32 md:pt-36 pb-10">
         <div className="max-w-[1080px] mx-auto px-5 md:px-8 text-center">
           <div className="text-[10.5px] uppercase tracking-[0.24em] font-semibold text-muted-foreground">Memberships</div>
-          <h1 className="mt-3 font-serif text-[42px] md:text-[64px] leading-[1.02] tracking-tight text-balance">Commit to <em className="italic font-normal">the practice.</em></h1>
+          <div className="mt-3 font-serif text-[42px] md:text-[64px] leading-[1.02] tracking-tight text-balance"><h1>Commit to the practice.</h1></div>
           <p className="mt-4 text-[16px] leading-8 text-muted-foreground max-w-[600px] mx-auto">Choose the experience you love and come back 4, 8 or 12 times. The more visits you take, the less each one costs.</p>
         </div>
       </section>
@@ -53,7 +53,7 @@ export default async function MembershipsIndex() {
       {others.length > 0 && (
         <section className="py-10 md:py-14">
           <div className="max-w-[1080px] mx-auto px-5 md:px-8">
-            <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-4">Other plans</h2>
+            <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-4"><h2>Other plans</h2></div>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
               {others.map((p) => <PlanCard key={p.id} p={p} />)}
             </div>
@@ -63,7 +63,7 @@ export default async function MembershipsIndex() {
 
       <section className="py-14 border-t border-border">
         <div className="max-w-[720px] mx-auto px-5 md:px-8">
-          <h2 className="font-serif text-[26px] tracking-tight leading-tight">What you get with every plan</h2>
+          <div className="font-serif text-[26px] tracking-tight leading-tight"><h2>What you get with every plan</h2></div>
           <ul className="mt-5 space-y-3 text-[14.5px] leading-7">
             <li className="flex items-start gap-3"><Check className="h-4 w-4 mt-1 text-brand shrink-0" /> Freeze once per period at no cost — travel, injury, whatever life brings.</li>
             <li className="flex items-start gap-3"><Check className="h-4 w-4 mt-1 text-brand shrink-0" /> Book online or from the app; choose “Use my membership” when you confirm.</li>

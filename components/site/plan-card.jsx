@@ -22,7 +22,7 @@ export function PlanCard({ p, highlight }) {
       <div className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground">
         {p.type === 'unlimited' ? 'Unlimited' : 'Session pack'}
       </div>
-      <h3 className="mt-1 font-serif text-[22px] leading-tight tracking-tight">{p.name}</h3>
+      <div className="mt-1 font-serif text-[22px] leading-tight tracking-tight"><h3>{p.name}</h3></div>
       <div className="mt-3 flex items-baseline gap-1">
         <span className="font-serif text-[32px] leading-none tracking-tight">{formatCurrency(p.price)}</span>
         {p.gstPercent > 0 && <span className="text-[11px] text-muted-foreground">incl. {p.gstPercent}% GST</span>}

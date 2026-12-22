@@ -37,7 +37,7 @@ export const renderBlock = (b) => {
       return (
         <Section>
           <div className="max-w-[760px] mx-auto">
-            {p.title && <h2 className="font-serif text-3xl md:text-4xl tracking-tight mb-6">{p.title}</h2>}
+            {p.title && <div className="font-serif text-3xl md:text-4xl tracking-tight mb-6"><h2>{p.title}</h2></div>}
             <div
               className="prose prose-sm max-w-none [&_h2]:font-serif [&_h2]:font-bold [&_h2]:text-[20px] [&_h2]:mt-8 [&_h3]:font-serif [&_h3]:font-bold [&_h3]:text-[15px] [&_h3]:mt-6 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 text-[13px] leading-[1.65] text-foreground/90"
               dangerouslySetInnerHTML={{ __html: p.html || '' }}
@@ -61,7 +61,7 @@ export const renderBlock = (b) => {
         <Section>
           {(p.title || p.subtitle) && (
             <div className="text-center mb-8">
-              {p.title && <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">{p.title}</h2>}
+              {p.title && <div className="text-3xl md:text-4xl font-semibold tracking-tight"><h2>{p.title}</h2></div>}
               {p.subtitle && <p className="mt-2 text-[15px] text-muted-foreground">{p.subtitle}</p>}
             </div>
           )}
@@ -76,7 +76,7 @@ export const renderBlock = (b) => {
     case 'testimonials':
       return (
         <Section>
-          {p.title && <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center mb-8">{p.title}</h2>}
+          {p.title && <div className="text-3xl md:text-4xl font-semibold tracking-tight text-center mb-8"><h2>{p.title}</h2></div>}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(p.items || []).map((t, i) => (
               <TestimonialCard key={i} quote={t.quote} author={t.author} role={t.role} rating={t.rating || 5} />

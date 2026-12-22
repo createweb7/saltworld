@@ -38,7 +38,7 @@ export async function generateMetadata({ params }) {
   const o = getOutcome(slug);
   const page = OUTCOME_PAGES[slug];
   if (!o || !page) return { title: 'Not found' };
-  const title = `${o.title} in Bengaluru · Salt World`;
+  const title = `${o.title} in Bengaluru | Salt World`;
   const url = siteUrl(`/outcomes/${slug}`);
   return {
     title: { absolute: title },
@@ -91,7 +91,8 @@ export default async function OutcomePage({ params }) {
     .map((t) => ({ ...t, ...EXPERIENCE[t.slug], ...facts(meta[t.slug]), why: page.why?.[t.slug] }));
   const lowest = Math.min(...steps.map((s) => s.from).filter(Boolean));
   const { solo, couple } = packagesFor(meta, steps.map((s) => s.slug));
-  const faqs = (page.faqs || []).map(([l, i]) => LANDING[l]?.faqs?.[i]).filter(Boolean);
+  // Same questions as the therapy pages, minus their "1. " numbering.
+  const faqs = (page.faqs || []).map(([l, i]) => LANDING[l]?.faqs?.[i]).filter(Boolean).map((f) => ({ ...f, q: f.q.replace(/^\d+\.\s*/, '') }));
   const hasFloat = steps.some((s) => s.slug === 'float-therapy');
   const pool = hasFloat
     ? COUPLE_REVIEWS.map((r) => ({ quote: r.quote, author: r.author, meta: r.source }))
@@ -150,9 +151,9 @@ export default async function OutcomePage({ params }) {
                 <span className="h-7 w-7 rounded-full bg-[#9fe3dc] text-[#0b1a1f] grid place-items-center">{Icon && <Icon className="h-3.5 w-3.5" />}</span>
                 {outcome.title}
               </div>
-              <h1 className="rise mt-5 font-serif text-[44px] md:text-[68px] leading-[0.98] tracking-tight">
-                {page.headline}<br /><em className="italic font-normal text-[#9fe3dc]">{page.headlineEm}</em>
-              </h1>
+              <div className="rise mt-5 font-serif text-[44px] md:text-[68px] leading-[0.98] tracking-tight"><h1>
+                {page.headline}{' '}{page.headlineEm}
+              </h1></div>
               <p className="rise mt-5 text-[15.5px] md:text-[17px] leading-8 text-white/75">{page.intro}</p>
               <div className="rise mt-8 flex flex-wrap items-center gap-3">
                 <Link href={bookHref} className="h-12 px-6 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
@@ -179,9 +180,9 @@ export default async function OutcomePage({ params }) {
             <div className="flex items-end justify-between flex-wrap gap-6">
               <div className="max-w-[640px]">
                 <Eyebrow>How it works</Eyebrow>
-                <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">
-                  {steps.length > 1 ? <>{steps.length} experiences, <em className="italic font-normal">one goal.</em></> : <>One experience, <em className="italic font-normal">one goal.</em></>}
-                </h2>
+                <div className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight"><h2>
+                  {steps.length > 1 ? <>{steps.length} experiences, one goal.</> : <>One experience, one goal.</>}
+                </h2></div>
                 <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[540px]">
                   Book one on its own or combine them in a single visit. If you do more than one, this is the order we suggest.
                 </p>
@@ -208,7 +209,7 @@ export default async function OutcomePage({ params }) {
                     )}
                   </div>
                   <div className="flex-1 flex flex-col p-5">
-                    <h3 className="font-serif text-[24px] leading-tight tracking-tight">{s.name}</h3>
+                    <div className="font-serif text-[24px] leading-tight tracking-tight"><h3>{s.name}</h3></div>
                     <div className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
                       <Clock className="h-3 w-3" />{[s.duration, s.from && `from ${inr(s.from)}`].filter(Boolean).join(' · ')}
                     </div>
@@ -236,7 +237,7 @@ export default async function OutcomePage({ params }) {
                 <div className="rise inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] font-semibold text-muted-foreground">
                   <Building2 className="h-3.5 w-3.5" /> For teams
                 </div>
-                <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Tell us about <em className="italic font-normal">your team.</em></h2>
+                <div className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight"><h2>Tell us about your team.</h2></div>
                 <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[480px]">
                   Team outings, offsites and corporate gifting, planned around your group. Share a few details and we&rsquo;ll put together a proposal.
                 </p>
@@ -252,7 +253,7 @@ export default async function OutcomePage({ params }) {
               <div className="flex items-end justify-between flex-wrap gap-6">
                 <div className="max-w-[640px]">
                   <Eyebrow>Packages</Eyebrow>
-                  <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Do it all <em className="italic font-normal">in one visit.</em></h2>
+                  <div className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight"><h2>Do it all in one visit.</h2></div>
                   <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[520px]">
                     Combinations of these experiences, priced for less than booking each one separately.
                   </p>
@@ -273,7 +274,7 @@ export default async function OutcomePage({ params }) {
               <div className="flex items-end justify-between flex-wrap gap-6">
                 <div>
                   <Eyebrow light>In their words</Eyebrow>
-                  <h2 className="rise mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight">Loved by our guests.</h2>
+                  <div className="rise mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight"><h2>Loved by our guests.</h2></div>
                 </div>
                 <RatingBadges tone="dark" className="rise" />
               </div>
@@ -294,8 +295,9 @@ export default async function OutcomePage({ params }) {
           <Reveal className="py-20 md:py-28">
             <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-16">
               <div>
-                <Eyebrow>Good to know</Eyebrow>
-                <h2 className="rise mt-3 font-serif text-[38px] md:text-[50px] leading-[1.02] tracking-tight">Questions, <em className="italic font-normal">answered.</em></h2>
+                {/* Same outline as the therapy pages: the FAQ section's h2 is "Frequently Asked Questions", each question an h3. */}
+                <Eyebrow><h2>Frequently Asked Questions</h2></Eyebrow>
+                <div className="rise mt-3 font-serif text-[38px] md:text-[50px] leading-[1.02] tracking-tight">Questions, <em className="italic font-normal">answered.</em></div>
                 <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[380px]">Something else on your mind? Our team is happy to help.</p>
                 <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="rise mt-6 h-11 px-5 rounded-full border border-border text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-muted">
                   <MessageCircle className="h-4 w-4" /> Ask us on WhatsApp
@@ -305,7 +307,7 @@ export default async function OutcomePage({ params }) {
                 {faqs.map((f, i) => (
                   <details key={`${i}-${f.q}`} className="group py-5">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[16px] md:text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
-                      {f.q}
+                      <h3>{f.q}</h3>
                       <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                     </summary>
                     <div className="mt-3 text-[14.5px] leading-7 text-muted-foreground">{f.a}</div>
@@ -322,7 +324,7 @@ export default async function OutcomePage({ params }) {
             <div className="flex items-end justify-between flex-wrap gap-6">
               <div>
                 <Eyebrow>Explore more</Eyebrow>
-                <h2 className="rise mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight">Looking for <em className="italic font-normal">something else?</em></h2>
+                <div className="rise mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight"><h2>Looking for something else?</h2></div>
               </div>
               <SectionLink href="/outcomes" className="rise">All outcomes</SectionLink>
             </div>

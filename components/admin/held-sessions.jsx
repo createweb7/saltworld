@@ -34,7 +34,7 @@ const HELD_PILL = {
 
 // Held sessions on this booking: rebook any of them on a new date (no
 // charge), or refund them to the guest's wallet in special cases.
-export default function HeldSessions({ booking: b, onChanged, heading = 'Held sessions', className = 'mt-6' }) {
+export default function HeldSessions({ booking: b, onChanged, heading = 'Held sessions', className = 'mt-6', bookingHref = (bid) => `/admin/bookings/${bid}` }) {
   const [sel, setSel] = useState([]);
   const [rebookOpen, setRebookOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
@@ -58,7 +58,7 @@ export default function HeldSessions({ booking: b, onChanged, heading = 'Held se
                 <span className="block text-[11px] text-muted-foreground">
                   {st === 'held' && `Valid until ${fmtDay(h.expiresAt)}`}
                   {st === 'expired' && `Expired ${fmtDay(h.expiresAt)}`}
-                  {st === 'rebooked' && <>Booked as <Link href={`/admin/bookings/${h.rebookedBookingId}`} className="font-mono underline underline-offset-2">{h.rebookedRef}</Link></>}
+                  {st === 'rebooked' && <>Booked as <Link href={bookingHref(h.rebookedBookingId)} className="font-mono underline underline-offset-2">{h.rebookedRef}</Link></>}
                   {st === 'refunded' && `${inr(h.refundInr)} added to wallet ${fmtDay(h.refundedAt)}`}
                   {st === 'cancelled' && 'Booking was cancelled'}
                 </span>

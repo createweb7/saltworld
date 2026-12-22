@@ -96,7 +96,7 @@ export default function SubscriptionPlans({ cards = [] }) {
         {groups.map((g) => (
           <section key={g.n} className="pb-10">
             <div className="max-w-[1180px] mx-auto px-5 md:px-8">
-              <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-4">{GROUPS[g.n] || `${g.n} therapies`}</h2>
+              <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold mb-4"><h2>{GROUPS[g.n] || `${g.n} therapies`}</h2></div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {g.items.map(({ c, s }) => <PlanPackCard key={c.slug} c={c} s={s} />)}
               </div>
@@ -114,7 +114,7 @@ function PlanPackCard({ c, s }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5 flex flex-col">
       <div className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground">{c.mode === 'couple' ? 'Couple' : 'Solo'} · {s.sessions} sessions</div>
-      <h3 className="mt-1 font-serif text-[21px] leading-tight tracking-tight">{c.name}</h3>
+      <div className="mt-1 font-serif text-[21px] leading-tight tracking-tight"><h3>{c.name}</h3></div>
       <div className="mt-3 flex items-baseline flex-wrap gap-x-2 gap-y-1">
         <span className="font-serif text-[30px] leading-none tracking-tight">{inr(s.price)}</span>
         {save > 0 && <span className="text-[14px] text-muted-foreground line-through">{inr(full)}</span>}

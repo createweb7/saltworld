@@ -151,9 +151,9 @@ export default function GiftsPage() {
               <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
                 <Gift className="h-3.5 w-3.5" /> Gift experiences
               </div>
-              <h1 className="mt-4 font-serif text-[44px] md:text-[68px] leading-[1] tracking-tight text-balance">
-                A gift they&rsquo;ll<br /><span className="italic text-brand">actually use.</span>
-              </h1>
+              <div className="mt-4 font-serif text-[44px] md:text-[68px] leading-[1] tracking-tight text-balance"><h1>
+                A gift they&rsquo;ll{' '}actually use.
+              </h1></div>
               <p className="mt-5 text-[15.5px] md:text-[16px] leading-8 text-muted-foreground max-w-[520px]">
                 Gift a specific experience — a full outcome package like Stress Relief or Recovery — or a flexible amount
                 they can put toward anything. Paid and issued instantly; print it or send it whenever you&rsquo;re ready.
@@ -177,7 +177,7 @@ export default function GiftsPage() {
           <div className="max-w-[1240px] mx-auto px-5 md:px-8">
             <div className="max-w-[640px]">
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Gift an experience</div>
-              <h2 className="mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight text-balance">Gift the exact experience.</h2>
+              <div className="mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight text-balance"><h2>Gift the exact experience.</h2></div>
               <p className="mt-3 text-[14px] text-muted-foreground">Pick an outcome, choose a package, and gift that full journey — not just a balance.</p>
             </div>
             <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -206,7 +206,7 @@ export default function GiftsPage() {
           <div className="max-w-[1240px] mx-auto px-5 md:px-8">
             <div className="max-w-[720px]">
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Or gift any amount</div>
-              <h2 className="mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight text-balance">Let them choose.</h2>
+              <div className="mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight text-balance"><h2>Let them choose.</h2></div>
             </div>
 
             <div className="mt-10 grid md:grid-cols-2 gap-10 md:gap-14">

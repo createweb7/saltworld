@@ -16,7 +16,7 @@ import { siteUrl } from '@/lib/site-url';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Couple Float Tank in Bengaluru | Float Therapy for Couples | SaltWorld',
+  title: { absolute: 'Couple Float Tank in Bengaluru | Float Therapy for Couples | SaltWorld' },
   description: "Float together in India's largest float tank at Salt World, HSR Layout, Bengaluru. Private room, zero gravity, add a cake or flowers. A unique anniversary, birthday or Valentine's gift. Book online.",
   alternates: { canonical: siteUrl('/couple-float') },
   openGraph: { images: ['/couple-float/hero-tank.webp'] },
@@ -74,9 +74,9 @@ export default async function CoupleFloatPage() {
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-3 py-1 text-[11px] uppercase tracking-[0.2em] font-semibold">
               <Sparkles className="h-3 w-3" /> Couple Float · HSR Layout
             </div>
-            <h1 className="mt-4 font-serif text-[46px] md:text-[76px] leading-[0.98] tracking-tight text-balance">
-              Float in <em className="italic font-normal">love.</em>
-            </h1>
+            <div className="mt-4 font-serif text-[46px] md:text-[76px] leading-[0.98] tracking-tight text-balance"><h1>
+              Float in love.
+            </h1></div>
             <p className="mt-5 text-[16px] md:text-[18px] leading-8 text-white/85 max-w-[540px]">
               Zero gravity, side by side, in Asia&rsquo;s largest float tank. A deeply intimate experience — and a gift your partner will never forget.
             </p>
@@ -102,7 +102,7 @@ export default async function CoupleFloatPage() {
         <div className="max-w-[1180px] mx-auto px-5 md:px-8 grid lg:grid-cols-[1fr_400px] gap-10 lg:gap-14 items-start">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Experience a zero</div>
-            <h2 className="mt-3 font-serif text-[34px] md:text-[46px] leading-[1.05] tracking-tight">Nothing but the two of you.</h2>
+            <div className="mt-3 font-serif text-[34px] md:text-[46px] leading-[1.05] tracking-tight"><h2>Nothing but the two of you.</h2></div>
             <p className="mt-4 text-[15.5px] leading-8 text-muted-foreground max-w-[560px]">
               Body-temperature water with half a tonne of dissolved Epsom salt holds you both up effortlessly. The world goes quiet, your bodies let go, and the mind drifts into deep calm.
             </p>
@@ -135,7 +135,7 @@ export default async function CoupleFloatPage() {
       <section className="py-14 md:py-20 bg-card border-y border-border">
         <div className="max-w-[1180px] mx-auto px-5 md:px-8">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Why couples choose Salt World</div>
-          <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight max-w-[700px]">Not just a gift. A retreat for body and mind.</h2>
+          <div className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight max-w-[700px]"><h2>Not just a gift. A retreat for body and mind.</h2></div>
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WHY.map((w, i) => {
               const Icon = WHY_ICONS[i];
@@ -162,7 +162,7 @@ export default async function CoupleFloatPage() {
           <div className="grid md:grid-cols-[1fr_auto] gap-6 items-end">
             <div>
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Make it an occasion</div>
-              <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">Cake, flowers and a little surprise.</h2>
+              <div className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight"><h2>Cake, flowers and a little surprise.</h2></div>
               <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[600px]">Celebrate an anniversary, birthday or proposal with your float, a cake-cutting and a bouquet. Pick add-ons when you book — our team confirms them with you on WhatsApp.</p>
             </div>
             <a href="#book" className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold inline-flex items-center gap-2 justify-self-start">Plan your surprise <ArrowRight className="h-4 w-4" /></a>
@@ -186,7 +186,7 @@ export default async function CoupleFloatPage() {
           <img src="/couple-float/host-deepthi.webp" alt="Deepthi Babu, founder of Salt World" className="h-[220px] w-[220px] rounded-3xl object-cover" loading="lazy" />
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Meet your host</div>
-            <h2 className="mt-2 font-serif text-[32px] tracking-tight">Deepthi Babu</h2>
+            <div className="mt-2 font-serif text-[32px] tracking-tight"><h2>Deepthi Babu</h2></div>
             <div className="text-[13px] text-muted-foreground">Founder &amp; your host at Salt World</div>
             <p className="mt-4 text-[15px] leading-7">
               Deepthi has hosted 500+ guests and 100+ couples in the float tank, with care, warmth and real knowledge of floating. She&rsquo;s behind every 5-star rating on Google, Facebook and TripAdvisor — and she&rsquo;ll make sure your first float together feels easy and special.
@@ -201,7 +201,7 @@ export default async function CoupleFloatPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Rated top on Google &amp; TripAdvisor</div>
-              <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">What couples say.</h2>
+              <div className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight"><h2>What do couples say?</h2></div>
             </div>
             <div className="flex gap-3 text-[13px]">
               <a href="https://www.google.com/search?q=Salt+World+HSR+Bengaluru" target="_blank" rel="noreferrer" className="underline underline-offset-2 text-muted-foreground hover:text-foreground">Read on Google</a>
@@ -228,7 +228,7 @@ export default async function CoupleFloatPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Make a day of it</div>
-              <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">Couple packages with Float.</h2>
+              <div className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight"><h2>Couple packages with Float.</h2></div>
             </div>
             <SectionLink href="/pricing#couple">All couple packages</SectionLink>
           </div>
@@ -236,7 +236,7 @@ export default async function CoupleFloatPage() {
             {pairs.map((p) => (
               <div key={p.slug} className="rounded-2xl border border-border bg-card p-5 flex flex-col">
                 <div className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground">Couple</div>
-                <h3 className="mt-1 font-serif text-[20px] leading-tight tracking-tight">{p.name}</h3>
+                <div className="mt-1 font-serif text-[20px] leading-tight tracking-tight"><h3>{p.name}</h3></div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="font-serif text-[26px] leading-none">{inr(p.price)}</span>
                   {p.was && p.was > p.price && <span className="text-[13px] text-muted-foreground line-through">{inr(p.was)}</span>}
@@ -255,12 +255,12 @@ export default async function CoupleFloatPage() {
       <section className="py-14 md:py-20 bg-card border-y border-border">
         <div className="max-w-[820px] mx-auto px-5 md:px-8">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">FAQs</div>
-          <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">Before you float.</h2>
+          <div className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight"><h2>Before you float.</h2></div>
           <div className="mt-8 divide-y divide-border border-y border-border">
             {FAQS.map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="cursor-pointer list-none flex items-start justify-between gap-4 text-[15px] font-semibold">
-                  {f.q} <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
+                  <h3>{f.q}</h3> <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
                 </summary>
                 <p className="mt-2 text-[14.5px] leading-7 text-muted-foreground">{f.a}</p>
               </details>
@@ -282,7 +282,7 @@ export default async function CoupleFloatPage() {
         <div className="max-w-[820px] mx-auto px-5 md:px-8 space-y-8">
           {SEO_SECTIONS.map((s) => (
             <div key={s.h}>
-              <h2 className="font-serif text-[24px] tracking-tight">{s.h}</h2>
+              <div className="font-serif text-[24px] tracking-tight"><h2>{s.h}</h2></div>
               <p className="mt-2 text-[14.5px] leading-7 text-muted-foreground">{s.p}</p>
             </div>
           ))}

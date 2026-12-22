@@ -1233,6 +1233,27 @@ async function handle(req, method, segs) {
       return NextResponse.json(await toBookingFull(supabase, row));
     }
 
+    // Customer books their own held sessions (sessions left on a booking to
+    // use another day, lib/held-sessions.js) — same rules and room checks as
+    // reception's rebook, no charge.
+    //   POST /api/bookings/:id/held/rebook   body: { sessionIds, startAt, slotDate, slotTime, plan? }
+    if (segs[1] && segs[2] === 'held' && segs[3] === 'rebook' && method === 'POST') {
+      const { getCurrentCustomer } = await import('@/lib/customer-auth');
+      const customer = await getCurrentCustomer();
+      if (!customer) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+      const { data: row } = await supabase.from('bookings').select('*').eq('id', segs[1]).maybeSingle();
+      if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+      // Same ownership as the account page: their customer id, or their phone on the booking.
+      const owns = row.customer_id === customer.id || (customer.phone && row.contact_phone === customer.phone);
+      if (!owns) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+      if (['cancelled', 'payment_pending', 'expired'].includes(row.status)) return NextResponse.json({ error: `booking_${row.status}` }, { status: 400 });
+      const body = await req.json().catch(() => ({}));
+      const { rebookHeldSessions } = await import('@/lib/held-rebook');
+      const r = await rebookHeldSessions({ supabase, row, sessionIds: body.sessionIds, body, createdBy: 'customer', background });
+      if (!r.ok) return NextResponse.json({ error: r.code, ...(r.extra || {}) }, { status: r.status });
+      return NextResponse.json({ ok: true, rebooked: { id: r.rebooked.id, ref: r.rebooked.ref, slotDate: r.rebooked.slotDate, slotTime: r.rebooked.slotTime } });
+    }
+
     // Customer-initiated cancel / reschedule (cutoff enforced).
     //   POST /api/bookings/:id/cancel        body: { reason? }
     //   POST /api/bookings/:id/reschedule    body: { startAt, slotDate, slotTime, sessionMode? }
@@ -1268,7 +1289,14 @@ async function handle(req, method, segs) {
       const cancelledDoc = toBooking(after);
       import('@/lib/google-calendar').then(({ syncBookingSoon }) => syncBookingSoon(bid, background)).catch(() => {});
       const { refundCancelledBookingToWallet } = await import('@/lib/loyalty');
-      await refundCancelledBookingToWallet({ booking: cancelledDoc }).catch((e) => console.error('wallet refund on cancel failed', e));
+      const refund = await refundCancelledBookingToWallet({ booking: cancelledDoc }).catch((e) => { console.error('wallet refund on cancel failed', e); return null; });
+      // Sessions booked from held ones go back to the original booking.
+      const { returnHeldSessions } = await import('@/lib/held-rebook');
+      const held = await returnHeldSessions(supabase, after).catch((e) => { console.error('return held sessions failed', e); return null; });
+      // An unpaid hold being dropped was never a confirmed booking — no email.
+      if (row.status !== 'payment_pending') {
+        background(() => import('@/lib/booking-notices').then(({ notifyCancelled }) => notifyCancelled(cancelledDoc, { refundInr: refund?.amountInr || refund?.points || 0, held, cancelledBy: 'customer' })));
+      }
       return NextResponse.json({ ok: true, booking: await toBookingFull(supabase, after) });
     }
 

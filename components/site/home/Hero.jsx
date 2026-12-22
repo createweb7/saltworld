@@ -86,9 +86,9 @@ export default function Hero({ moods, facts }) {
       <div className="relative flex-1 flex items-end md:items-center">
         <div className="w-full max-w-[1240px] mx-auto px-5 md:px-8 pt-2 pb-10 md:pt-24 md:pb-10 [@media(min-width:768px)_and_(max-height:820px)]:pt-20 [@media(min-width:768px)_and_(max-height:820px)]:pb-6">
           <div className="min-w-0 max-w-[600px]">
-            <h1 className="font-serif text-[46px] md:text-[68px] [@media(min-width:768px)_and_(max-height:820px)]:text-[54px] leading-[0.98] tracking-tight">
-              Your reset,<br /><em className="italic font-normal text-[#9fe3dc]">in six ways.</em>
-            </h1>
+            <div className="font-serif text-[46px] md:text-[68px] [@media(min-width:768px)_and_(max-height:820px)]:text-[54px] leading-[0.98] tracking-tight"><h1>
+              Your reset,{' '}in six ways.
+            </h1></div>
             <p className="mt-4 text-[15.5px] md:text-[17px] leading-7 text-white/80 max-w-[560px]">
               Tell us how you feel. We&rsquo;ll suggest where to start.
             </p>
@@ -145,7 +145,7 @@ function Suggestion({ m }) {
             </span>
           </p>
           <div className="mt-1 leading-snug">
-            <h2 className="inline font-serif text-[21px] tracking-tight">{m.name}</h2>
+            <div className="inline font-serif text-[21px] tracking-tight"><h2>{m.name}</h2></div>
             <p className="inline text-[13.5px] text-white/70"> &nbsp;{m.why}</p>
           </div>
         </div>

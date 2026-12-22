@@ -19,7 +19,7 @@ export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
   title: {
     default: 'Salt World — Wellness sanctuary in Bengaluru',
-    template: '%s · Salt World',
+    template: '%s | Salt World',
   },
   description:
     "Bengaluru's premium wellness destination. Float therapy, salt therapy, infrared sauna, cold plunge and red-light therapy — designed around outcomes, not menus.",

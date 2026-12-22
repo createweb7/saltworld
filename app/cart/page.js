@@ -147,7 +147,7 @@ export default function CartPage() {
           <Link href="/products" className="inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> Continue shopping
           </Link>
-          <h1 className="mt-4 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight">Your cart</h1>
+          <div className="mt-4 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight"><h1>Your cart</h1></div>
 
           {items.length === 0 ? (
             <div className="mt-12 text-center py-16 rounded-2xl border border-border bg-muted/30">

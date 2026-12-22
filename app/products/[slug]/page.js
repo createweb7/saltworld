@@ -67,7 +67,7 @@ export default async function ProductDetailPage({ params }) {
             </div>
 
             <div>
-              <h1 className="font-serif text-[30px] md:text-[38px] leading-[1.1] tracking-tight text-balance">{product.name}</h1>
+              <div className="font-serif text-[30px] md:text-[38px] leading-[1.1] tracking-tight text-balance"><h1>{product.name}</h1></div>
               {product.shortDescription && product.shortDescription !== product.name && (
                 <p className="mt-2 text-[14.5px] text-muted-foreground">{product.shortDescription}</p>
               )}

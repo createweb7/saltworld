@@ -61,7 +61,7 @@ const H2 = ({ children }) => (
   <h2 className="mt-1 text-3xl md:text-[38px] font-semibold tracking-tight leading-[1.05]" style={{ fontFamily: 'var(--font-serif, Georgia), serif' }}>{children}</h2>
 );
 const Lead = ({ children }) => <p className="mt-3 text-[15.5px] leading-8 text-muted-foreground max-w-2xl">{children}</p>;
-const H3 = ({ children }) => <h3 className="mt-8 mb-2 text-[17px] font-semibold tracking-tight text-foreground">{children}</h3>;
+const H3 = ({ children }) => <div className="mt-8 mb-2 text-[17px] font-semibold tracking-tight text-foreground"><h3>{children}</h3></div>;
 const P  = ({ children }) => <p className="text-[14.5px] leading-7 text-muted-foreground mb-3">{children}</p>;
 const UL = ({ children }) => <ul className="list-disc pl-5 space-y-1.5 text-[14.5px] leading-7 text-muted-foreground mb-3">{children}</ul>;
 const OL = ({ children }) => <ol className="list-decimal pl-5 space-y-1.5 text-[14.5px] leading-7 text-muted-foreground mb-3">{children}</ol>;

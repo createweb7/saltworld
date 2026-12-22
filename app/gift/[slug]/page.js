@@ -35,9 +35,9 @@ export default async function GiftExperiencePage({ params }) {
       <main className="pt-28 md:pt-36 pb-16 md:pb-24">
         <div className="max-w-[1100px] mx-auto px-5 md:px-8">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Gift an experience</div>
-          <h1 className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.05] tracking-tight text-balance">
+          <div className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.05] tracking-tight text-balance"><h1>
             Gift {outcome.title}
-          </h1>
+          </h1></div>
           <p className="mt-4 text-[15px] text-muted-foreground max-w-[560px]">{outcome.hero?.subhead || outcome.eyebrow}</p>
           <GiftPurchaseClient outcome={{ slug: outcome.slug, title: outcome.title }} therapies={therapies} therapyMeta={therapyMeta} />
         </div>

@@ -14,7 +14,7 @@ export default function PackageCard({ p }) {
         </div>
       )}
       <div className="text-[10.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground">{p.mode === 'couple' ? 'Couple' : 'Solo'}</div>
-      <h3 className="mt-1 font-serif text-[21px] leading-tight tracking-tight">{p.name}</h3>
+      <div className="mt-1 font-serif text-[21px] leading-tight tracking-tight"><h3>{p.name}</h3></div>
       <div className="mt-3 flex items-baseline flex-wrap gap-x-2 gap-y-1">
         <span className="font-serif text-[30px] leading-none tracking-tight">{inr(p.price)}</span>
         {p.was && <span className="text-[14px] text-muted-foreground line-through">{inr(p.was)}</span>}

@@ -24,7 +24,7 @@ export default function SaltNotes() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Salt notes</div>
-            <h2 className="mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight">Small reads. <em className="italic font-normal">A minute each.</em></h2>
+            <div className="mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight"><h2>Small reads. A minute each.</h2></div>
           </div>
           <SectionLink href="/journal">The journal</SectionLink>
         </div>

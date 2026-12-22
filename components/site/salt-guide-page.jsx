@@ -45,7 +45,7 @@ const Eyebrow = ({ children, className = '' }) => (
   <div className={`text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold ${className}`}>{children}</div>
 );
 const H2 = ({ children, className = '' }) => (
-  <h2 className={`mt-3 font-serif text-[30px] md:text-[40px] leading-[1.06] tracking-tight text-balance ${className}`}>{children}</h2>
+  <div className={`mt-3 font-serif text-[30px] md:text-[40px] leading-[1.06] tracking-tight text-balance ${className}`}><h2>{children}</h2></div>
 );
 const Wrap = ({ children, className = '' }) => (
   <div className={`max-w-[1180px] mx-auto px-5 md:px-8 ${className}`}>{children}</div>
@@ -65,9 +65,9 @@ function Hero({ page, from }) {
           <div className="inline-flex items-center gap-2 rounded-full bg-brand-soft text-brand px-3 py-1 text-[11px] uppercase tracking-[0.2em] font-semibold">
             <Sparkles className="h-3 w-3" /> {h.eyebrow || 'Salt therapy for'}{isCondition && !h.eyebrow ? ` ${page.name.toLowerCase()}` : ''}
           </div>
-          <h1 className="mt-4 font-serif text-[40px] md:text-[64px] leading-[1.0] tracking-tight text-balance">
-            {h.title} {h.em && <em className="italic font-normal text-brand">{h.em}</em>}
-          </h1>
+          <div className="mt-4 font-serif text-[40px] md:text-[64px] leading-[1.0] tracking-tight text-balance"><h1>
+            {h.title}{h.em ? ` ${h.em}` : ''}
+          </h1></div>
           <p className="mt-5 text-[16px] md:text-[17.5px] leading-8 text-muted-foreground max-w-[540px]">{h.body}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link href={cta.href} className="h-12 px-6 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover transition-colors">
@@ -397,7 +397,7 @@ function ConditionBody({ page, from }) {
         <Wrap className="grid md:grid-cols-[1fr_1.1fr] gap-10 items-center">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] text-white/60 font-semibold">How often to come</div>
-            <h2 className="mt-3 font-serif text-[30px] md:text-[40px] leading-[1.06] tracking-tight">A course, not a one-off.</h2>
+            <div className="mt-3 font-serif text-[30px] md:text-[40px] leading-[1.06] tracking-tight"><h2>A course, not a one-off.</h2></div>
             <p className="mt-4 text-[15px] leading-7 text-white/75">{page.plan.note}</p>
             <Link href="/book?therapy=salt-therapy" className="mt-7 h-12 px-6 rounded-full bg-cta text-white text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover transition-colors">
               Book a session{from ? ` · from ${inr(from)}` : ''} <ArrowRight className="h-4 w-4" />
@@ -461,7 +461,7 @@ function Faqs({ faqs }) {
           {faqs.map((f) => (
             <details key={f.q} className="group py-4">
               <summary className="cursor-pointer list-none flex items-start justify-between gap-4 text-[15px] font-semibold">
-                {f.q} <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
+                <h3>{f.q}</h3> <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
               </summary>
               <p className="mt-2 text-[14.5px] leading-7 text-muted-foreground">{f.a}</p>
             </details>
@@ -496,7 +496,7 @@ function MoreLinks({ page }) {
     <section className="py-14 md:py-20 bg-card border-t border-border">
       <Wrap>
         <Eyebrow>{isCondition ? 'Other conditions' : 'Salt therapy for'}</Eyebrow>
-        <H2>{isCondition ? 'Explore more.' : 'What brings people in.'}</H2>
+        <H2>{isCondition ? 'Explore more.' : 'What brings people in?'}</H2>
         <div className={`mt-8 grid grid-cols-2 md:grid-cols-3 ${isCondition ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-3`}>
           {links.map((l) => {
             const Icon = l.icon;

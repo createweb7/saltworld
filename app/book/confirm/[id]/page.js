@@ -89,10 +89,10 @@ export default async function ConfirmPage({ params }) {
         <div className="inline-flex items-center gap-2 rounded-full bg-brand/10 border border-brand/30 text-brand px-3 py-1 text-[11px] uppercase tracking-[0.18em] font-semibold">
           <Check className="h-3 w-3" /> Confirmed
         </div>
-        <h1 className="mt-6 font-serif text-[46px] md:text-[76px] leading-[1] tracking-tight text-balance">
-          You&rsquo;re booked.<br />
-          <span className="italic text-muted-foreground">We&rsquo;ll see you soon.</span>
-        </h1>
+        <div className="mt-6 font-serif text-[46px] md:text-[76px] leading-[1] tracking-tight text-balance"><h1>
+          You&rsquo;re booked.{' '}
+          We&rsquo;ll see you soon.
+        </h1></div>
         <p className="mt-6 text-[16px] leading-8 text-muted-foreground max-w-[540px]">
           A confirmation has been noted against reference <span className="font-mono text-foreground">{b.ref}</span>.
           Bring nothing but yourself. First-visit paperwork is done on arrival.
@@ -151,9 +151,9 @@ export default async function ConfirmPage({ params }) {
                 <div className="text-[11px] uppercase tracking-[0.18em] text-brand font-semibold inline-flex items-center gap-1.5">
                   <Sparkles className="h-3 w-3" /> Your itinerary
                 </div>
-                <h2 className="mt-1 font-serif text-[24px] leading-tight tracking-tight">
+                <div className="mt-1 font-serif text-[24px] leading-tight tracking-tight"><h2>
                   {isMulti ? 'Sequenced across your journey' : 'Reserved for you'}
-                </h2>
+                </h2></div>
               </div>
               {b.blockedFrom && b.blockedTo && (
                 <div className="text-[12px] text-muted-foreground inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-border">

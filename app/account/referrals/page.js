@@ -7,7 +7,7 @@ import { TopNav, SiteFooter } from '@/components/site/shell';
 import { formatDate } from '@/lib/date';
 import ShareButtons from './ShareButtons';
 
-export const metadata = { title: 'My referrals · Salt World' };
+export const metadata = { title: 'My referrals' };
 export const dynamic = 'force-dynamic';
 
 export default async function ReferralsPage() {

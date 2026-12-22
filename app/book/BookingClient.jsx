@@ -113,9 +113,9 @@ function StepOutcome({ value, onChange }) {
   return (
     <div>
       <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Step 1 of 4</div>
-      <h1 className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-        What brings you <span className="italic">here today?</span>
-      </h1>
+      <div className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance"><h1>
+        What brings you here today?
+      </h1></div>
       <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[540px]">
         Choose how you want to feel. We’ll match you with the right protocol on the next screen.
       </p>
@@ -334,9 +334,9 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
     return (
       <div>
         <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Step 1 of 3 · Direct therapy</div>
-        <h1 className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-          {primary?.label}, <br className="hidden md:block" /><span className="italic">reserved for you.</span>
-        </h1>
+        <div className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance"><h1>
+          {primary?.label}, {' '}reserved for you.
+        </h1></div>
         <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[600px]">
           You picked a therapy directly &mdash; skip the outcome route. We&rsquo;ll hold a room, plan your visit, and let you add complementary sessions if you want.
         </p>
@@ -425,9 +425,9 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
   return (
     <div>
       <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Step 2 of 4</div>
-      <h1 className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-        For {o?.title?.toLowerCase()}, <br className="hidden md:block" /><span className="italic">we recommend.</span>
-      </h1>
+      <div className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance"><h1>
+        For {o?.title?.toLowerCase()}, {' '}we recommend.
+      </h1></div>
       <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[600px]">
         Pick one therapy, or combine several — we&rsquo;ll sequence them into a single session. Your therapist will confirm the exact protocol at check-in.
       </p>
@@ -741,9 +741,9 @@ function StepSlot({ isDirectMode = false, therapies, therapyMeta, value, onChang
   return (
     <div>
       <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{isDirectMode ? 'Step 2 of 3' : 'Step 3 of 4'}</div>
-      <h1 className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-        Plan your <span className="italic">wellness journey.</span>
-      </h1>
+      <div className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance"><h1>
+        Plan your wellness journey.
+      </h1></div>
       <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[560px]">
         Tell us when you&rsquo;d like to arrive. We&rsquo;ll build the perfect itinerary from live resource availability.
       </p>
@@ -1362,9 +1362,9 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
   return (
     <div>
       <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{isDirectMode ? 'Step 3 of 3' : 'Step 4 of 4'}</div>
-      <h1 className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-        A few details, <span className="italic">then you&rsquo;re booked.</span>
-      </h1>
+      <div className="mt-2 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance"><h1>
+        A few details, then you&rsquo;re booked.
+      </h1></div>
 
       {slotConflict && Array.isArray(slotConflict.suggestions) && (
         <div className="mt-6 rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/60 dark:bg-amber-500/5 p-5">

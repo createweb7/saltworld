@@ -35,7 +35,7 @@ export default function PackagesShowcase({ solo, couple }) {
             <div className="text-[10.5px] uppercase tracking-[0.18em] font-semibold text-muted-foreground">
               {p.therapies.length > 1 ? `${p.therapies.length} experiences` : 'Single experience'}
             </div>
-            <h3 className="mt-2 font-serif text-[24px] leading-[1.1] tracking-tight pr-16">{p.name}</h3>
+            <div className="mt-2 font-serif text-[24px] leading-[1.1] tracking-tight pr-16"><h3>{p.name}</h3></div>
             <ul className="mt-4 space-y-1.5 text-[12.5px] leading-5 text-muted-foreground flex-1">
               {p.includes.filter((x) => !/drink|water/i.test(x)).slice(0, 4).map((x) => (
                 <li key={x} className="flex items-start gap-2"><Check className="h-3.5 w-3.5 mt-0.5 text-brand shrink-0" />{x}</li>

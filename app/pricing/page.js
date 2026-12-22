@@ -7,7 +7,7 @@ import { siteUrl } from '@/lib/site-url';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Pricing · Salt World',
+  title: 'Pricing',
   description: 'Salt Cave, Float, Infrared Sauna, Ice Cold Plunge and Red Light Therapy: Solo and Couple prices, combo packages and memberships at Salt World, HSR Layout, Bengaluru.',
   alternates: { canonical: siteUrl('/pricing') },
 };
@@ -24,7 +24,7 @@ export default async function PricingPage() {
       <section className="pt-32 md:pt-36 pb-8">
         <div className="max-w-[1080px] mx-auto px-5 md:px-8 text-center">
           <div className="text-[10.5px] uppercase tracking-[0.24em] font-semibold text-muted-foreground">Pricing</div>
-          <h1 className="mt-3 font-serif text-[42px] md:text-[64px] leading-[1.02] tracking-tight text-balance">One therapy, or <em className="italic font-normal">the whole day.</em></h1>
+          <div className="mt-3 font-serif text-[42px] md:text-[64px] leading-[1.02] tracking-tight text-balance"><h1>One therapy, or the whole day.</h1></div>
           <p className="mt-4 text-[16px] leading-8 text-muted-foreground max-w-[620px] mx-auto">Book a single session or combine therapies into a package for less. Every visit includes a freshly made drink.</p>
         </div>
       </section>

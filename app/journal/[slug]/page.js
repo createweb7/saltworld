@@ -22,12 +22,12 @@ async function loadPost(slug) {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await loadPost(slug);
-  if (!p) return { title: 'Not found · Salt World Blog' };
+  if (!p) return { title: 'Not found' };
   // Old-site SEO tags (copied over during migration) win, word for word, so
   // search listings don't change; posts without them fall back to the title.
   const seo = p.seo || {};
   const tidy = (v) => String(v || '').replace(/\\r|\\n|\r|\n/g, ' ').replace(/\s+/g, ' ').trim();
-  const title = tidy(seo.title) || `${p.title} · Salt World Blog`;
+  const title = tidy(seo.title) || (/salt\s*world/i.test(p.title) ? p.title : `${p.title} | Salt World Blog`);
   const description = tidy(seo.description) || cleanBlogText(p.excerpt) || p.title;
   const keywords = tidy(seo.keywords) || undefined;
   const url = siteUrl(`/journal/${slug}`);
@@ -69,9 +69,9 @@ export default async function JournalPost({ params }) {
           <div className="mt-6 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
             {post.category || 'Wellness'} · {formatDate(post.publishedAt || post.createdAt)}
           </div>
-          <h1 className="mt-3 font-serif text-[38px] md:text-[54px] leading-[1.05] tracking-tight text-balance">
+          <div className="mt-3 font-serif text-[38px] md:text-[54px] leading-[1.05] tracking-tight text-balance"><h1>
             {post.title}
-          </h1>
+          </h1></div>
           {post.excerpt && (
             <p className="mt-5 text-[17px] md:text-[19px] leading-[1.55] text-muted-foreground">
               {cleanBlogText(post.excerpt)}
@@ -97,9 +97,9 @@ export default async function JournalPost({ params }) {
 
       <section className="border-t border-border py-14 md:py-20 bg-muted/30">
         <div className="max-w-[860px] mx-auto text-center px-5 md:px-8">
-          <h3 className="font-serif text-[28px] md:text-[36px] leading-[1.06] tracking-tight">
+          <div className="font-serif text-[28px] md:text-[36px] leading-[1.06] tracking-tight"><h3>
             Ready to feel it, not just read about it?
-          </h3>
+          </h3></div>
           <div className="mt-6 flex justify-center gap-3 flex-wrap">
             <Link href="/outcomes" className="h-11 px-5 rounded-full border border-border text-[14px] font-medium hover:bg-background transition-colors">Browse outcomes</Link>
             <Link href="/book" className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors inline-flex items-center gap-1.5 text-[14px] font-semibold">Book a session <ArrowRight className="h-4 w-4" /></Link>

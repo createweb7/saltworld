@@ -39,7 +39,7 @@ export default function ContactPage() {
       <main className="pt-28 md:pt-36 pb-16 md:pb-24">
         <div className="max-w-[1080px] mx-auto px-5 md:px-8">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Contact</div>
-          <h1 className="mt-3 font-serif text-[42px] md:text-[64px] leading-[1.02] tracking-tight text-balance">Talk to us, or <em className="italic font-normal">drop in.</em></h1>
+          <div className="mt-3 font-serif text-[42px] md:text-[64px] leading-[1.02] tracking-tight text-balance"><h1>Talk to us, or drop in.</h1></div>
           <p className="mt-4 text-[16px] leading-8 text-muted-foreground max-w-[560px]">WhatsApp is the quickest way to reach the team.</p>
 
           <div className="mt-10 grid md:grid-cols-3 gap-4">
@@ -47,7 +47,7 @@ export default function ContactPage() {
               <a key={w.label} href={w.href} {...(w.external ? { target: '_blank', rel: 'noreferrer' } : {})}
                 className="group rounded-2xl border border-border bg-card p-6 hover:border-foreground/30 transition-colors">
                 <w.icon className="h-5 w-5 text-brand" />
-                <h2 className="mt-4 text-[13px] font-semibold text-muted-foreground">{w.label}</h2>
+                <div className="mt-4 text-[13px] font-semibold text-muted-foreground"><h2>{w.label}</h2></div>
                 <div className="mt-1 text-[18px] font-semibold tracking-tight break-words">{w.value}</div>
                 <p className="mt-1 text-[13.5px] leading-6 text-muted-foreground">{w.note}</p>
               </a>
@@ -57,7 +57,7 @@ export default function ContactPage() {
           <div className="mt-4 grid md:grid-cols-[1fr_1.6fr] rounded-2xl border border-border bg-card overflow-hidden">
             <div className="p-6 md:p-8">
               <MapPin className="h-5 w-5 text-brand" />
-              <h2 className="mt-4 font-serif text-[28px] leading-tight tracking-tight">Find us</h2>
+              <div className="mt-4 font-serif text-[28px] leading-tight tracking-tight"><h2>Find us</h2></div>
               <address className="not-italic mt-3 text-[15px] leading-7 text-muted-foreground">
                 {BUSINESS.addressLines.map((l) => <span key={l} className="block">{l}</span>)}
               </address>
@@ -73,7 +73,7 @@ export default function ContactPage() {
 
           <section id="enquiry" className="mt-4 rounded-2xl border border-border bg-card p-6 md:p-8 grid lg:grid-cols-[1fr_1.9fr] gap-8 scroll-mt-24">
             <div>
-              <h2 className="font-serif text-[28px] md:text-[34px] leading-tight tracking-tight">Send us a message</h2>
+              <div className="font-serif text-[28px] md:text-[34px] leading-tight tracking-tight"><h2>Send us a message</h2></div>
               <p className="mt-3 text-[15px] leading-7 text-muted-foreground">Please fill in every field. Coming in today? Call or WhatsApp us instead.</p>
             </div>
             <ContactForm />

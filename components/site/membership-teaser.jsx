@@ -10,7 +10,7 @@ export default function MembershipTeaser({ rise = false }) {
       <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
         <div>
           <div className={`${r}text-[11px] uppercase tracking-[0.22em] font-semibold text-muted-foreground`}>Memberships</div>
-          <h2 className={`${r}mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight`}>Make it <em className="italic font-normal">a habit.</em></h2>
+          <div className={`${r}mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight`}><h2>Make it a habit.</h2></div>
           <p className={`${r}mt-5 text-[15px] leading-8 text-muted-foreground max-w-[460px]`}>
             Membership is for guests who already know the feeling. Come in once, find the experience that’s yours, and we’ll open the door to plans of 4, 8 or 12 sessions.
           </p>

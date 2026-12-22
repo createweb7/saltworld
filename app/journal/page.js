@@ -65,9 +65,9 @@ export default async function JournalIndex({ searchParams }) {
       <section className="pt-32 md:pt-40 pb-14 md:pb-16 border-b border-border">
         <div className="max-w-[1240px] mx-auto px-5 md:px-8">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">The Salt World Blog</div>
-          <h1 className="mt-3 font-serif text-[44px] md:text-[76px] leading-[1.02] tracking-tight text-balance max-w-[880px]">
-            Notes on <span className="italic">sleep, stress, and feeling human again.</span>
-          </h1>
+          <div className="mt-3 font-serif text-[44px] md:text-[76px] leading-[1.02] tracking-tight text-balance max-w-[880px]"><h1>
+            Notes on sleep, stress, and feeling human again.
+          </h1></div>
           <p className="mt-5 text-[16px] md:text-[18px] leading-[1.55] text-muted-foreground max-w-[640px]">
             Editorial writing from the team — protocols, science, and stories from the sanctuary.
             One thoughtful piece a month, never a promo.
@@ -80,9 +80,9 @@ export default async function JournalIndex({ searchParams }) {
           {posts.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-card p-10 md:p-14 text-center">
               <BookOpen className="h-10 w-10 mx-auto text-muted-foreground/50" />
-              <h3 className="mt-5 font-serif text-[28px] md:text-[34px] leading-[1.05] tracking-tight">
+              <div className="mt-5 font-serif text-[28px] md:text-[34px] leading-[1.05] tracking-tight"><h3>
                 First issue coming soon.
-              </h3>
+              </h3></div>
               <p className="mt-3 text-[14.5px] leading-[1.6] text-muted-foreground max-w-[520px] mx-auto">
                 We’re working on the launch of the Salt World Blog — essays on floatation, halotherapy,
                 circadian rhythm, and the science of stress.
@@ -111,14 +111,12 @@ export default async function JournalIndex({ searchParams }) {
                   <div className="mt-5 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
                     {p.category || 'Wellness'} · {formatDate(p.publishedAt || p.createdAt)}
                   </div>
-                  <h2 className="mt-2 font-serif text-[24px] md:text-[28px] leading-[1.08] tracking-tight">
-                    <Link
-                      href={`/journal/${p.slug}`}
-                      className="hover:underline underline-offset-4 decoration-2 decoration-brand/40"
-                    >
-                      {p.title}
-                    </Link>
-                  </h2>
+                  <Link
+                    href={`/journal/${p.slug}`}
+                    className="block mt-2 font-serif text-[24px] md:text-[28px] leading-[1.08] tracking-tight hover:underline underline-offset-4 decoration-2 decoration-brand/40"
+                  >
+                    <h2>{p.title}</h2>
+                  </Link>
                   {p.excerpt && (
                     <p className="mt-3 text-[14px] leading-[1.6] text-muted-foreground line-clamp-3">
                       {cleanBlogText(p.excerpt)}

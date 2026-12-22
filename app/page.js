@@ -132,7 +132,7 @@ export default async function HomePage() {
             <div className="flex items-end justify-between flex-wrap gap-6">
               <div className="max-w-[640px]">
                 <Eyebrow>The experiences</Eyebrow>
-                <h2 className="rise mt-3 font-serif text-[40px] md:text-[60px] leading-[1] tracking-tight">Six ways <em className="italic font-normal">to reset.</em></h2>
+                <div className="rise mt-3 font-serif text-[40px] md:text-[60px] leading-[1] tracking-tight"><h2>Six ways to reset.</h2></div>
                 <p className="rise mt-5 text-[15.5px] leading-8 text-muted-foreground max-w-[540px]">
                   Each one works on its own, and they work even better together. Every session, solo or couple, ends with a freshly made drink.
                 </p>
@@ -155,7 +155,7 @@ export default async function HomePage() {
                       {e.duration && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{e.duration}</span>}
                       {e.from && <><span className="text-white/30">·</span><span>From {inr(e.from)}</span></>}
                     </div>
-                    <h3 className={`mt-2 font-serif tracking-tight leading-[1.02] ${i === 0 ? 'text-[38px] md:text-[54px]' : 'text-[30px]'}`}>{e.name}</h3>
+                    <div className={`mt-2 font-serif tracking-tight leading-[1.02] ${i === 0 ? 'text-[38px] md:text-[54px]' : 'text-[30px]'}`}><h3>{e.name}</h3></div>
                     <p className={`mt-2 text-white/75 leading-6 ${i === 0 ? 'text-[15px] max-w-[440px]' : 'text-[13.5px]'}`}>{e.line}</p>
                     <div className="relative z-20 mt-5 flex items-center gap-2">
                       <Link href={`/book?therapy=${e.page.therapy}`} className="h-10 px-4 rounded-full bg-cta text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-cta-hover">
@@ -183,7 +183,7 @@ export default async function HomePage() {
             <div className="relative flex items-center">
               <div className="px-5 md:px-12 lg:px-16 py-14 lg:py-20 max-w-[600px]">
                 <Eyebrow light>For two</Eyebrow>
-                <h2 className="rise mt-3 font-serif text-[42px] md:text-[64px] leading-[0.98] tracking-tight">Float <em className="italic font-normal text-[#9fe3dc]">together.</em></h2>
+                <div className="rise mt-3 font-serif text-[42px] md:text-[64px] leading-[0.98] tracking-tight"><h2>Float together.</h2></div>
                 <p className="rise mt-5 text-[15.5px] md:text-[16.5px] leading-8 text-white/75">
                   A private float room built for two, in Asia&rsquo;s largest float tank. Weightless, quiet, side by side.
                   Add a cake, flowers or a bottle of bath salts and make it the date they remember.
@@ -213,7 +213,7 @@ export default async function HomePage() {
               <div className="flex items-end justify-between flex-wrap gap-6">
                 <div className="max-w-[640px]">
                   <Eyebrow>Packages</Eyebrow>
-                  <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Make a <em className="italic font-normal">day of it.</em></h2>
+                  <div className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight"><h2>Make a day of it.</h2></div>
                   <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[520px]">
                     Our most-loved combinations, priced for less than booking each one separately.
                   </p>
@@ -232,7 +232,7 @@ export default async function HomePage() {
           <div className="max-w-[1240px] mx-auto px-5 md:px-8">
             <div className="max-w-[640px]">
               <Eyebrow>Your visit</Eyebrow>
-              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">Simple, <em className="italic font-normal">from start to finish.</em></h2>
+              <div className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight"><h2>Simple, from start to finish.</h2></div>
             </div>
             <ol className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-px rounded-[28px] overflow-hidden border border-border bg-border">
               {[
@@ -270,7 +270,7 @@ export default async function HomePage() {
             <div className="flex items-end justify-between flex-wrap gap-6">
               <div>
                 <Eyebrow light>In their words</Eyebrow>
-                <h2 className="rise mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight">Loved by our guests.</h2>
+                <div className="rise mt-3 font-serif text-[32px] md:text-[44px] leading-[1.05] tracking-tight"><h2>Loved by our guests.</h2></div>
               </div>
               <RatingBadges tone="dark" className="rise" />
             </div>
@@ -294,7 +294,7 @@ export default async function HomePage() {
           <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid md:grid-cols-2 gap-12 md:gap-16 items-center">
             <div className="order-2 md:order-1">
               <Eyebrow>Gift cards</Eyebrow>
-              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">The gift of <em className="italic font-normal">an hour off.</em></h2>
+              <div className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight"><h2>The gift of an hour off.</h2></div>
               <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[460px]">
                 Birthdays, anniversaries, a thank-you, or just because. Choose an experience or an amount, pick a design and send it by email or WhatsApp.
               </p>
@@ -332,7 +332,7 @@ export default async function HomePage() {
               <div className="rise inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] font-semibold text-muted-foreground">
                 <Building2 className="h-3.5 w-3.5" /> For teams
               </div>
-              <h2 className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight">A wellness day <em className="italic font-normal">for your team.</em></h2>
+              <div className="rise mt-3 font-serif text-[38px] md:text-[54px] leading-[1.02] tracking-tight"><h2>A wellness day for your team.</h2></div>
               <p className="rise mt-5 text-[15px] leading-8 text-muted-foreground max-w-[480px]">
                 Team outings, offsites and corporate gifting, planned around your group. Tell us what you have in mind and we&rsquo;ll put together a proposal.
               </p>
@@ -353,7 +353,7 @@ export default async function HomePage() {
           <div className="relative max-w-[1240px] mx-auto px-5 md:px-8 py-24 md:py-32">
             <div className="max-w-[820px]">
               <div className="text-[11px] uppercase tracking-[0.22em] font-semibold text-white/60">Visit us</div>
-              <h2 className="mt-4 font-serif text-[46px] md:text-[84px] leading-[0.96] tracking-tight">Your quiet hour <em className="italic font-normal text-[#9fe3dc]">is waiting.</em></h2>
+              <div className="mt-4 font-serif text-[46px] md:text-[84px] leading-[0.96] tracking-tight"><h2>Your quiet hour is waiting.</h2></div>
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <Link href="/book" className="h-12 px-6 rounded-full bg-cta text-white text-[14.5px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover">
                   Book a session <ArrowRight className="h-4 w-4" />

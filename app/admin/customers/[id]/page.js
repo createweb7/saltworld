@@ -4,9 +4,10 @@ import CustomerDetailClient from './CustomerDetailClient';
 
 export const dynamic = 'force-dynamic';
 
-export default async function CustomerPage({ params }) {
+export default async function CustomerPage({ params, searchParams }) {
   const user = await getCurrentUser();
   if (!user) redirect('/admin/login');
   const { id } = await params;
-  return <CustomerDetailClient user={user} id={id} />;
+  const { tab } = (await searchParams) || {};
+  return <CustomerDetailClient user={user} id={id} initialTab={typeof tab === 'string' ? tab : undefined} />;
 }

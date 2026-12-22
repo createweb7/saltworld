@@ -10,7 +10,7 @@ import GiftExperienceGrid from '@/components/site/gift-experience-grid';
 import GoogleReviewsSection from '@/components/site/google-reviews-section';
 import TripAdvisorReviewsSection from '@/components/site/tripadvisor-reviews-section';
 import InstagramReels from '@/components/site/instagram-reels';
-import { siteUrl } from '@/lib/site-url';
+import { siteUrl, pageTitle } from '@/lib/site-url';
 import SaltGuidePage, { saltGuideMetadata } from '@/components/site/salt-guide-page';
 import { saltGuidePage } from '@/lib/salt-guide';
 import { withLegacySeo } from '@/lib/legacy-seo';
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }) {
   const title = seo.metaTitle || page.title;
   const description = seo.metaDescription || page.description || '';
   return withLegacySeo(`/${legacySlug}`, {
-    title,
+    title: pageTitle(title),
     description,
     alternates: { canonical: seo.canonical || siteUrl(`/${legacySlug}`) },
     openGraph: {

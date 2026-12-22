@@ -186,7 +186,7 @@ function Heading({ eyebrow, title, body }) {
   return (
     <>
       {eyebrow && <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground font-semibold">{eyebrow}</div>}
-      <h1 className="mt-2 font-serif text-[34px] md:text-[44px] leading-[1.08] tracking-tight text-balance">{title}</h1>
+      <div className="mt-2 font-serif text-[34px] md:text-[44px] leading-[1.08] tracking-tight text-balance"><h1>{title}</h1></div>
       {body && <p className="mt-3 text-[16px] leading-[1.55] text-muted-foreground">{body}</p>}
     </>
   );

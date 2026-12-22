@@ -29,9 +29,9 @@ function Hero({ outcome }) {
           <div className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/5 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-brand font-semibold">
             <outcome.icon className="h-3 w-3" /> {outcome.eyebrow}
           </div>
-          <h1 className="mt-6 font-serif text-[46px] md:text-[86px] leading-[0.96] tracking-tight text-foreground text-balance whitespace-pre-line">
+          <div className="mt-6 font-serif text-[46px] md:text-[86px] leading-[0.96] tracking-tight text-foreground text-balance whitespace-pre-line"><h1>
             {outcome.hero.headline}
-          </h1>
+          </h1></div>
           <p className="mt-6 text-[16px] md:text-[18px] leading-8 text-muted-foreground max-w-[620px]">
             {outcome.hero.subhead}
           </p>
@@ -82,7 +82,7 @@ function Science({ outcome }) {
       <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid md:grid-cols-12 gap-10">
         <div className="md:col-span-4">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">The science</div>
-          <h2 className="mt-3 font-serif text-[36px] md:text-[46px] leading-[1.02] tracking-tight text-balance">{s.title}</h2>
+          <div className="mt-3 font-serif text-[36px] md:text-[46px] leading-[1.02] tracking-tight text-balance"><h2>{s.title}</h2></div>
         </div>
         <div className="md:col-span-7 md:col-start-6">
           <p className="text-[16px] md:text-[17px] leading-8 text-foreground/85 text-pretty">{s.body}</p>
@@ -104,7 +104,7 @@ function Protocol({ outcome }) {
       <div className="max-w-[1240px] mx-auto px-5 md:px-8 grid md:grid-cols-12 gap-10 md:gap-14 items-center">
         <div className="md:col-span-6 order-2 md:order-1">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">{p.title}</div>
-          <h2 className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">{p.primary}</h2>
+          <div className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance"><h2>{p.primary}</h2></div>
           <div className="mt-6 grid grid-cols-2 gap-4 max-w-[400px]">
             <div className="rounded-xl border border-border bg-card p-4">
               <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-muted-foreground"><Clock className="h-3 w-3" /> Duration</div>
@@ -150,9 +150,9 @@ function FirstVisit() {
     <section className="py-24 md:py-32" style={{ background: 'hsl(var(--muted))' }}>
       <div className="max-w-[1240px] mx-auto px-5 md:px-8">
         <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Your first visit</div>
-        <h2 className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance max-w-[720px]">
-          Four steps. <span className="italic">Zero friction.</span>
-        </h2>
+        <div className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance max-w-[720px]"><h2>
+          Four steps. Zero friction.
+        </h2></div>
         <ol className="mt-14 grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6">
           {FIRST_VISIT.map((s) => (
             <li key={s.step} className="rounded-2xl border border-border bg-card p-6 relative">
@@ -175,7 +175,7 @@ function Pricing({ outcome }) {
         <div className="max-w-[720px] flex items-end justify-between gap-4 flex-wrap">
           <div>
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Choose your rhythm</div>
-            <h2 className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">Simple, transparent pricing.</h2>
+            <div className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance"><h2>Simple, transparent pricing.</h2></div>
           </div>
           {isGiftable(outcome) && (
             <Link href={`/gift/${outcome.slug}`} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors">
@@ -223,9 +223,9 @@ function FaqAccordion({ outcome }) {
     <section className="py-24 md:py-32" style={{ background: 'hsl(var(--muted))' }}>
       <div className="max-w-[900px] mx-auto px-5 md:px-8">
         <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Questions members ask</div>
-        <h2 className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance">
-          Before you <span className="italic">book.</span>
-        </h2>
+        <div className="mt-3 font-serif text-[36px] md:text-[52px] leading-[1.02] tracking-tight text-balance"><h2>
+          Before you book.
+        </h2></div>
         <div className="mt-10 rounded-2xl border border-border bg-card overflow-hidden">
           {outcome.faq.map((f, i) => {
             const isOpen = open === i;
@@ -256,9 +256,9 @@ function Related({ related }) {
     <section className="py-24 md:py-32 bg-background">
       <div className="max-w-[1240px] mx-auto px-5 md:px-8">
         <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Related outcomes</div>
-        <h2 className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.02] tracking-tight text-balance">
+        <div className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.02] tracking-tight text-balance"><h2>
           Members who chose this often explored
-        </h2>
+        </h2></div>
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
           {related.map((o) => (
             <Link key={o.slug} href={`/outcomes/${o.slug}`}
@@ -285,10 +285,9 @@ function FinalCTA({ outcome }) {
       <div className="absolute inset-0 opacity-[0.06]"><div className="grid-bg absolute inset-0" /></div>
       <div className="relative max-w-[1240px] mx-auto px-5 md:px-8 text-center">
         <div className="text-[11px] uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--aurora))' }}>Ready when you are</div>
-        <h2 className="mt-4 font-serif text-[44px] md:text-[76px] leading-[1] tracking-tight text-balance" style={{ color: 'hsl(var(--background))' }}>
-          Book your first<br />
-          <span className="italic">{outcome.title.toLowerCase()}</span> session.
-        </h2>
+        <div className="mt-4 font-serif text-[44px] md:text-[76px] leading-[1] tracking-tight text-balance" style={{ color: 'hsl(var(--background))' }}>
+          <h2>Book your first {outcome.title.toLowerCase()} session.</h2>
+        </div>
         <p className="mt-6 text-[15.5px] md:text-[17px] leading-8 max-w-[540px] mx-auto" style={{ color: 'hsl(var(--background) / 0.7)' }}>
           Your first session is on us for new members joining this month. Book online or send us a WhatsApp.
         </p>

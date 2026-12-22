@@ -387,14 +387,14 @@ export function SiteFooter() {
           { h: 'Company', l: [['Memberships','/memberships'],['Pricing','/pricing'],['Blog','/journal'],['Shop','/products'],['Gifts','/gifts'],['For teams','/outcomes/corporate-wellness'],['Common questions','/common-questions'],['In the media','/media'],['Contact','/contact']] },
         ].map((col) => (
           <div key={col.h} className="md:col-span-2">
-            <h3 className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold">{col.h}</h3>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold"><h3>{col.h}</h3></div>
             <ul className="mt-4 space-y-2.5">{col.l.map(([label, href]) => (
               <li key={href}><Link href={href} className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">{label}</Link></li>
             ))}</ul>
           </div>
         ))}
         <div className="md:col-span-2">
-          <h3 className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold">Newsletter</h3>
+          <div className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold"><h3>Newsletter</h3></div>
           <p className="mt-4 text-[12.5px] text-muted-foreground">One editorial letter a month. Never a promo.</p>
           <form className="mt-3 flex gap-1" onSubmit={(e) => e.preventDefault()}>
             <input type="email" required placeholder="you@saltworld.in" className="flex-1 min-w-0 h-9 px-3 rounded-full border border-border bg-background text-[13px] focus:outline-none focus:ring-2 focus:ring-ring" />
@@ -406,7 +406,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="col-span-2 md:col-span-12 pt-10 mt-2 border-t border-border">
-          <h3 className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold">Gifting Options</h3>
+          <div className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold"><h3>Gifting Options</h3></div>
           <ul className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-2.5">
             {[['Gift Cards','/gifts'], ...GIFT_GUIDES.map((g) => [g.label, `/${g.slug}`])].map(([label, href]) => (
               <li key={href}><Link href={href} className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">{label}</Link></li>

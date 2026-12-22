@@ -36,7 +36,7 @@ export default function CommonQuestionsPage() {
       <main className="pt-28 md:pt-36 pb-16 md:pb-24">
         <div className="max-w-[820px] mx-auto px-5 md:px-8">
           <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Help</div>
-          <h1 className="mt-3 font-serif text-[42px] md:text-[64px] leading-[1.02] tracking-tight text-balance">Common questions.</h1>
+          <div className="mt-3 font-serif text-[42px] md:text-[64px] leading-[1.02] tracking-tight text-balance"><h1>Common questions.</h1></div>
           <nav aria-label="Jump to a therapy" className="mt-7 flex flex-wrap gap-2">
             {GROUPS.map((g) => <a key={g.id} href={`#${g.id}`} className="h-10 px-4 rounded-full border border-border bg-card text-[13.5px] font-semibold inline-flex items-center hover:bg-muted">{g.name}</a>)}
           </nav>
@@ -44,14 +44,14 @@ export default function CommonQuestionsPage() {
           {GROUPS.map((g) => (
             <section key={g.id} id={g.id} className="mt-14 scroll-mt-24">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="font-serif text-[30px] md:text-[36px] leading-tight tracking-tight">{g.name}</h2>
+                <div className="font-serif text-[30px] md:text-[36px] leading-tight tracking-tight"><h2>{g.name}</h2></div>
                 <Link href={g.href} className="text-[13.5px] font-semibold inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground" aria-label={`About ${g.name}`}>About {g.name} <ArrowRight className="h-3.5 w-3.5" /></Link>
               </div>
               <div className="mt-4 divide-y divide-border border-y border-border">
                 {g.faqs.map((f) => (
                   <details key={f.q} className="group py-4">
                     <summary className="cursor-pointer list-none flex items-start justify-between gap-4 text-[15px] font-semibold">
-                      {f.q} <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
+                      <h3>{f.q}</h3> <ChevronDown className="h-4 w-4 mt-1 shrink-0 text-muted-foreground group-open:rotate-180 transition-transform" />
                     </summary>
                     <p className="mt-2 text-[14.5px] leading-7 text-muted-foreground whitespace-pre-line">{f.a}</p>
                   </details>

@@ -7,7 +7,8 @@ import { siteUrl } from '@/lib/site-url';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Shop',
+  // Old site's exact title (its description and keywords were empty).
+  title: { absolute: 'Buy Herbal Bath Products Online | Buy Himalayan Salt Lamp Online in India | Saltworld' },
   description: 'Himalayan salt lamps, therapeutic bath salts and wellness essentials — the same salts we use in-studio, for home.',
   alternates: { canonical: siteUrl('/products') },
 };
@@ -34,9 +35,9 @@ export default async function ProductsPage() {
         <div className="max-w-[1240px] mx-auto px-5 md:px-8">
           <div className="max-w-[640px]">
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Shop</div>
-            <h1 className="mt-3 font-serif text-[38px] md:text-[54px] leading-[1.05] tracking-tight text-balance">
+            <div className="mt-3 font-serif text-[38px] md:text-[54px] leading-[1.05] tracking-tight text-balance"><h1>
               The salt we use in-studio, for home.
-            </h1>
+            </h1></div>
             <p className="mt-5 text-[15.5px] leading-7 text-muted-foreground">
               Himalayan salt lamps, therapeutic bath salts and mineral soaks — sourced the same way as what&rsquo;s in our treatment rooms.
             </p>

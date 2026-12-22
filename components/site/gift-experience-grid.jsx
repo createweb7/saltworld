@@ -18,7 +18,7 @@ export default function GiftExperienceGrid({ title = 'Gift a specific experience
             <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold inline-flex items-center gap-2">
               <GiftIcon className="h-3.5 w-3.5" /> Gift packages
             </div>
-            <h2 className="mt-3 font-serif text-[32px] md:text-[40px] leading-[1.05] tracking-tight text-balance">{title}</h2>
+            <div className="mt-3 font-serif text-[32px] md:text-[40px] leading-[1.05] tracking-tight text-balance"><h2>{title}</h2></div>
             <p className="mt-3 text-[14px] text-muted-foreground max-w-[460px]">{subtitle}</p>
 
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">

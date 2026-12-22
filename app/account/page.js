@@ -7,8 +7,9 @@ import { toBooking, toSubscription } from '@/lib/db-mappers';
 import { customerHistory, getLoyaltyConfig } from '@/lib/loyalty';
 import { TopNav, SiteFooter } from '@/components/site/shell';
 import { formatDate } from '@/lib/date';
+import HeldSessionsCard from './HeldSessionsCard';
 
-export const metadata = { title: 'My account · Salt World' };
+export const metadata = { title: 'My account' };
 export const dynamic = 'force-dynamic';
 
 async function loadDashboard(customerId, phone) {
@@ -27,22 +28,30 @@ async function loadDashboard(customerId, phone) {
   } else {
     bookingQuery = bookingQuery.eq('id', '00000000-0000-0000-0000-000000000000'); // no identity to match on
   }
-  const [{ data: bookingRows }, { data: subRows }, recentTxs] = await Promise.all([
+  // Bookings with sessions left to book, however old (the list above is the latest 20).
+  let heldQuery = supabase.from('bookings').select('*').contains('data', { heldSessions: [{ status: 'held' }] })
+    .not('status', 'in', '(cancelled,payment_pending,expired)').order('start_at', { ascending: false }).limit(20);
+  if (customerId && phone) heldQuery = heldQuery.or(`customer_id.eq.${customerId},contact_phone.eq.${phone}`);
+  else if (customerId) heldQuery = heldQuery.eq('customer_id', customerId);
+  else heldQuery = heldQuery.eq('id', '00000000-0000-0000-0000-000000000000');
+  const [{ data: bookingRows }, { data: subRows }, recentTxs, { data: heldRows }] = await Promise.all([
     bookingQuery,
     customerId ? supabase.from('member_subscriptions').select('*').eq('customer_id', customerId).eq('status', 'active') : Promise.resolve({ data: [] }),
     customerId ? customerHistory(customerId, 3) : Promise.resolve([]),
+    heldQuery,
   ]);
   return {
     bookings: (bookingRows || []).map(toBooking),
     activeSubs: (subRows || []).map(toSubscription),
     recentTxs,
+    heldBookings: (heldRows || []).map(toBooking),
   };
 }
 
 export default async function AccountHome() {
   const customer = await getCurrentCustomer();
   if (!customer) redirect('/account/login');
-  const { bookings: allBookings, activeSubs, recentTxs } = await loadDashboard(customer.id, customer.phone);
+  const { bookings: allBookings, activeSubs, recentTxs, heldBookings } = await loadDashboard(customer.id, customer.phone);
   // walletBalance is stored in loyalty POINTS, not rupees — convert to what's
   // actually redeemable before showing it with a ₹ sign.
   const loyaltyCfg = await getLoyaltyConfig(getSupabase());
@@ -110,6 +119,9 @@ export default async function AccountHome() {
               hint={recentTxs.length > 0 ? new Date(recentTxs[0].createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : 'No transactions yet'}
             />
           </div>
+
+          {/* Sessions left on earlier bookings, to book any day */}
+          <HeldSessionsCard bookings={heldBookings.map((b) => ({ id: b.id, ref: b.ref, startAt: b.startAt, sessionMode: b.sessionMode, guests: b.guests, children: b.children, heldSessions: b.heldSessions }))} />
 
           {/* Upcoming */}
           <div>
