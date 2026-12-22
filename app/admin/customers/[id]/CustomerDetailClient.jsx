@@ -11,10 +11,13 @@ import {
 } from 'lucide-react';
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { cn } from '@/components/ss/utils';
+import HeldSessions from '@/components/admin/held-sessions';
+import { heldStatus } from '@/lib/held-sessions';
 
 const TABS = [
   { key: 'overview',  label: 'Overview'  },
   { key: 'visits',    label: 'Visits'    },
+  { key: 'held',      label: 'Held sessions' },
   { key: 'membership',label: 'Membership'},
   { key: 'wallet',    label: 'Wallet'    },
   { key: 'giftcards', label: 'Gift cards'},
@@ -124,9 +127,12 @@ export default function CustomerDetailClient({ user, id }) {
             <div className="mt-6 flex items-center gap-0.5 overflow-x-auto">
               {TABS.map((t) => (
                 <button key={t.key} onClick={() => setTab(t.key)}
-                  className={cn('h-8 px-3 rounded-md text-[12.5px] font-medium whitespace-nowrap transition-colors',
+                  className={cn('h-8 px-3 rounded-md text-[12.5px] font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5',
                     tab === t.key ? 'bg-muted text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50')}>
                   {t.label}
+                  {t.key === 'held' && openHeldCount(data.visits) > 0 && (
+                    <span className="h-4 min-w-4 px-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[10px] font-semibold inline-flex items-center justify-center">{openHeldCount(data.visits)}</span>
+                  )}
                 </button>
               ))}
             </div>
@@ -135,6 +141,7 @@ export default function CustomerDetailClient({ user, id }) {
           <AdminSection>
             {tab === 'overview' && <OverviewTab customer={c} qc={qc} />}
             {tab === 'visits'   && <VisitsTab visits={data.visits} />}
+            {tab === 'held'     && <HeldTab visits={data.visits} onChanged={() => qc.invalidateQueries({ queryKey: ['customer', id] })} />}
             {tab === 'membership' && <MembershipsTab subs={data.subscriptions} customerId={id} qc={qc} />}
             {tab === 'wallet'    && <WalletTab customerId={id} qc={qc} />}
             {tab === 'giftcards' && <ListTab items={data.giftcards} empty="No gift cards received or purchased." render={(g) => <div className="flex items-center justify-between"><div><div className="text-[13px] font-mono">{g.code}</div><div className="text-[11px] text-muted-foreground">Balance ₹{(g.balance||g.amount).toLocaleString('en-IN')}</div></div><span className="text-[11px] uppercase tracking-[0.12em] font-semibold">{g.status}</span></div>} />}
@@ -280,6 +287,41 @@ function VisitsTab({ visits = [] }) {
             <span className="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-muted-foreground">{(v.status || '').replace(/_/g, ' ')}</span>
           </div>
         </Link>
+      ))}
+    </div>
+  );
+}
+
+// Sessions left on any of the customer's bookings (lib/held-sessions.js),
+// grouped by booking, so reception can find a guest and book them here
+// without hunting for the original booking.
+const openHeld = (v) => (v.heldSessions || []).filter((h) => heldStatus(h) === 'held');
+const openHeldCount = (visits = []) => visits.reduce((n, v) => n + openHeld(v).length, 0);
+
+function HeldTab({ visits = [], onChanged }) {
+  const withHeld = visits.filter((v) => (v.heldSessions || []).length > 0);
+  if (withHeld.length === 0) return <div className="text-[12.5px] text-muted-foreground">No held sessions. Sessions a guest leaves for later (or adds with a combo upgrade) show here.</div>;
+  // Bookings with sessions still to book first, newest first within each group.
+  const sorted = [...withHeld].sort((a, b) => (openHeld(b).length > 0) - (openHeld(a).length > 0));
+  return (
+    <div className="space-y-4 max-w-[760px]">
+      <p className="text-[12.5px] text-muted-foreground">Tick sessions and press Rebook to give them a date and time. There is no charge; they were paid for on the original booking.</p>
+      {sorted.map((v) => (
+        <div key={v.id} className="rounded-lg border border-border bg-card p-4">
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="min-w-0">
+              <div className="text-[13px] font-medium truncate">{v.outcomeLabel || v.therapyLabel || (v.therapies || []).map((t) => t.label).join(' + ') || 'Booking'}</div>
+              <div className="text-[11.5px] text-muted-foreground mt-0.5">
+                From booking <Link href={`/admin/bookings/${v.id}`} className="font-mono underline underline-offset-2">{v.ref}</Link>
+                {v.startAt ? ` · visited ${new Date(v.startAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
+              </div>
+            </div>
+            {openHeld(v).length > 0
+              ? <span className="shrink-0 inline-flex h-5 px-2 items-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10.5px] font-semibold">{openHeld(v).length} to book</span>
+              : <span className="shrink-0 text-[10.5px] uppercase tracking-[0.12em] font-semibold text-muted-foreground">Done</span>}
+          </div>
+          <HeldSessions booking={v} onChanged={onChanged} heading={null} className="" />
+        </div>
       ))}
     </div>
   );
