@@ -22,7 +22,9 @@ function background(fn) {
 }
 
 // Booking-confirmed WhatsApp + email (after the response — never blocks it).
+// Also puts the booking on the centre's Google Calendar.
 function sendBookingConfirmation(doc) {
+  import('@/lib/google-calendar').then(({ syncBookingSoon }) => syncBookingSoon(doc?.id, background)).catch(() => {});
   background(() => import('@/lib/notifications')
     .then(({ emit, NOTIFY_EVENTS }) =>
       emit(NOTIFY_EVENTS.BOOKING_CONFIRMATION, {
@@ -1264,6 +1266,7 @@ async function handle(req, method, segs) {
       }).eq('id', bid);
       const { data: after } = await supabase.from('bookings').select('*').eq('id', bid).single();
       const cancelledDoc = toBooking(after);
+      import('@/lib/google-calendar').then(({ syncBookingSoon }) => syncBookingSoon(bid, background)).catch(() => {});
       const { refundCancelledBookingToWallet } = await import('@/lib/loyalty');
       await refundCancelledBookingToWallet({ booking: cancelledDoc }).catch((e) => console.error('wallet refund on cancel failed', e));
       return NextResponse.json({ ok: true, booking: await toBookingFull(supabase, after) });
@@ -1360,6 +1363,7 @@ async function handle(req, method, segs) {
       const { data: after } = await supabase.from('bookings').select('*').eq('id', bid).single();
       const rescheduled = await toBookingFull(supabase, after);
       background(() => import('@/lib/booking-notices').then(({ notifyRescheduled }) => notifyRescheduled(rescheduled)));
+      import('@/lib/google-calendar').then(({ syncBookingSoon }) => syncBookingSoon(rescheduled?.id, background)).catch(() => {});
       return NextResponse.json({ ok: true, booking: rescheduled });
     }
 

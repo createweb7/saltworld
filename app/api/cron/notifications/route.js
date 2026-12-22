@@ -26,5 +26,8 @@ export async function GET(req) {
   catch (e) { out.ok = false; out.unlimitedMembershipUpdatesError = String(e?.message || e); }
   try { out.comboUpgradeOffers = await (await import('@/lib/combo-upgrade')).runComboUpgradeOffers({ dryRun }); }
   catch (e) { out.ok = false; out.comboUpgradeOffersError = String(e?.message || e); }
+  // Google Calendar safety net + backfill (lib/google-calendar.js).
+  try { out.googleCalendar = await (await import('@/lib/google-calendar')).runCalendarSync({ dryRun }); }
+  catch (e) { out.ok = false; out.googleCalendarError = String(e?.message || e); }
   return NextResponse.json(out, { status: out.ok ? 200 : 500 });
 }
