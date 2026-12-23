@@ -21,7 +21,7 @@ function loadScript() {
 }
 
 /** onToken gets the token, or '' when it expires. ref.reset() asks again. */
-const Captcha = forwardRef(function Captcha({ onToken, onError }, ref) {
+const Captcha = forwardRef(function Captcha({ onToken, onError, compact = false }, ref) {
   const box = useRef(null);
   const id = useRef(null);
   const handlers = useRef({});
@@ -42,7 +42,7 @@ const Captcha = forwardRef(function Captcha({ onToken, onError }, ref) {
       id.current = window.turnstile.render(box.current, {
         sitekey: CAPTCHA_KEY,
         theme: 'light',
-        size: 'flexible',
+        size: compact ? 'compact' : 'flexible',
         callback: (t) => handlers.current.onToken(t),
         'expired-callback': () => handlers.current.onToken(''),
         'error-callback': () => { handlers.current.onToken(''); handlers.current.onError?.(); },
@@ -55,7 +55,7 @@ const Captcha = forwardRef(function Captcha({ onToken, onError }, ref) {
     };
   }, []);
 
-  return CAPTCHA_KEY ? <div ref={box} className="min-h-[65px] w-full max-w-[400px]" /> : null;
+  return CAPTCHA_KEY ? <div ref={box} className={compact ? 'min-h-[140px] w-[150px]' : 'min-h-[65px] w-full max-w-[400px]'} /> : null;
 });
 
 export default Captcha;

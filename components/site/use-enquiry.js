@@ -38,7 +38,7 @@ export function useEnquiry({ source, kind, initial }) {
     setProblem('');
     const result = validateEnquiry(form, kind);
     if (Object.keys(result.errors).length) { showErrors(result.errors); return; }
-    if (CAPTCHA_KEY && !token.current) { setProblem('Please complete the security check above the button.'); return; }
+    if (CAPTCHA_KEY && !token.current) { setProblem('Please complete the “I’m not a robot” check.'); return; }
     setErrors({});
     setStatus('loading');
     try {
@@ -48,7 +48,7 @@ export function useEnquiry({ source, kind, initial }) {
         body: JSON.stringify({ ...form, source, website, captchaToken: token.current }),
       });
       const j = await res.json().catch(() => ({}));
-      if (res.ok) { setStatus('ok'); return; }
+      if (res.ok) { setStatus(j.already ? 'already' : 'ok'); return; }
       if (j.errors) showErrors(j.errors);
       setProblem(j.message || 'We couldn’t send your message. Please try again.');
     } catch {

@@ -8,7 +8,12 @@ import { TEAM_SIZES } from '@/lib/enquiry';
 // Team / corporate enquiry form on the home page. Posts to /api/leads
 // (source "corporate-band"), same as before the redesign.
 const WHATSAPP = 'https://wa.me/917687878793';
-const field = 'h-11 px-4 rounded-full border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring';
+const field = 'w-full h-11 px-4 rounded-full border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring aria-[invalid=true]:border-red-500';
+
+// Error shown right under its own field.
+function Err({ f, k }) {
+  return f.errors[k] ? <p id={f.errorId(k)} className="mt-1.5 px-4 text-[12px] text-red-700">{f.errors[k]}</p> : null;
+}
 
 export default function CorporateEnquiry() {
   const f = useEnquiry({ source: 'corporate-band', kind: 'corporate', initial: { name: '', email: '', company: '', teamSize: '', message: '' } });
@@ -31,19 +36,22 @@ export default function CorporateEnquiry() {
     <form ref={f.formRef} onSubmit={f.submit} noValidate className="relative space-y-3">
       <div className="text-[11px] uppercase tracking-[0.18em] font-semibold text-muted-foreground">Tell us about your team</div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <input {...f.field('name')} autoComplete="name" maxLength={80} placeholder="Your name" aria-label="Your name" className={field} />
-        <input {...f.field('email')} type="email" autoComplete="email" maxLength={254} placeholder="Work email" aria-label="Work email" className={field} />
+        <div><input {...f.field('name')} autoComplete="name" maxLength={80} placeholder="Your name" aria-label="Your name" className={field} /><Err f={f} k="name" /></div>
+        <div><input {...f.field('email')} type="email" autoComplete="email" maxLength={254} placeholder="Work email" aria-label="Work email" className={field} /><Err f={f} k="email" /></div>
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <input {...f.field('company')} autoComplete="organization" maxLength={120} placeholder="Company" aria-label="Company" className={field} />
-        <select {...f.field('teamSize')} aria-label="Team size" className={field}>
-          <option value="">Team size</option>
-          {TEAM_SIZES.map((t) => <option key={t}>{t}</option>)}
-        </select>
+        <div><input {...f.field('company')} autoComplete="organization" maxLength={120} placeholder="Company" aria-label="Company" className={field} /><Err f={f} k="company" /></div>
+        <div>
+          <select {...f.field('teamSize')} aria-label="Team size" className={field}>
+            <option value="">Team size</option>
+            {TEAM_SIZES.map((t) => <option key={t}>{t}</option>)}
+          </select>
+          <Err f={f} k="teamSize" />
+        </div>
       </div>
       <textarea {...f.field('message')} maxLength={1000} rows={2} aria-label="Notes about your event" placeholder="Offsite, team day, gifting? (optional)"
-        className="w-full px-4 py-3 rounded-2xl border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring resize-none" />
-      {['name', 'email', 'message'].map((k) => f.errors[k] && <p key={k} id={f.errorId(k)} className="text-[12.5px] text-red-700">{f.errors[k]}</p>)}
+        className="w-full px-4 py-3 rounded-2xl border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring resize-none aria-[invalid=true]:border-red-500" />
+      <Err f={f} k="message" />
       <input type="text" {...f.trapProps} />
       <Captcha {...f.captchaProps} />
       <div className="flex flex-wrap items-center gap-3 pt-1">

@@ -3,15 +3,26 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Mail, MessageCircle, Phone } from 'lucide-react';
+import { Download, Mail, MessageCircle, Phone } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { SimpleTable, Tabs, Drawer } from '@/components/admin/primitives';
 import { formatDateTime, formatRelative } from '@/lib/date';
 import { ENQUIRY_STATUSES } from '@/lib/enquiry';
 
 const LABEL = { new: 'New', contacted: 'Contacted', closed: 'Closed', spam: 'Spam' };
-const FORM = { contact: 'Contact page', 'corporate-band': 'Team enquiry, home page', 'salt-room-business': 'Open a salt room page', website: 'Old website form' };
+const FORM = { newsletter: 'Newsletter, footer', contact: 'Contact page', 'corporate-band': 'Team enquiry, home page', 'salt-room-business': 'Open a salt room page', website: 'Old website form' };
 const action = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-border text-[12.5px] font-medium hover:bg-muted';
+
+function downloadCsv(rows) {
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = ['Email,Signed up', ...rows.map((r) => [cell(r.email), cell(new Date(r.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))].join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `saltworld-newsletter-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 async function load() {
   const r = await fetch('/api/admin/enquiries');
@@ -22,10 +33,14 @@ async function load() {
 
 export default function EnquiriesClient({ user }) {
   const [tab, setTab] = useState('new');
+  const [view, setView] = useState(useSearchParams()?.get('view') === 'newsletter' ? 'newsletter' : 'enquiries');
   const [openId, setOpenId] = useState(null);
   const [saving, setSaving] = useState(false);
   const q = useQuery({ queryKey: ['enquiries'], queryFn: load, retry: false });
-  const all = q.data || [];
+  const everything = q.data || [];
+  // Newsletter sign-ups live in the same table but are a list, not a to-do.
+  const subscribers = everything.filter((r) => r.source === 'newsletter');
+  const all = everything.filter((r) => r.source !== 'newsletter');
   const rows = all.filter((r) => (r.status || 'new') === tab);
   const open = all.find((r) => r.id === openId);
 
@@ -49,14 +64,35 @@ export default function EnquiriesClient({ user }) {
 
   return (
     <AdminShell user={user} title="Enquiries">
-      <PageHeader eyebrow="Operate" title="Enquiries" subtitle="Messages sent from the contact page and the team enquiry form." />
+      <PageHeader eyebrow="Operate" title="Enquiries" subtitle="Messages from the contact page and the team enquiry form, and newsletter sign-ups from the footer." />
       <AdminSection>
+        <div className="mb-4">
+          <Tabs active={view} onChange={setView} items={[{ key: 'enquiries', label: 'Enquiries', count: all.length }, { key: 'newsletter', label: 'Newsletter', count: subscribers.length }]} />
+        </div>
+        {view === 'newsletter' ? (
+          <>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <p className="text-[12.5px] text-muted-foreground">{subscribers.length} subscriber{subscribers.length === 1 ? '' : 's'}</p>
+              <button type="button" disabled={!subscribers.length} onClick={() => downloadCsv(subscribers)} className={`${action} disabled:opacity-50`}>
+                <Download className="h-3.5 w-3.5" /> Download CSV
+              </button>
+            </div>
+            {q.error
+              ? <p role="alert" className="py-10 text-center text-[13px] text-red-700">{q.error.message}</p>
+              : <SimpleTable isLoading={q.isLoading} rows={subscribers} empty="No newsletter sign-ups yet."
+                  columns={[
+                    { key: 'email', label: 'Email', render: (r) => <a href={`mailto:${r.email}`} className="break-all hover:underline">{r.email}</a> },
+                    { key: 'createdAt', label: 'Signed up', render: (r) => formatDateTime(r.createdAt) },
+                  ]} />}
+          </>
+        ) : (<>
         <div className="mb-4">
           <Tabs active={tab} onChange={setTab} items={ENQUIRY_STATUSES.map((s) => ({ key: s, label: LABEL[s], count: all.filter((r) => (r.status || 'new') === s).length }))} />
         </div>
         {q.error
           ? <p role="alert" className="py-10 text-center text-[13px] text-red-700">{q.error.message}</p>
           : <SimpleTable columns={columns} rows={rows} isLoading={q.isLoading} onRowClick={(r) => setOpenId(r.id)} empty="Nothing here." />}
+        </>)}
       </AdminSection>
 
       <Drawer open={!!open} onClose={() => setOpenId(null)} eyebrow={open && (FORM[open.source] || 'Website')} title={open?.name}

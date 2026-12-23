@@ -11,6 +11,7 @@ import { useCustomer } from '@/components/site/customer-context';
 import { cn } from '@/components/ss/utils';
 import AuthWidget from '@/components/site/auth-widget';
 import CartWidget from '@/components/site/cart-widget';
+import NewsletterForm from '@/components/site/newsletter-form';
 import { GIFT_GUIDES } from '@/lib/gift-guides';
 import { BUSINESS } from '@/lib/business';
 import { useGallaboxWidget } from '@/components/site/gallabox-widget';
@@ -469,10 +470,7 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <div className="text-[11px] uppercase tracking-[0.18em] text-foreground font-semibold"><h3>Newsletter</h3></div>
           <p className="mt-4 text-[12.5px] text-muted-foreground">One editorial letter a month. Never a promo.</p>
-          <form className="mt-3 flex gap-1" onSubmit={(e) => e.preventDefault()}>
-            <input type="email" required placeholder="you@saltworld.in" className="flex-1 min-w-0 h-9 px-3 rounded-full border border-border bg-background text-[13px] focus:outline-none focus:ring-2 focus:ring-ring" />
-            <button type="submit" className="h-9 px-3 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold">Join</button>
-          </form>
+          <NewsletterForm />
           <div className="mt-6 flex items-center gap-2">
             <a href={BUSINESS.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="h-9 w-9 rounded-full border border-border flex items-center justify-center hover:bg-muted transition-colors"><Instagram className="h-3.5 w-3.5" /></a>
             <a href="https://wa.me/917687878793" aria-label="WhatsApp" className="h-9 w-9 rounded-full border border-border flex items-center justify-center hover:bg-muted transition-colors"><MessageCircle className="h-3.5 w-3.5" /></a>
