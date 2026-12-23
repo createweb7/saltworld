@@ -1,5 +1,8 @@
 'use client';
 
+// One header cart for both: shop items (localStorage, lib/product-cart)
+// and the signed-in customer's unpaid booking hold. Badge = items + hold.
+//
 // Header "cart" affordance — always visible, like a normal e-commerce
 // cart icon, so it reads as a stable part of the nav rather than a
 // surprise. It only badges up when the signed-in customer has an unpaid
@@ -11,7 +14,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, X, Clock, ArrowRight } from 'lucide-react';
+import { ShoppingCart, X, Clock, ArrowRight, Package } from 'lucide-react';
+import { getCart, cartCount } from '@/lib/product-cart';
 import { cn } from '@/lib/utils';
 
 function loadRazorpayScript() {
@@ -37,7 +41,24 @@ export default function CartWidget({ inverted = false }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [items, setItems] = useState(0);
   const ref = useRef(null);
+
+  useEffect(() => {
+    setItems(cartCount(getCart()));
+    const onChange = (e) => setItems(cartCount(e?.detail || getCart()));
+    window.addEventListener('sw-cart-change', onChange);
+    window.addEventListener('storage', onChange);
+    return () => {
+      window.removeEventListener('sw-cart-change', onChange);
+      window.removeEventListener('storage', onChange);
+    };
+  }, []);
+
+  const badge = items + (pending ? 1 : 0);
+  const heldUntil = pending?.expiresAt
+    ? new Date(pending.expiresAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+    : null;
 
   const refresh = () => {
     fetch('/api/bookings/pending')
@@ -147,15 +168,15 @@ export default function CartWidget({ inverted = false }) {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={pending ? 'Unpaid booking in your cart' : 'Your cart'}
+        aria-label={badge ? `Your cart, ${badge} item${badge > 1 ? 's' : ''}` : 'Your cart'}
         className={cn(
           'relative inline-flex items-center justify-center h-9 w-9 rounded-full transition-colors',
           inverted ? 'text-white hover:bg-white/10' : 'text-foreground hover:bg-muted'
         )}
       >
-        <ShoppingBag className="h-4 w-4" />
-        {pending && (
-          <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">1</span>
+        <ShoppingCart className="h-4 w-4" />
+        {badge > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">{badge > 9 ? '9+' : badge}</span>
         )}
       </button>
 
@@ -163,14 +184,15 @@ export default function CartWidget({ inverted = false }) {
         <div className="absolute right-0 mt-2 w-[300px] rounded-xl border border-border bg-background shadow-xl p-4 z-[70]">
           <div className="flex items-start justify-between gap-2">
             <div className="text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
-              {pending ? 'Awaiting payment' : 'Your cart'}
+              Your cart
             </div>
             <button onClick={() => setOpen(false)} className="h-6 w-6 rounded-full hover:bg-muted inline-flex items-center justify-center"><X className="h-3.5 w-3.5" /></button>
           </div>
 
-          {pending ? (
-            <>
-              <div className="mt-2 text-[14.5px] font-medium">{pending.outcomeLabel || pending.therapyLabel || 'Your booking'}</div>
+          {pending && (
+            <div className="mt-3">
+              <div className="text-[10.5px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400 font-semibold">Booking · awaiting payment</div>
+              <div className="mt-1.5 text-[14.5px] font-medium">{pending.outcomeLabel || pending.therapyLabel || 'Your booking'}</div>
               <div className="mt-1 text-[12.5px] text-muted-foreground">
                 {pending.slotDate}{pending.slotTime ? ` · ${pending.slotTime}` : ''} · Ref {pending.ref}
               </div>
@@ -179,7 +201,7 @@ export default function CartWidget({ inverted = false }) {
                 <span className="font-semibold">₹{Number(pending.total || 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="mt-1 flex items-center gap-1 text-[11px] text-amber-700 dark:text-amber-400">
-                <Clock className="h-3 w-3" /> This hold releases automatically if unpaid.
+                <Clock className="h-3 w-3" /> {heldUntil ? `Slot held until ${heldUntil}. Pay before then to keep it.` : 'This hold releases automatically if unpaid.'}
               </div>
               {error && <div className="mt-2 text-[12px] text-red-600">{error}</div>}
               <div className="mt-4 flex items-center gap-2">
@@ -190,8 +212,26 @@ export default function CartWidget({ inverted = false }) {
                   {busy ? 'Working…' : 'Pay now'}
                 </button>
               </div>
-            </>
-          ) : (
+            </div>
+          )}
+
+          {items > 0 && (
+            <div className={cn('mt-3', pending && 'pt-3 border-t border-border')}>
+              <div className="flex items-center gap-2 text-[13.5px]">
+                <Package className="h-4 w-4 text-muted-foreground" />
+                <span className="font-medium">{items} shop item{items > 1 ? 's' : ''}</span>
+              </div>
+              <Link
+                href="/cart"
+                onClick={() => setOpen(false)}
+                className="mt-3 h-9 w-full rounded-md bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5"
+              >
+                View cart &amp; checkout <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          )}
+
+          {!pending && items === 0 && (
             <>
               <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed">
                 Nothing here yet. Start a booking and, if you don&rsquo;t finish paying, it&rsquo;ll wait for you right here.
@@ -202,6 +242,9 @@ export default function CartWidget({ inverted = false }) {
                 className="mt-4 h-9 w-full rounded-md bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5"
               >
                 Book a session <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link href="/products" onClick={() => setOpen(false)} className="mt-2 block text-center text-[12.5px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline">
+                or browse the shop
               </Link>
             </>
           )}

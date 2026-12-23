@@ -7,20 +7,23 @@ import { sendSms, smsReadyFor, normalizeIndianMobile, _resetSmsCache } from '../
 const ctx = { name: 'Asha K', ref: 'SW-2612-ABCD', outcome: 'Sleep Optimization & Mental Clarity', date: '2026-12-29', time: '18:00',
   amount: 1000, expiresAt: '2026-12-29T06:00:00Z', plan: 'Salt Cave · 3 Months', remaining: 3, daysLeft: 11 };
 
-test('sms wording — every variable filled, plain characters, variables within 30', () => {
+test('sms wording — TRAI rules: at most 2 typed variables, not side by side, each within 40', () => {
   for (const [event, t] of Object.entries(SMS_TEMPLATES)) {
     const vals = t.values(ctx);
+    assert.ok((t.dlt.match(/\{#\w+#\}/g) || []).length <= 2, `${event}: max 2 variables`);
+    assert.doesNotMatch(t.dlt, /#\}\s*\{#/, `${event}: variables side by side`);
+    assert.equal(t.sample.length, vals.length, `${event}: sample values`);
     assert.equal(vals.length, (t.dlt.match(/\{#\w+#\}/g) || []).length, event);
     (t.dlt.match(/\{#\w+#\}/g) || []).forEach((tag, i) => {
       assert.match(tag, /^\{#(numeric|alphanumeric)#\}$/, event);
       if (tag === '{#numeric#}') assert.match(smsVar(vals[i]), /^\d+$/, `${event}: numeric variable`);
     });
-    for (const v of vals) { const s = smsVar(v); assert.ok(s.length > 0 && s.length <= 30, `${event}: "${s}"`); }
+    for (const v of vals) { const s = smsVar(v); assert.ok(s.length > 0 && s.length <= 40, `${event}: "${s}"`); }
     assert.match(renderSms(event, ctx), /^[\x20-\x7e]+$/, event);
     assert.match(t.dlt, /Salt World$/, event);
   }
   assert.equal(renderSms('booking_confirmation', { ...ctx, outcome: 'Salt Therapy' }),
-    'Hi Asha, your booking SW-2612-ABCD for Salt Therapy is confirmed on Tue 29 Dec 2026 at 6:00 pm. Please arrive 30 minutes early. - Salt World');
+    'Your Salt World booking SW-2612-ABCD is confirmed for Tue 29 Dec 2026 at 6:00 pm. Please arrive 30 minutes early. - Salt World');
   assert.match(renderSms('wallet_credit_expiry_2d', ctx), /worth Rs\.1000 expires on Tue 29 Dec 2026\./);
 });
 

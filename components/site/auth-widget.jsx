@@ -64,7 +64,7 @@ export default function AuthWidget({ inverted = false }) {
       >
         {customer.picture ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={customer.picture} alt="" className="h-7 w-7 rounded-full object-cover" />
+          <img src={customer.picture} alt="" referrerPolicy="no-referrer" className="h-7 w-7 rounded-full object-cover" />
         ) : (
           <span className={cn('h-7 w-7 rounded-full inline-flex items-center justify-center font-serif text-[13px]',
             inverted ? 'bg-white/20 text-white' : 'bg-brand/10 text-brand')}>{initial}</span>

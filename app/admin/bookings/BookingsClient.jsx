@@ -17,6 +17,8 @@ const STATUSES = [
   { key: 'completed',   label: 'Completed'   },
   { key: 'no_show',     label: 'No-show'     },
   { key: 'cancelled',   label: 'Cancelled'   },
+  // Not a status: online bookings whose payment never went through.
+  { key: 'payment_failed', label: 'Payment failed' },
   // Not a status: bookings with unused sessions still waiting to be rebooked.
   { key: 'held',        label: 'Held sessions' },
 ];
@@ -200,7 +202,7 @@ export default function BookingsClient({ user }) {
                   </td>
                   <td className="px-4 py-3 font-mono text-[12.5px]">{b.total ? '₹' + b.total.toLocaleString('en-IN') : '—'}</td>
                   <td className="px-4 py-3"><PaymentPill booking={b} /></td>
-                  <td className="px-4 py-3"><StatusPill status={b.status} /></td>
+                  <td className="px-4 py-3"><StatusPill status={b.paymentFailed && b.status === 'cancelled' ? 'payment_failed' : b.status} /></td>
                   <td className="px-4 py-3 text-right">
                     <Link href={`/admin/bookings/${b.id || b.ref}`} className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">
                       Open <ArrowRight className="h-3 w-3" />
@@ -226,6 +228,7 @@ function StatusPill({ status }) {
     completed:   ['Done',      'bg-muted text-muted-foreground'],
     no_show:     ['No-show',   'bg-red-500/10 text-red-600 dark:text-red-400'],
     cancelled:   ['Cancelled', 'bg-muted text-muted-foreground'],
+    payment_failed: ['Payment failed', 'bg-red-500/10 text-red-600 dark:text-red-400'],
   };
   const [label, cls] = map[status] || ['—', 'bg-muted text-muted-foreground'];
   return <span className={cn('inline-flex items-center h-5 px-2 rounded-full text-[10.5px] font-semibold', cls)}>{label}</span>;

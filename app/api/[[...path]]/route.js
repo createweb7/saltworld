@@ -1287,7 +1287,9 @@ async function handle(req, method, segs) {
       const body = await req.json().catch(() => ({}));
       await supabase.from('bookings').update({
         status: 'cancelled', updated_at: new Date().toISOString(),
-        data: { ...row.data, cancelledAt: new Date().toISOString(), cancelledBy: 'customer', cancelReason: body.reason || null },
+        data: { ...row.data, cancelledAt: new Date().toISOString(), cancelledBy: 'customer', cancelReason: body.reason || null,
+          // Dropping an unpaid hold = the payment never went through.
+          ...(row.status === 'payment_pending' ? { paymentFailed: true, paymentFailedAt: new Date().toISOString(), paymentFailureReason: row.data?.paymentFailureReason || 'Left before paying' } : {}) },
       }).eq('id', bid);
       const { data: after } = await supabase.from('bookings').select('*').eq('id', bid).single();
       const cancelledDoc = toBooking(after);
@@ -2072,6 +2074,15 @@ async function handle(req, method, segs) {
           status: 'failed', provider_payment_id: entity.id,
           raw: { ...rec?.raw, failureReason: entity.error_reason || entity.error_description }, updated_at: new Date().toISOString(),
         }).eq('provider_order_id', entity.order_id);
+        // Keep the reason on the booking for the admin "Payment failed" tag
+        // (it stays unpaid so the guest can still retry until it lapses).
+        const { data: pay } = await supabase.from('booking_payments').select('booking_id').eq('provider_order_id', entity.order_id).maybeSingle();
+        if (pay?.booking_id) {
+          const { data: bk } = await supabase.from('bookings').select('data, status').eq('id', pay.booking_id).maybeSingle();
+          if (bk?.status === 'payment_pending') {
+            await supabase.from('bookings').update({ data: { ...(bk.data || {}), paymentFailureReason: entity.error_description || entity.error_reason || 'Payment failed' } }).eq('id', pay.booking_id);
+          }
+        }
       }
       return NextResponse.json({ ok: true });
     }

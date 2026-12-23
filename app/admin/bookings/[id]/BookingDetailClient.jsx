@@ -58,6 +58,13 @@ export default function BookingDetailClient({ user, id, back = null }) {
         <>
           <PageHeader eyebrow="Booking" title={b.ref} subtitle={`${b.contact?.name || 'Guest'} · ${b.slotDate} · ${b.slotTime}`} />
           <AdminSection>
+            {b.paymentFailed && b.status === 'cancelled' && (
+              <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-2.5 text-[12.5px]">
+                <span className="font-semibold text-red-700 dark:text-red-400">Payment failed</span>
+                {' '}&mdash; {b.paymentFailureReason || 'Payment not completed'}{b.paymentFailedAt ? ` · ${new Date(b.paymentFailedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}.
+                {' '}The slot was released. {b.contact?.phone ? <>Follow up: <a href={`tel:${b.contact.phone}`} className="underline underline-offset-2">{b.contact.phone}</a>.</> : null}
+              </div>
+            )}
             {b.carriedOverFrom && (
               <div className="mb-4 rounded-lg border border-blue-500/30 bg-blue-500/5 px-4 py-2.5 text-[12.5px]">
                 Prepaid sessions carried over from{' '}
@@ -82,7 +89,7 @@ export default function BookingDetailClient({ user, id, back = null }) {
               <Card label="Payment" items={[
                 ['Method', b.payment === 'carried-over' ? 'Prepaid (carried over)' : typeof b.payment === 'string' ? b.payment : b.payment?.method || '—'],
                 ['Total',  b.total ? '₹' + b.total.toLocaleString('en-IN') : '—'],
-                ['Status', b.status],
+                ['Status', b.paymentFailed && b.status === 'cancelled' ? 'Payment failed' : b.status],
               ]} />
             </div>
 

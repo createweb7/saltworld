@@ -5,11 +5,12 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
   Menu, X, Phone, MessageCircle, ArrowRight, MapPin, Instagram, Mail, Clock, Sparkles, ChevronDown, ArrowUpRight,
+  User, LogIn, LogOut, CalendarDays, ClipboardList, Package, Gift, Wallet, Users,
 } from 'lucide-react';
+import { useCustomer } from '@/components/site/customer-context';
 import { cn } from '@/components/ss/utils';
 import AuthWidget from '@/components/site/auth-widget';
 import CartWidget from '@/components/site/cart-widget';
-import ProductCartWidget from '@/components/site/product-cart-widget';
 import { GIFT_GUIDES } from '@/lib/gift-guides';
 import { BUSINESS } from '@/lib/business';
 import { useGallaboxWidget } from '@/components/site/gallabox-widget';
@@ -283,7 +284,6 @@ export function TopNav({ transparentHero = true }) {
             <Link href="/gifts" className={cn('text-[13.5px] font-medium transition-colors',
               inverted ? 'text-white/80 hover:text-white' : 'text-foreground/70 hover:text-foreground'
             )}>Gift</Link>
-            <ProductCartWidget inverted={inverted} />
             <CartWidget inverted={inverted} />
             <AuthWidget inverted={inverted} />
             <Link href="/book" className={cn(
@@ -291,6 +291,11 @@ export function TopNav({ transparentHero = true }) {
             )}>
               Book <ArrowRight className="h-3.5 w-3.5" />
             </Link>
+          </div>
+          {/* Mobile: cart + account stay one tap away, outside the menu. */}
+          <div className="md:hidden flex items-center gap-0.5 ml-auto mr-1">
+            <CartWidget inverted={inverted} />
+            <MobileAccountButton inverted={inverted} />
           </div>
           <button
             aria-label="Open menu"
@@ -314,7 +319,8 @@ export function TopNav({ transparentHero = true }) {
               <X className="h-4 w-4" />
             </button>
           </div>
-          <nav className="mt-10 flex flex-col gap-1 overflow-y-auto min-h-0 -mr-2 pr-2">
+          <MobileAccountPanel onNavigate={() => setOpen(false)} />
+          <nav className="mt-6 flex flex-col gap-1 overflow-y-auto min-h-0 -mr-2 pr-2">
             {NAV_LINKS.map((l) => l.menu ? (
               <div key={l.menu}>
                 <button type="button" aria-expanded={expOpen} onClick={() => setExpOpen((v) => !v)}
@@ -343,7 +349,6 @@ export function TopNav({ transparentHero = true }) {
                 className="font-serif text-2xl tracking-tight text-foreground py-2">{l.label}</Link>
             ))}
             <Link href="/gifts" onClick={() => setOpen(false)} className="font-serif text-2xl tracking-tight text-foreground py-2">Gifts</Link>
-            <Link href="/cart" onClick={() => setOpen(false)} className="font-serif text-2xl tracking-tight text-foreground py-2">Cart</Link>
             <Link href="/outcomes/corporate-wellness" onClick={() => setOpen(false)} className="font-serif text-2xl tracking-tight text-foreground py-2">For teams</Link>
           </nav>
           <div className="mt-auto space-y-2">
@@ -357,6 +362,74 @@ export function TopNav({ transparentHero = true }) {
         </div>
       </div>
     </>
+  );
+}
+
+const ACCOUNT_LINKS = [
+  { href: '/account',             label: 'My bookings',     icon: CalendarDays },
+  { href: '/account/memberships', label: 'Membership',      icon: ClipboardList },
+  { href: '/account/wallet',      label: 'Wallet',          icon: Wallet },
+  { href: '/account/orders',      label: 'My orders',       icon: Package },
+  { href: '/account/gifts',       label: 'Gifts sent',      icon: Gift },
+  { href: '/account/referrals',   label: 'Refer friends',   icon: Users },
+];
+
+function MobileAccountButton({ inverted }) {
+  const customer = useCustomer();
+  const initial = customer ? (customer.name || customer.email || customer.phone || 'M').slice(0, 1).toUpperCase() : null;
+  return (
+    <Link href={customer ? '/account' : '/account/login'} aria-label={customer ? 'My account' : 'Sign in'}
+      className={cn('h-9 w-9 rounded-full flex items-center justify-center transition-colors',
+        inverted ? 'text-white hover:bg-white/10' : 'text-foreground hover:bg-muted')}>
+      {customer?.picture
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={customer.picture} alt="" referrerPolicy="no-referrer" className="h-7 w-7 rounded-full object-cover" />
+        : customer
+          ? <span className={cn('h-7 w-7 rounded-full inline-flex items-center justify-center font-serif text-[13px]', inverted ? 'bg-white/20 text-white' : 'bg-brand/10 text-brand')}>{initial}</span>
+          : <User className="h-4 w-4" />}
+    </Link>
+  );
+}
+
+function MobileAccountPanel({ onNavigate }) {
+  const customer = useCustomer();
+  if (!customer) {
+    return (
+      <Link href="/account/login" onClick={onNavigate}
+        className="mt-6 flex items-center justify-center gap-2 h-11 rounded-full border border-border text-[14px] font-semibold text-foreground hover:bg-muted">
+        <LogIn className="h-4 w-4" /> Sign in to see your bookings
+      </Link>
+    );
+  }
+  const name = customer.name || (customer.email ? customer.email.split('@')[0] : `+${customer.phone}`);
+  const signOut = async () => {
+    try { await fetch('/api/customer/auth/logout', { method: 'POST' }); }
+    finally { window.location.assign('/'); }
+  };
+  return (
+    <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-3 shrink-0">
+      <Link href="/account" onClick={onNavigate} className="flex items-center gap-2.5 px-1">
+        {customer.picture
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={customer.picture} alt="" referrerPolicy="no-referrer" className="h-9 w-9 rounded-full object-cover" />
+          : <span className="h-9 w-9 rounded-full bg-brand/15 text-brand font-serif text-[15px] flex items-center justify-center">{name.slice(0, 1).toUpperCase()}</span>}
+        <span className="min-w-0">
+          <span className="block text-[14.5px] font-semibold text-foreground truncate">{name}</span>
+          <span className="block text-[12px] text-muted-foreground">My account</span>
+        </span>
+      </Link>
+      <div className="mt-3 grid grid-cols-2 gap-1.5">
+        {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} onClick={onNavigate}
+            className="flex items-center gap-2 h-10 px-2.5 rounded-xl bg-background border border-border text-[13px] font-medium text-foreground hover:bg-muted">
+            <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> <span className="truncate">{label}</span>
+          </Link>
+        ))}
+      </div>
+      <button type="button" onClick={signOut} className="mt-2 w-full flex items-center justify-center gap-1.5 h-9 text-[12.5px] font-medium text-muted-foreground hover:text-foreground">
+        <LogOut className="h-3.5 w-3.5" /> Sign out
+      </button>
+    </div>
   );
 }
 
