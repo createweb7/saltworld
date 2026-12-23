@@ -590,7 +590,7 @@ function SubscriptionRow({ sub, customerId, qc }) {
           <ActionBtn icon={CreditCard} label="Mark paid" busy={busy === 'mark-paid'}
             onClick={() => { const r = prompt('Payment reference (razorpay id / receipt no):') || ''; call('mark-paid', { paymentRef: r, method: 'offline' }); }} tone="brand" />
         )}
-        {(sub.status === 'active' || sub.status === 'frozen') && (
+        {['active', 'frozen', 'expired'].includes(sub.status) && (
           <>
             <ActionBtn icon={CalendarPlus} label="Extend" busy={busy === 'extend'} onClick={() => setDialog('extend')} />
             {/* Sessions only: the wallet has its own tab. Unlimited plans have no count to adjust. */}

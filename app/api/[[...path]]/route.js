@@ -24,6 +24,13 @@ function background(fn) {
 // Booking-confirmed WhatsApp + email (after the response — never blocks it).
 // Also puts the booking on the centre's Google Calendar.
 function sendBookingConfirmation(doc) {
+  // Friend referral: both get their reward once this booking is confirmed
+  // (paid). applyReferralOnBooking checks it's the referee's first booking.
+  if (doc?.referralCode && doc?.customerId) {
+    background(() => import('@/lib/loyalty').then(({ applyReferralOnBooking }) =>
+      applyReferralOnBooking({ code: doc.referralCode, bookingRef: doc.ref, bookingCustomerId: doc.customerId, totalInr: doc.total })
+        .then((r) => { if (!r?.applied) console.log('referral not applied', doc.ref, r?.reason); })));
+  }
   import('@/lib/google-calendar').then(({ syncBookingSoon }) => syncBookingSoon(doc?.id, background)).catch(() => {});
   background(() => import('@/lib/notifications')
     .then(({ emit, NOTIFY_EVENTS }) =>
@@ -1111,6 +1118,10 @@ async function handle(req, method, segs) {
       // Razorpay charge. Cash/at-visit, membership-covered, and wallet-covered
       // (total zeroed out) bookings never go through checkout, so they're
       // confirmed immediately — nothing will ever "verify" them otherwise.
+      // Referral code from a friend's /book?ref=CODE link — kept on the booking
+      // and rewarded once the booking is confirmed (sendBookingConfirmation).
+      const refCode = String(body.referralCode || '').trim().toUpperCase();
+      if (/^[A-Z0-9-]{3,24}$/.test(refCode)) doc.referralCode = refCode;
       doc.status = (doc.payment === 'online' && doc.total > 0 && await razorpayIsConfigured())
         ? 'payment_pending'
         : 'confirmed';
@@ -1209,13 +1220,6 @@ async function handle(req, method, segs) {
       // Loyalty: award earn points for signed-in customers.
       if (doc.customerId && Number(doc.total) > 0) {
         background(() => import('@/lib/loyalty').then(({ awardBookingEarn }) => awardBookingEarn({ customerId: doc.customerId, totalInr: doc.total, bookingRef: doc.ref })));
-      }
-
-      // Referral code applied at booking?
-      if (body.referralCode && doc.customerId) {
-        background(() => import('@/lib/loyalty').then(({ applyReferralOnBooking }) =>
-          applyReferralOnBooking({ code: body.referralCode, bookingRef: doc.ref, bookingCustomerId: doc.customerId, totalInr: doc.total })
-        ));
       }
 
       // Confirmation message only once the booking is actually confirmed. An
@@ -1751,9 +1755,12 @@ async function handle(req, method, segs) {
         // Couple = couple matrix price + 90-min Float. Slugs alone priced
         // every Couple gift at the Solo line rate (Couple Float ₹3,000).
         const sessionMode = guests > 1 ? 'couple' : 'single';
+        // Float length picked on the gift page (90 recommended); older
+        // clients sent none: Couple 90, Solo 60 as before.
+        const floatDurationMin = [60, 90].includes(Number(body.floatDurationMin)) ? Number(body.floatDurationMin) : (guests > 1 ? 90 : 60);
         const quote = await computeQuote({
           therapies: requestedSlugs.map((slug) => ({
-            slug, sessionMode, durationMin: slug.includes('float') ? (guests > 1 ? 90 : 60) : undefined,
+            slug, sessionMode, durationMin: slug.includes('float') ? floatDurationMin : undefined,
           })),
           guests,
         });
@@ -1763,6 +1770,7 @@ async function handle(req, method, segs) {
           outcomeSlug: outcome.slug, outcomeTitle: outcome.title || outcome.name || outcome.slug,
           therapies: quote.lines.map((l) => ({ slug: l.slug, name: l.name })),
           guests,
+          ...(requestedSlugs.some((s) => s.includes('float')) ? { floatDurationMin } : {}),
         };
       } else {
         amount = Math.round(Number(body.amount));

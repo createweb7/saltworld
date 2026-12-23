@@ -33,7 +33,10 @@ export default function GiftPurchaseClient({ outcome, therapies, therapyMeta }) 
   const router = useRouter();
   const primarySlug = therapies.find((t) => /primary/i.test(t.role || ''))?.slug || therapies[0]?.slug;
   const [selected, setSelected] = useState(primarySlug ? [primarySlug] : []);
-  const [guests, setGuests] = useState(1);
+  // Couple gift pages open on Couple.
+  const [guests, setGuests] = useState(/couple/i.test(outcome.slug) ? 2 : 1);
+  // Float length: 90 min recommended (and the default), 60 min available.
+  const [floatMin, setFloatMin] = useState(90);
   const [designId, setDesignId] = useState('halite');
   const [occasion, setOccasion] = useState('');
   const [fromName, setFromName] = useState('');
@@ -72,7 +75,7 @@ export default function GiftPurchaseClient({ outcome, therapies, therapyMeta }) 
   // the pricing engine for Float/Sauna/Red Light/Cold Plunge, understating
   // the total whenever Couple is selected.
   const sessionMode = guests > 1 ? 'couple' : 'single';
-  const floatDurationMin = guests > 1 ? 90 : 60;
+  const floatDurationMin = floatMin;
   useEffect(() => {
     if (selected.length === 0) { setAmount(0); return; }
     let cancelled = false;
@@ -93,7 +96,7 @@ export default function GiftPurchaseClient({ outcome, therapies, therapyMeta }) 
       .catch(() => {})
       .finally(() => { if (!cancelled) setQuoting(false); });
     return () => { cancelled = true; };
-  }, [selected, guests]);
+  }, [selected, guests, floatMin]);
 
   const toggle = (slug) => {
     setSelected((cur) => {
@@ -132,7 +135,7 @@ export default function GiftPurchaseClient({ outcome, therapies, therapyMeta }) 
       const createRes = await fetch('/api/gifts', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          kind: 'experience', outcomeSlug: outcome.slug, therapies: selected, guests,
+          kind: 'experience', outcomeSlug: outcome.slug, therapies: selected, guests, floatDurationMin: floatMin,
           designId, occasion,
           from: { name: fromName, phone: fromPhone, email: fromEmail },
           to: { name: toName, email: toEmail, phone: toPhone },
@@ -199,9 +202,11 @@ export default function GiftPurchaseClient({ outcome, therapies, therapyMeta }) 
             {therapies.map((t) => {
               const isSel = selected.includes(t.slug);
               const meta = therapyMeta[t.slug];
-              const duration = meta?.durationMin || 45;
+              const isFloat = String(t.slug).includes('float');
+              const duration = isFloat ? floatMin : (meta?.durationMin || 45);
               return (
-                <button key={t.slug} onClick={() => toggle(t.slug)} type="button"
+                <div key={t.slug}>
+                <button onClick={() => toggle(t.slug)} type="button"
                   className={cn('w-full text-left rounded-xl border-2 p-4 flex items-center justify-between gap-4 transition-colors',
                     isSel ? 'border-brand bg-brand-soft' : 'border-border hover:border-foreground/30')}>
                   <div>
@@ -212,6 +217,19 @@ export default function GiftPurchaseClient({ outcome, therapies, therapyMeta }) 
                     {isSel && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
                   </div>
                 </button>
+                {isFloat && isSel && (
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {[90, 60].map((m) => (
+                      <button key={m} type="button" onClick={() => setFloatMin(m)}
+                        className={cn('h-11 rounded-full border-2 text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors',
+                          floatMin === m ? 'border-brand bg-brand-soft' : 'border-border hover:border-foreground/30')}>
+                        {m} min
+                        {m === 90 && <span className="text-[10px] uppercase tracking-[0.12em] font-semibold text-brand">Recommended</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                </div>
               );
             })}
           </div>
@@ -283,7 +301,7 @@ export default function GiftPurchaseClient({ outcome, therapies, therapyMeta }) 
 
       <div className="order-1 md:order-2 md:sticky md:top-28 h-fit">
         <GiftCardPreview designId={designId} amount={amount} experienceTitle={outcome.title}
-          includesLabel={`${therapies.filter((t) => selected.includes(t.slug)).map((t) => t.label).join(' + ')}${guests > 1 ? ' · Couple' : ''}`}
+          includesLabel={`${therapies.filter((t) => selected.includes(t.slug)).map((t) => (String(t.slug).includes('float') ? `${t.label} (${floatMin} min)` : t.label)).join(' + ')}${guests > 1 ? ' · Couple' : ''}`}
           to={toName} from={fromName} message={message} occasion={occasion} size="lg" />
         <div className="hidden md:block mt-6 rounded-2xl border border-border bg-card p-5">
           <PriceAndPay amount={amount} quoting={quoting} customerLoaded={customerLoaded} customer={customer} outcomeSlug={outcome.slug} busy={busy} pay={pay} />

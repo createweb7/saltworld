@@ -1348,7 +1348,7 @@ function PolicyConsent({ accepted, onChange, invalid, required }) {
 /* Step 4 — Contact & confirm                                         */
 /* ------------------------------------------------------------------ */
 
-function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot, contact, setContact, payment, setPayment, submitting, onSubmit, error, canPayOnline, slotConflict, onPickSuggestion, coupon, setCoupon, subtotalInr, guests = 1, children = 0, customerId, branchId, isStaff = false, isDirectMode = false, eligibleMemberships = [], selectedMembershipId = null, onSelectMembership = () => {}, bookingFor = 'self', onChangeBookingFor = () => {}, showBookingForToggle = false, quote = null, walletUseInr = 0, setWalletUseInr = () => {}, walletAvailableInr = 0, giftCardCode = '', setGiftCardCode = () => {}, giftCardPin = '', setGiftCardPin = () => {}, giftCardApplied = null, onSignedIn = () => {}, onGoogleStart = () => {}, policyAccepted = false, onPolicyChange = () => {}, policyError = false, policyRequired = true }) {
+function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot, contact, setContact, payment, setPayment, submitting, onSubmit, error, canPayOnline, slotConflict, onPickSuggestion, coupon, setCoupon, subtotalInr, guests = 1, children = 0, customerId, branchId, isStaff = false, isDirectMode = false, eligibleMemberships = [], selectedMembershipId = null, onSelectMembership = () => {}, bookingFor = 'self', onChangeBookingFor = () => {}, showBookingForToggle = false, quote = null, walletUseInr = 0, setWalletUseInr = () => {}, walletAvailableInr = 0, giftCardCode = '', setGiftCardCode = () => {}, giftCardPin = '', setGiftCardPin = () => {}, giftCardApplied = null, onSignedIn = () => {}, onGoogleStart = () => {}, policyAccepted = false, onPolicyChange = () => {}, policyError = false, policyRequired = true, floatDurationMin = null, referralCode = '', setReferralCode = () => {} }) {
   const o = getOutcome(outcome);
   const th = o?.protocol?.therapies?.find((x) => x.slug === therapy);
   const isMulti = therapies.length > 1 && slot?.plan?.length > 1;
@@ -1648,8 +1648,10 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
 
           {error && <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-[13px] px-3 py-2">{error}</div>}
 
-          <button type="submit" disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 h-12 rounded-full bg-cta text-white text-[14.5px] font-semibold hover:bg-cta-hover disabled:opacity-60 transition-colors">
+          {/* Locked until the policy box is ticked (when it's required). */}
+          <button type="submit" disabled={submitting || (policyRequired && !policyAccepted)}
+            title={policyRequired && !policyAccepted ? 'Tick the policy box above to continue' : undefined}
+            className="w-full inline-flex items-center justify-center gap-2 h-12 rounded-full bg-cta text-white text-[14.5px] font-semibold hover:bg-cta-hover disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-cta transition-colors">
             {submitting ? (
               <><Loader2 className="h-4 w-4 animate-spin" /> {selectedMembershipId ? 'Confirming\u2026' : payment === 'online' ? 'Opening secure checkout\u2026' : 'Confirming\u2026'}</>
             ) : (
@@ -1694,7 +1696,15 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
               <Row label="Therapy" value={th?.label || (therapies[0] && therapyMeta[therapies[0]]?.name) || '—'} />
               <Row label="Date"    value={slot ? new Date(slot.date + 'T00:00').toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'long' }) : '—'} />
               <Row label="Time"    value={slot?.time || '—'} />
-              <Row label="Duration" value={o?.protocol?.duration || (therapies[0] && therapyMeta[therapies[0]]?.durationMin ? `${therapyMeta[therapies[0]].durationMin} min` : '—')} />
+              {(() => {
+                // The real session length: the booked slot's plan, else Float's
+                // chosen 60/90, else the therapy's own length (the outcome's
+                // generic "45 minutes" label isn't the session length).
+                const slug = therapies[0];
+                const planMin = (slot?.plan || []).reduce((s, p) => s + (Number(p.durationMin) || 0), 0);
+                const min = planMin || (String(slug || '').includes('float') && floatDurationMin ? Number(floatDurationMin) : therapyMeta[slug]?.durationMin);
+                return <Row label="Duration" value={min ? `${min} minutes` : (o?.protocol?.duration || '—')} />;
+              })()}
               {(guests > 1 || children > 0) && <Row label="Guests" value={`${guests} adult${guests > 1 ? 's' : ''}${children > 0 ? ` + ${children} child${children > 1 ? 'ren' : ''}` : ''}`} />}
             </div>
           )}
@@ -1708,6 +1718,16 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
               value={coupon}
               onChange={setCoupon}
             />
+            {referralCode && (
+              <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[12.5px] font-semibold text-emerald-800 dark:text-emerald-300 truncate">Referral code {referralCode}</div>
+                  <div className="text-[10.5px] text-emerald-700/80 dark:text-emerald-400/80">Wallet credit for you and your friend once this first booking is confirmed</div>
+                </div>
+                <button type="button" onClick={() => { setReferralCode(''); try { localStorage.removeItem('sw_ref'); } catch {} }}
+                  className="text-[11.5px] text-emerald-800 dark:text-emerald-300 hover:underline shrink-0">Remove</button>
+              </div>
+            )}
           </div>
 
           {/* Wallet redemption (signed-in customers with a balance) */}
@@ -1952,6 +1972,21 @@ export default function BookingClient({ initialOutcome }) {
   const [contact, setContact] = useState(() => (entryParams.note ? { notes: entryParams.note } : {}));
   const [customerId, setCustomerId] = useState(null);
   const [payment, setPayment] = useState('online');
+  // Friend's referral code from /book?ref=CODE — remembered for 30 days so it
+  // survives the Google sign-in round trip and a later visit.
+  const [referralCode, setReferralCode] = useState('');
+  useEffect(() => {
+    const fromUrl = (searchParams.get('ref') || '').trim().toUpperCase();
+    try {
+      if (/^[A-Z0-9-]{3,24}$/.test(fromUrl)) {
+        localStorage.setItem('sw_ref', JSON.stringify({ code: fromUrl, at: Date.now() }));
+        setReferralCode(fromUrl);
+      } else {
+        const saved = JSON.parse(localStorage.getItem('sw_ref') || 'null');
+        if (saved?.code && Date.now() - saved.at < 30 * 86400000) setReferralCode(saved.code);
+      }
+    } catch { /* storage blocked */ }
+  }, [searchParams]);
   // Staff mode — enabled via `?staff=1` on the URL (set by admin's "New booking"
   // launcher). Only staff see the "Pay at reception" option and can skip Razorpay.
   const isStaff = searchParams.get('staff') === '1';
@@ -2565,6 +2600,7 @@ export default function BookingClient({ initialOutcome }) {
           priceLine: o?.pricing?.single?.price + ' ' + (o?.pricing?.single?.period || ''),
           total: totalRupees,
           couponCode: (!usingMembership && coupon?.applied) ? coupon.code : null,
+          referralCode: referralCode || null,
           membershipSubscriptionId: usingMembership ? selectedMembershipId : null,
           // Unified pricing engine inputs
           walletUseInr: Number(walletUseInr) || 0,
@@ -2634,6 +2670,8 @@ export default function BookingClient({ initialOutcome }) {
         });
       }
 
+      // The referral now travels with this booking; don't offer it again.
+      try { localStorage.removeItem('sw_ref'); } catch {}
       router.push(`/book/confirm/${doc.id}`);
     } catch (e) {
       setError(e.message || 'Something went wrong.');
@@ -2672,6 +2710,7 @@ export default function BookingClient({ initialOutcome }) {
           <StepContact
             outcome={outcome} therapy={therapy} slot={slot}
             therapies={bookTherapies} therapyMeta={therapyMeta}
+            floatDurationMin={floatDurationMin}
             contact={contact} setContact={setContact}
             payment={payment} setPayment={setPayment}
             canPayOnline={payCfg.configured}
@@ -2682,6 +2721,7 @@ export default function BookingClient({ initialOutcome }) {
             policyRequired={payment !== 'at-visit'}
             slotConflict={slotConflict}
             coupon={coupon} setCoupon={setCoupon}
+            referralCode={referralCode} setReferralCode={setReferralCode}
             subtotalInr={totalRupees}
             guests={guests}
             children={children}
