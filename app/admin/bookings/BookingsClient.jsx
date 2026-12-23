@@ -7,7 +7,7 @@ import { Search, Calendar as CalIcon, ArrowRight, Loader2, Download } from 'luci
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { cn } from '@/components/ss/utils';
 import { formatDate, formatTime, rangeFromChip } from '@/lib/date';
-import AbandonedCheckouts from './AbandonedCheckouts';
+import AbandonedCheckouts, { fetchAbandonedCheckouts } from './AbandonedCheckouts';
 
 const STATUSES = [
   { key: '',                label: 'All'             },
@@ -67,6 +67,13 @@ export default function BookingsClient({ user }) {
     queryFn: () => fetchBookings({ q, status, from, to }),
     enabled: status !== 'abandoned',
   });
+  // Badge on the "Abandoned checkout" chip: ones nobody has followed up yet.
+  const { data: abandoned = [] } = useQuery({
+    queryKey: ['abandoned-checkouts'],
+    queryFn: fetchAbandonedCheckouts,
+    retry: false,
+  });
+  const abandonedOpen = abandoned.filter((a) => a.status === 'open').length;
 
   const exportCsv = () => {
     const rows = [
@@ -135,6 +142,9 @@ export default function BookingsClient({ user }) {
                 className={cn('h-7 px-2.5 rounded-[5px] text-[11.5px] font-medium transition-colors',
                   status === s.key ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground hover:bg-muted')}>
                 {s.label}
+                {s.key === 'abandoned' && abandonedOpen > 0 && (
+                  <span className="ml-1.5 inline-flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-amber-500 text-white text-[10px] font-bold">{abandonedOpen}</span>
+                )}
               </button>
             ))}
           </div>

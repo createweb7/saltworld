@@ -13,7 +13,7 @@ export default function FreezeButton({ subscriptionId }) {
       const res = await fetch(`/api/customer/subscriptions/${subscriptionId}/freeze`, { method: 'POST' });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || 'failed');
-      toast.success('Membership frozen. Talk to reception to unpause.');
+      toast.success('Membership frozen. Unfreeze it here whenever you’re ready.');
       window.location.reload();
     } catch (e) {
       toast.error(e.message === 'freeze_not_allowed' ? 'This plan doesn\'t allow freezing' : 'Could not freeze');

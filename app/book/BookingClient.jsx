@@ -1349,7 +1349,7 @@ function PolicyConsent({ accepted, onChange, invalid, required }) {
 /* Step 4 — Contact & confirm                                         */
 /* ------------------------------------------------------------------ */
 
-function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot, contact, setContact, payment, setPayment, submitting, onSubmit, error, canPayOnline, slotConflict, onPickSuggestion, coupon, setCoupon, subtotalInr, guests = 1, children = 0, customerId, branchId, isStaff = false, isDirectMode = false, eligibleMemberships = [], selectedMembershipId = null, onSelectMembership = () => {}, bookingFor = 'self', onChangeBookingFor = () => {}, showBookingForToggle = false, quote = null, walletUseInr = 0, setWalletUseInr = () => {}, walletAvailableInr = 0, giftCardCode = '', setGiftCardCode = () => {}, giftCardPin = '', setGiftCardPin = () => {}, giftCardApplied = null, onSignedIn = () => {}, onGoogleStart = () => {}, policyAccepted = false, onPolicyChange = () => {}, policyError = false, policyRequired = true, floatDurationMin = null, referralCode = '', setReferralCode = () => {} }) {
+function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot, contact, setContact, payment, setPayment, submitting, onSubmit, error, canPayOnline, slotConflict, onPickSuggestion, coupon, setCoupon, subtotalInr, guests = 1, children = 0, customerId, branchId, isStaff = false, isDirectMode = false, eligibleMemberships = [], frozenMemberships = [], selectedMembershipId = null, onSelectMembership = () => {}, bookingFor = 'self', onChangeBookingFor = () => {}, showBookingForToggle = false, quote = null, walletUseInr = 0, setWalletUseInr = () => {}, walletAvailableInr = 0, giftCardCode = '', setGiftCardCode = () => {}, giftCardPin = '', setGiftCardPin = () => {}, giftCardApplied = null, onSignedIn = () => {}, onGoogleStart = () => {}, policyAccepted = false, onPolicyChange = () => {}, policyError = false, policyRequired = true, floatDurationMin = null, referralCode = '', setReferralCode = () => {} }) {
   const o = getOutcome(outcome);
   const th = o?.protocol?.therapies?.find((x) => x.slug === therapy);
   const isMulti = therapies.length > 1 && slot?.plan?.length > 1;
@@ -1515,6 +1515,14 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
               value={contact.notes || ''} onChange={(e) => setContact({ ...contact, notes: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-[14px] leading-6 focus:outline-none focus:ring-2 focus:ring-brand/40" />
           </div>
+
+          {/* A frozen plan would cover this visit: say why it isn't offered. */}
+          {eligibleMemberships.length === 0 && frozenMemberships.length > 0 && (
+            <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 px-3.5 py-3 text-[12.5px] leading-5">
+              <span className="font-semibold">{frozenMemberships[0].name}</span> is frozen, so it can&rsquo;t be used for this booking.{' '}
+              <a href="/account/memberships" className="underline underline-offset-2 font-medium">Unfreeze it in your account</a>, then come back here.
+            </div>
+          )}
 
           {/* Membership-aware — surface active subscriptions that cover this journey. */}
           {eligibleMemberships.length > 0 && (
@@ -2071,6 +2079,7 @@ export default function BookingClient({ initialOutcome }) {
   // customer explicitly picks one via the "Use my membership" toggle in Step 3.
   const [eligibleMemberships, setEligibleMemberships] = useState([]); // [{ subscription, willConsume, perTherapy }]
   const [selectedMembershipId, setSelectedMembershipId] = useState(null);
+  const [frozenMemberships, setFrozenMemberships] = useState([]); // [{ id, name }] would cover this visit if unfrozen
   // Book-for-self vs book-for-someone-else. When a signed-in / prefilled
   // customer starts the flow we default to "self" and load their contact.
   // Switching to "other" keeps the customer's own data cached so we can
@@ -2392,6 +2401,7 @@ export default function BookingClient({ initialOutcome }) {
   useEffect(() => {
     if (!customerId || bookTherapies.length === 0) {
       setEligibleMemberships([]);
+      setFrozenMemberships([]);
       setSelectedMembershipId(null);
       return;
     }
@@ -2409,6 +2419,7 @@ export default function BookingClient({ initialOutcome }) {
         if (cancelled) return;
         const list = Array.isArray(d?.eligible) ? d.eligible : [];
         setEligibleMemberships(list);
+        setFrozenMemberships(Array.isArray(d?.frozen) ? d.frozen : []);
         // If the user had already ticked one and it no longer qualifies, clear.
         setSelectedMembershipId((prev) => {
           if (!prev) return prev;
@@ -2782,6 +2793,7 @@ export default function BookingClient({ initialOutcome }) {
             isStaff={isStaff}
             isDirectMode={isDirectTherapyMode}
             eligibleMemberships={eligibleMemberships}
+            frozenMemberships={frozenMemberships}
             selectedMembershipId={selectedMembershipId}
             onSelectMembership={setSelectedMembershipId}
             bookingFor={bookingFor}

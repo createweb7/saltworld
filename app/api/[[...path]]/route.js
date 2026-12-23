@@ -436,7 +436,20 @@ async function handle(req, method, segs) {
           results.push({ subscription: sub, perTherapy, willConsume });
         }
       }
-      return NextResponse.json({ therapies, eligible: results });
+      // Frozen plans aren't usable, but say so instead of hiding them silently.
+      const { data: frozenRows } = await supabase.from('member_subscriptions').select('*')
+        .eq('customer_id', customer.id).eq('status', 'frozen');
+      const frozen = (frozenRows || []).map(toSubscription)
+        .filter((sub) => {
+          const plan = sub.planSnapshot || {};
+          const visit = checkPlanVisit(plan, { lines, guests, children });
+          if (visit) return visit.ok;
+          const covers = Array.isArray(plan.applicableTherapies) && plan.applicableTherapies.length
+            ? therapies.every((t) => plan.applicableTherapies.includes(t)) : true;
+          return covers;
+        })
+        .map((sub) => ({ id: sub.id, name: sub.planSnapshot?.name || sub.planName || 'Your membership' }));
+      return NextResponse.json({ therapies, eligible: results, frozen });
     }
     const sid = segs[2];
     if (sid && segs[3] === 'usage' && method === 'GET') {
@@ -455,7 +468,8 @@ async function handle(req, method, segs) {
         const { freezeSubscription } = await import('@/lib/memberships');
         const { data: sub } = await supabase.from('member_subscriptions').select('id').eq('id', sid).eq('customer_id', customer.id).maybeSingle();
         if (!sub) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-        const after = await freezeSubscription({ subscriptionId: sid, actorId: customer.id, reason: 'customer_freeze' });
+        // actor_id only accepts staff users; the customer is recorded in the reason.
+        const after = await freezeSubscription({ subscriptionId: sid, actorId: null, reason: 'customer_freeze' });
         return NextResponse.json({ ok: true, subscription: after });
       } catch (e) { return NextResponse.json({ error: e.message || 'freeze_failed' }, { status: 400 }); }
     }
@@ -464,7 +478,7 @@ async function handle(req, method, segs) {
         const { unfreezeSubscription } = await import('@/lib/memberships');
         const { data: sub } = await supabase.from('member_subscriptions').select('id').eq('id', sid).eq('customer_id', customer.id).maybeSingle();
         if (!sub) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-        const after = await unfreezeSubscription({ subscriptionId: sid, actorId: customer.id });
+        const after = await unfreezeSubscription({ subscriptionId: sid, actorId: null });
         return NextResponse.json({ ok: true, subscription: after });
       } catch (e) { return NextResponse.json({ error: e.message || 'unfreeze_failed' }, { status: 400 }); }
     }

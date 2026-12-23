@@ -20,15 +20,14 @@ const btn = 'h-7 px-2 rounded-md border border-border text-[11.5px] font-medium 
 
 const when = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '—';
 
+export async function fetchAbandonedCheckouts() {
+  const r = await fetch('/api/admin/abandoned-checkouts');
+  if (!r.ok) throw new Error(r.status === 403 ? 'Your role can’t view these.' : 'Could not load. Please refresh.');
+  return r.json();
+}
+
 export default function AbandonedCheckouts({ q = '' }) {
-  const query = useQuery({
-    queryKey: ['abandoned-checkouts'],
-    queryFn: async () => {
-      const r = await fetch('/api/admin/abandoned-checkouts');
-      if (!r.ok) throw new Error(r.status === 403 ? 'Your role can’t view these.' : 'Could not load. Please refresh.');
-      return r.json();
-    },
-  });
+  const query = useQuery({ queryKey: ['abandoned-checkouts'], queryFn: fetchAbandonedCheckouts });
   const needle = q.trim().toLowerCase();
   const rows = (query.data || []).filter((r) => !needle || [r.name, r.phone, r.email, r.summary].some((v) => String(v || '').toLowerCase().includes(needle)));
 

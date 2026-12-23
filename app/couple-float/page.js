@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: { absolute: 'Couple Float Tank in Bengaluru | Float Therapy for Couples | SaltWorld' },
-  description: "Float together in India's largest float tank at Salt World, HSR Layout, Bengaluru. Private room, zero gravity, add a cake or flowers. A unique anniversary, birthday or Valentine's gift. Book online.",
+  description: "Float together in India's largest float tank at Salt World, HSR Layout, Bengaluru. Private room, zero gravity, add a bath salt gift or drinks. A unique anniversary, birthday or Valentine's gift. Book online.",
   alternates: { canonical: siteUrl('/couple-float') },
   openGraph: { images: ['/couple-float/hero-tank.webp'] },
 };
@@ -162,12 +162,12 @@ export default async function CoupleFloatPage() {
           <div className="grid md:grid-cols-[1fr_auto] gap-6 items-end">
             <div>
               <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">Make it an occasion</div>
-              <div className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight"><h2>Cake, flowers and a little surprise.</h2></div>
-              <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[600px]">Celebrate an anniversary, birthday or proposal with your float, a cake-cutting and a bouquet. Pick add-ons when you book — our team confirms them with you on WhatsApp.</p>
+              <div className="mt-3 font-serif text-[32px] md:text-[42px] leading-[1.05] tracking-tight"><h2>Gifts, drinks and a little surprise.</h2></div>
+              <p className="mt-3 text-[15px] leading-7 text-muted-foreground max-w-[600px]">Celebrate an anniversary, birthday or proposal with your float. Add a bath salt gift, a gift voucher or refreshment drinks when you book — our team confirms them with you on WhatsApp.</p>
             </div>
             <a href="#book" className="h-11 px-5 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13.5px] font-semibold inline-flex items-center gap-2 justify-self-start">Plan your surprise <ArrowRight className="h-4 w-4" /></a>
           </div>
-          <div className="mt-8 grid grid-cols-2 md:grid-cols-5 gap-3">
+          <div className="mt-8 grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 [&>figure:last-child:nth-child(odd)]:col-span-2 md:[&>figure:last-child:nth-child(odd)]:col-span-1 [&>figure:last-child:nth-child(odd)_img]:aspect-[2/1] md:[&>figure:last-child:nth-child(odd)_img]:aspect-[4/3]">
             {ADDONS.map((a) => (
               <figure key={a.key} className="rounded-2xl overflow-hidden border border-border bg-card">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -189,7 +189,7 @@ export default async function CoupleFloatPage() {
             <div className="mt-2 font-serif text-[32px] tracking-tight"><h2>Deepthi Babu</h2></div>
             <div className="text-[13px] text-muted-foreground">Founder &amp; your host at Salt World</div>
             <p className="mt-4 text-[15px] leading-7">
-              Deepthi has hosted 500+ guests and 100+ couples in the float tank, with care, warmth and real knowledge of floating. She&rsquo;s behind every 5-star rating on Google, Facebook and TripAdvisor — and she&rsquo;ll make sure your first float together feels easy and special.
+              Deepthi has hosted 2000+ guests and 1000+ couples in the float tank, with care, warmth and real knowledge of floating. She&rsquo;s behind every 5-star rating on Google, Facebook and TripAdvisor — and she&rsquo;ll make sure your first float together feels easy and special.
             </p>
           </div>
         </div>

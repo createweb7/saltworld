@@ -186,7 +186,7 @@ export default async function HomePage() {
                 <div className="rise mt-3 font-serif text-[42px] md:text-[64px] leading-[0.98] tracking-tight"><h2>Float together.</h2></div>
                 <p className="rise mt-5 text-[15.5px] md:text-[16.5px] leading-8 text-white/75">
                   A private float room built for two, in Asia&rsquo;s largest float tank. Weightless, quiet, side by side.
-                  Add a cake, flowers or a bottle of bath salts and make it the date they remember.
+                  Add a bath salt gift or refreshment drinks and make it the date they remember.
                 </p>
                 <ul className="rise mt-6 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[13.5px] text-white/80">
                   {['Private room & shower', '60 or 90 minutes', 'Freshly made drinks', 'Celebration add-ons'].map((x) => (

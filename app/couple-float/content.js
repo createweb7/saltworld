@@ -9,7 +9,7 @@ export const ZEROS = [
 ];
 
 export const WHY = [
-  { title: 'Complete privacy', body: 'Your own private room, shower and tank. Trusted by 100+ couples.' },
+  { title: 'Complete privacy', body: 'Your own private room, shower and tank. Trusted by 1000+ couples.' },
   { title: "Asia's largest float tank", body: 'Room for two to float side by side, hand in hand.' },
   { title: 'Sterile environment', body: 'Water filtered and sanitised after every float.' },
   { title: 'Distraction free', body: 'No phones, no light, no noise. Time that is only yours.' },
@@ -27,8 +27,6 @@ export const BENEFITS = [
 ];
 
 export const ADDONS = [
-  { key: 'cake',    label: 'Surprise cake',        img: '/couple-float/addon-cake.webp' },
-  { key: 'bouquet', label: 'Bouquet of flowers',   img: '/couple-float/addon-bouquet.webp' },
   { key: 'salt',    label: 'Bath salt gift',       img: '/couple-float/addon-bath-salt.webp' },
   { key: 'voucher', label: 'Gift voucher ₹500',    img: '/couple-float/addon-voucher.webp' },
   { key: 'drinks',  label: 'Refreshment drinks',   img: '/couple-float/addon-drinks.webp' },
@@ -61,7 +59,7 @@ export const FAQS = [
   { q: 'I have high/low blood pressure, diabetes or thyroid issues. Can I float?', a: 'Yes. Floating helps deep relaxation and stress reduction, which supports a healthy routine alongside diet and exercise.' },
   { q: 'Who should not float?', a: 'We do not recommend floating with epilepsy, incontinence, recent surgery, large open wounds or severe psychological conditions.' },
   { q: 'Can I wear contact lenses?', a: 'Please remove them: salt water in the eye can ruin lenses. Ask our team for a case and solution.' },
-  { q: 'Can we add a cake or flowers?', a: 'Yes. Pick the add-ons when you book, and our team will confirm them with you on WhatsApp before your visit.' },
+  { q: 'Can we add something special for the occasion?', a: 'Yes. Add a bath salt gift, a ₹500 gift voucher or refreshment drinks when you book, and our team will confirm them with you on WhatsApp before your visit.' },
   { q: 'Can I gift a Couple Float?', a: 'Yes. Buy a gift card online and the couple books their own date and time when it suits them.' },
 ];
 
@@ -72,5 +70,5 @@ export const SEO_SECTIONS = [
   { h: 'Couple float therapy in Bangalore', p: 'Couple Float at Salt World is a specially designed experience where couples float together in one big, spacious float tank. Floating effortlessly in zero gravity with no outside stimuli leaves you both in a blissful, deeply relaxed state. For couples in Bengaluru looking for the best place to relax and relieve stress together, couple float therapy is the go-to experience — pair it with our other wellness therapies for a full day out.' },
   { h: 'What is a float tank for couples?', p: 'A couples float tank lets two people float together, hand in hand, in one large, luxurious tank. Floating together is one of the best ways to relax, reconnect and bond: it reduces stress, improves sleep and supports overall wellbeing. Without distractions, you can focus on your thoughts and feelings and on each other.' },
   { h: 'Couple float at Salt World, HSR Layout', p: "Salt World is home to India's largest float tank, with experienced staff to guide you and top priority on comfort and hygiene. Looking for unique date ideas in Bangalore, or the best anniversary or Valentine's Day gift for him or her? A couple float with special add-ons makes a memorable, healthy gift." },
-  { h: "Couple Float gift card — Valentine's Day and anniversary gifts", p: "A Couple Float gift card is a perfect last-minute gift: buy it online, and book your time slot whenever it suits you so it never clashes with your plans on the day. Add a cake, flowers or a bath salt gift to make the occasion even more special." },
+  { h: "Couple Float gift card — Valentine's Day and anniversary gifts", p: "A Couple Float gift card is a perfect last-minute gift: buy it online, and book your time slot whenever it suits you so it never clashes with your plans on the day. Add a bath salt gift or refreshment drinks to make the occasion even more special." },
 ];
