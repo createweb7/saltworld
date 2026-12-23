@@ -275,3 +275,6 @@
 .gb-waw { display: none; z-index: 55 !important; }
 html[data-wa-chat='on'] .gb-waw { display: block; }
 @media print { html .gb-waw { display: none !important; } }
+
+/* reCAPTCHA v3 badge hidden; the required notice is shown under each form instead. */
+.grecaptcha-badge { visibility: hidden; }

@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ShoppingCart, X, Clock, ArrowRight, Package } from 'lucide-react';
 import { getCart, cartCount } from '@/lib/product-cart';
+import { readCheckoutDraft, CHECKOUT_DRAFT_KEY, CHECKOUT_DRAFT_EVENT } from '@/lib/checkout-draft';
 import { cn } from '@/lib/utils';
 
 function loadRazorpayScript() {
@@ -42,7 +43,32 @@ export default function CartWidget({ inverted = false }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [items, setItems] = useState(0);
+  const [draft, setDraft] = useState(null); // abandoned checkout (no booking yet)
   const ref = useRef(null);
+
+  useEffect(() => {
+    const load = () => setDraft(readCheckoutDraft());
+    load();
+    window.addEventListener(CHECKOUT_DRAFT_EVENT, load);
+    window.addEventListener('storage', load);
+    window.addEventListener('focus', load);
+    return () => {
+      window.removeEventListener(CHECKOUT_DRAFT_EVENT, load);
+      window.removeEventListener('storage', load);
+      window.removeEventListener('focus', load);
+    };
+  }, []);
+  // An unpaid booking supersedes the draft it came from.
+  const showDraft = !pending && draft;
+  const dropDraft = () => {
+    if (draft?.id) fetch(`/api/bookings/checkout-draft/${draft.id}`, { method: 'DELETE' }).catch(() => {});
+    try { localStorage.removeItem(CHECKOUT_DRAFT_KEY); } catch {}
+    setDraft(null);
+  };
+  const draftWhen = showDraft
+    ? new Date(draft.startAt).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
+    : '';
+  const resumeHref = showDraft ? `/book?${new URLSearchParams([...new URLSearchParams(draft.entry || ''), ['resume', 'checkout']]).toString()}` : '/book';
 
   useEffect(() => {
     setItems(cartCount(getCart()));
@@ -55,7 +81,7 @@ export default function CartWidget({ inverted = false }) {
     };
   }, []);
 
-  const badge = items + (pending ? 1 : 0);
+  const badge = items + (pending || showDraft ? 1 : 0);
   const heldUntil = pending?.expiresAt
     ? new Date(pending.expiresAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
     : null;
@@ -215,8 +241,29 @@ export default function CartWidget({ inverted = false }) {
             </div>
           )}
 
+          {showDraft && (
+            <div className="mt-3">
+              <div className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">Booking · not finished</div>
+              <div className="mt-1.5 text-[14.5px] font-medium">{draft.summary || 'Your booking'}</div>
+              <div className="mt-1 text-[12.5px] text-muted-foreground">{draftWhen}</div>
+              {draft.total > 0 && (
+                <div className="mt-3 flex items-center justify-between text-[13.5px]">
+                  <span className="text-muted-foreground">Total</span>
+                  <span className="font-semibold">₹{Number(draft.total).toLocaleString('en-IN')}</span>
+                </div>
+              )}
+              <div className="mt-1 text-[11px] text-muted-foreground">The slot isn&rsquo;t held until you pay.</div>
+              <div className="mt-4 flex items-center gap-2">
+                <button onClick={dropDraft} className="h-9 flex-1 rounded-md border border-border text-[12.5px] font-medium hover:bg-muted">Remove</button>
+                <Link href={resumeHref} onClick={() => setOpen(false)} className="h-9 flex-1 rounded-md bg-cta text-white hover:bg-cta-hover transition-colors text-[12.5px] font-semibold inline-flex items-center justify-center">
+                  Finish booking
+                </Link>
+              </div>
+            </div>
+          )}
+
           {items > 0 && (
-            <div className={cn('mt-3', pending && 'pt-3 border-t border-border')}>
+            <div className={cn('mt-3', (pending || showDraft) && 'pt-3 border-t border-border')}>
               <div className="flex items-center gap-2 text-[13.5px]">
                 <Package className="h-4 w-4 text-muted-foreground" />
                 <span className="font-medium">{items} shop item{items > 1 ? 's' : ''}</span>
@@ -231,7 +278,7 @@ export default function CartWidget({ inverted = false }) {
             </div>
           )}
 
-          {!pending && items === 0 && (
+          {!pending && !showDraft && items === 0 && (
             <>
               <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed">
                 Nothing here yet. Start a booking and, if you don&rsquo;t finish paying, it&rsquo;ll wait for you right here.

@@ -1,16 +1,14 @@
 'use client';
 
-import { useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
-import Captcha from '@/components/site/captcha';
+import CaptchaNotice from '@/components/site/captcha';
 import { useEnquiry } from '@/components/site/use-enquiry';
 
 // Footer newsletter sign-up. Saved as a lead (source "newsletter"), listed
 // under Admin → Enquiries → Newsletter, with an email alert to the team.
-// The captcha only appears once someone starts typing, to keep the footer quiet.
+// Invisible reCAPTCHA v3 runs on submit (script loads on first focus).
 export default function NewsletterForm() {
   const f = useEnquiry({ source: 'newsletter', kind: 'newsletter', initial: { email: '' } });
-  const [engaged, setEngaged] = useState(false);
 
   if (f.status === 'ok' || f.status === 'already') {
     return (
@@ -23,9 +21,9 @@ export default function NewsletterForm() {
 
   const email = f.field('email');
   return (
-    <form ref={f.formRef} onSubmit={(e) => { setEngaged(true); f.submit(e); }} noValidate className="relative mt-3">
+    <form ref={f.formRef} onSubmit={f.submit} noValidate className="relative mt-3">
       <div className="flex gap-1">
-        <input {...email} onFocus={() => setEngaged(true)} type="email" autoComplete="email" maxLength={254}
+        <input {...email} type="email" autoComplete="email" maxLength={254}
           placeholder="you@example.com" aria-label="Email for the newsletter"
           className="flex-1 min-w-0 h-9 px-3 rounded-full border border-border bg-background text-[13px] focus:outline-none focus:ring-2 focus:ring-ring aria-[invalid=true]:border-red-500" />
         <button type="submit" disabled={f.status === 'loading'}
@@ -35,8 +33,8 @@ export default function NewsletterForm() {
       </div>
       {f.errors.email && <p id={f.errorId('email')} className="mt-1.5 px-3 text-[12px] text-red-700">{f.errors.email}</p>}
       <input type="text" {...f.trapProps} />
-      {engaged && <div className="mt-2"><Captcha compact {...f.captchaProps} /></div>}
       {f.problem && <p role="alert" className="mt-1.5 px-3 text-[12px] text-red-700">{f.problem}</p>}
+      <CaptchaNotice className="mt-2 px-1 text-[10.5px]" />
     </form>
   );
 }

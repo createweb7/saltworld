@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
-import Captcha from '@/components/site/captcha';
+import CaptchaNotice from '@/components/site/captcha';
 import { useEnquiry } from '@/components/site/use-enquiry';
 import { ENQUIRY_TOPICS, MESSAGE_MAX } from '@/lib/enquiry';
 
@@ -50,13 +50,13 @@ export default function ContactForm({ source = 'contact', topic = '', messageLab
       </Row>
       <input type="text" {...f.trapProps} />
       <div className="sm:col-span-2 space-y-4">
-        <Captcha {...f.captchaProps} />
         {f.problem && <p role="alert" className="text-[14px] leading-6 text-red-700">{f.problem}</p>}
         <button type="submit" disabled={f.status === 'loading'}
           className="h-12 px-6 rounded-full bg-cta text-white text-[15px] font-semibold inline-flex items-center gap-2 hover:bg-cta-hover transition-colors disabled:opacity-70">
           {f.status === 'loading' ? <>Sending <Loader2 className="h-4 w-4 animate-spin" /></> : <>Send message <ArrowRight className="h-4 w-4" /></>}
         </button>
         <p className="text-[12.5px] leading-5 text-muted-foreground">We use these details only to answer you. See our <Link href="/privacy-policy" className="underline underline-offset-2">privacy policy</Link>.</p>
+        <CaptchaNotice />
       </div>
     </form>
   );

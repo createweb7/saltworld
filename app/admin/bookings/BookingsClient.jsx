@@ -7,6 +7,7 @@ import { Search, Calendar as CalIcon, ArrowRight, Loader2, Download } from 'luci
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { cn } from '@/components/ss/utils';
 import { formatDate, formatTime, rangeFromChip } from '@/lib/date';
+import AbandonedCheckouts from './AbandonedCheckouts';
 
 const STATUSES = [
   { key: '',                label: 'All'             },
@@ -21,6 +22,8 @@ const STATUSES = [
   { key: 'payment_failed', label: 'Payment failed' },
   // Not a status: bookings with unused sessions still waiting to be rebooked.
   { key: 'held',        label: 'Held sessions' },
+  // Not bookings at all: left at the Confirm step without paying (no slot held).
+  { key: 'abandoned',   label: 'Abandoned checkout' },
 ];
 
 const DATE_CHIPS = [
@@ -62,6 +65,7 @@ export default function BookingsClient({ user }) {
   const { data = [], isLoading } = useQuery({
     queryKey: ['bookings', q, status, from, to],
     queryFn: () => fetchBookings({ q, status, from, to }),
+    enabled: status !== 'abandoned',
   });
 
   const exportCsv = () => {
@@ -134,7 +138,7 @@ export default function BookingsClient({ user }) {
               </button>
             ))}
           </div>
-          <div className="text-[12px] text-muted-foreground ml-auto">{data.length} result{data.length === 1 ? '' : 's'}</div>
+          {status !== 'abandoned' && <div className="text-[12px] text-muted-foreground ml-auto">{data.length} result{data.length === 1 ? '' : 's'}</div>}
         </div>
 
         <div className="flex items-center gap-2 mb-4 flex-wrap">
@@ -160,6 +164,7 @@ export default function BookingsClient({ user }) {
           )}
         </div>
 
+        {status === 'abandoned' ? <AbandonedCheckouts q={q} /> : (
         <div className="rounded-lg border border-border bg-card overflow-hidden">
           <table className="w-full text-left">
             <thead className="bg-muted/40">
@@ -213,6 +218,7 @@ export default function BookingsClient({ user }) {
             </tbody>
           </table>
         </div>
+        )}
       </AdminSection>
     </AdminShell>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, Check, Loader2, MessageCircle } from 'lucide-react';
-import Captcha from '@/components/site/captcha';
+import CaptchaNotice from '@/components/site/captcha';
 import { useEnquiry } from '@/components/site/use-enquiry';
 import { TEAM_SIZES } from '@/lib/enquiry';
 
@@ -53,7 +53,6 @@ export default function CorporateEnquiry() {
         className="w-full px-4 py-3 rounded-2xl border border-border bg-background text-[13.5px] focus:outline-none focus:ring-2 focus:ring-ring resize-none aria-[invalid=true]:border-red-500" />
       <Err f={f} k="message" />
       <input type="text" {...f.trapProps} />
-      <Captcha {...f.captchaProps} />
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <button type="submit" disabled={status === 'loading'}
           className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-cta text-white text-[14px] font-semibold hover:bg-cta-hover transition-colors disabled:opacity-70">
@@ -66,6 +65,7 @@ export default function CorporateEnquiry() {
         </a>
       </div>
       {f.problem && <p role="alert" className="text-[12.5px] text-red-700">{f.problem}</p>}
+      <CaptchaNotice />
     </form>
   );
 }

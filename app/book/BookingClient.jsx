@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CHECKOUT_DRAFT_KEY, CHECKOUT_DRAFT_EVENT } from '@/lib/checkout-draft';
 import Link from 'next/link';
 import Script from 'next/script';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -2090,14 +2091,24 @@ export default function BookingClient({ initialOutcome }) {
   // onGoogleStart below) — the redirect to accounts.google.com and back is
   // a full page load, so this is the one login path that can't stay fully
   // in-place like the WhatsApp OTP flow does. Runs once on mount.
+  const checkoutDraftId = useRef(null); // abandoned-checkout row id
+  // Also used for "Finish your booking" from the cart (?resume=checkout),
+  // which restores the abandoned checkout saved in localStorage.
   useEffect(() => {
-    if (searchParams.get('resume') !== '1') return;
+    const mode = searchParams.get('resume');
+    if (mode !== '1' && mode !== 'checkout') return;
     let draft;
     try {
-      const raw = sessionStorage.getItem('sw_booking_resume');
-      if (!raw) return;
-      draft = JSON.parse(raw);
-      sessionStorage.removeItem('sw_booking_resume');
+      if (mode === 'checkout') {
+        const saved = JSON.parse(localStorage.getItem(CHECKOUT_DRAFT_KEY) || 'null');
+        draft = saved?.snapshot || null;
+        if (saved?.id) checkoutDraftId.current = saved.id;
+      } else {
+        const raw = sessionStorage.getItem('sw_booking_resume');
+        if (!raw) return;
+        draft = JSON.parse(raw);
+        sessionStorage.removeItem('sw_booking_resume');
+      }
     } catch { return; }
     if (!draft) return;
     if (draft.outcome !== undefined) setOutcome(draft.outcome);
@@ -2236,6 +2247,43 @@ export default function BookingClient({ initialOutcome }) {
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
+
+  // Abandoned checkout: once the guest is on the Confirm step with a slot
+  // picked, remember the booking (localStorage → cart "Finish your booking")
+  // and, once a phone number or sign-in is known, tell the server so staff
+  // can follow up. No slot is held. Cleared when the booking is created.
+  useEffect(() => {
+    if (stepId !== 'contact' || !slot?.date || !therapies.length || isStaff) return undefined;
+    const timer = setTimeout(() => {
+      const names = bookTherapies.map((s) => therapyMeta[s]?.name || s);
+      const isFloat = bookTherapies.some((s) => String(s).includes('float'));
+      const summary = `${names.join(' + ')}${sessionMode === 'couple' ? ' (Couple)' : ''}${isFloat ? ` · ${floatDurationMin} min` : ''}`;
+      const startAt = slot.startIso || `${slot.date}T${slot.time || '00:00'}:00+05:30`;
+      const total = Number(quote?.payableInr ?? totalRupees) || 0;
+      const keep = new URLSearchParams();
+      for (const k of ['package', 'therapy', 'outcome', 'note']) if (entryParams[k]) keep.set(k, entryParams[k]);
+      const snapshot = {
+        outcome, therapies, slot, sessionMode, floatDurationMin, guests, children, bookingFor, payment, stepId,
+        partyType, groupSize, kidsCount, kidsAdults, contrastOption,
+        contact: { name: contact.name || '', phone: contact.phone || '', email: contact.email || '', notes: contact.notes || '' },
+      };
+      const record = { id: checkoutDraftId.current, summary, startAt, total, entry: keep.toString(), snapshot, savedAt: Date.now() };
+      try { localStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(record)); window.dispatchEvent(new Event(CHECKOUT_DRAFT_EVENT)); } catch {}
+      const phoneDigits = String(contact.phone || '').replace(/\D/g, '');
+      if (!customerId && phoneDigits.length < 10) return;
+      fetch('/api/bookings/checkout-draft', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...record, contact: snapshot.contact }),
+      }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+        if (!j?.id) return;
+        checkoutDraftId.current = j.id;
+        try { localStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify({ ...record, id: j.id })); } catch {}
+      }).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepId, slot, therapies, bookTherapies, sessionMode, floatDurationMin, guests, children, contact.name, contact.phone, contact.email, customerId, quote?.payableInr, totalRupees]);
+
 
   // Load signed-in customer's wallet balance so we can show wallet redemption.
   useEffect(() => {
@@ -2612,6 +2660,7 @@ export default function BookingClient({ initialOutcome }) {
           // customerId still points at the booker/paying account.
           bookedForOther: bookingFor === 'other',
           policyAccepted, policyVersion: POLICY_VERSION,
+          checkoutDraftId: checkoutDraftId.current,
         }),
       });
       if (r.status === 409) {
@@ -2649,6 +2698,9 @@ export default function BookingClient({ initialOutcome }) {
       }
       const doc = await r.json();
       setSlotConflict(null);
+      // Booking exists now (unpaid ones show in the cart as "Awaiting payment").
+      try { localStorage.removeItem(CHECKOUT_DRAFT_KEY); window.dispatchEvent(new Event(CHECKOUT_DRAFT_EVENT)); } catch {}
+      checkoutDraftId.current = null;
 
       // If online payment requested and Razorpay is configured, open Checkout.
       // Skip entirely when the booking was covered by a membership.

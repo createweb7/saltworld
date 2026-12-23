@@ -768,6 +768,32 @@ async function handle(req, method, segs) {
 
   // ------- Bookings -------
   if (segs[0] === 'bookings') {
+    // POST /api/bookings/checkout-draft — the guest reached the Confirm step
+    // with everything filled in. Saved as an "abandoned checkout" (no slot
+    // hold) until they book; see lib/abandoned-checkouts.js.
+    // DELETE /api/bookings/checkout-draft/<id> — removed from their cart.
+    if (segs[1] === 'checkout-draft') {
+      const ac = await import('@/lib/abandoned-checkouts');
+      if (method === 'DELETE' && segs[2]) { await ac.dismissCheckoutDraft(segs[2]); return NextResponse.json({ ok: true }); }
+      if (method !== 'POST' || segs.length !== 2) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+      const body = await req.json().catch(() => null);
+      if (!body || typeof body !== 'object') return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
+      const { getCurrentCustomer } = await import('@/lib/customer-auth');
+      const customer = await getCurrentCustomer().catch(() => null);
+      // Visitor kept only as a keyed hash; at most 10 new rows an hour each.
+      const { createHmac } = await import('crypto');
+      const ip = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || '';
+      const ipHash = ip ? createHmac('sha256', process.env.SUPABASE_SECRET_KEY || '').update(ip).digest('hex').slice(0, 32) : null;
+      if (ipHash && !body.id) {
+        const { count } = await supabase.from('leads').select('id', { count: 'exact', head: true })
+          .eq('source', ac.SOURCE).eq('data->>ipHash', ipHash).gte('created_at', new Date(Date.now() - 3600e3).toISOString());
+        if ((count || 0) >= 10) return NextResponse.json({ error: 'too_many' }, { status: 429 });
+      }
+      const r = await ac.saveCheckoutDraft(body, { customerId: customer?.id || null, ipHash });
+      if (r.error) return NextResponse.json({ error: r.error }, { status: 400 });
+      return NextResponse.json({ ok: true, id: r.id });
+    }
+
     // GET /api/bookings/pending — the signed-in customer's own unpaid
     // "cart" hold, if any. Powers the header cart badge so an abandoned
     // checkout is visible and resumable instead of silently blocking the
@@ -1226,6 +1252,11 @@ async function handle(req, method, segs) {
       // online booking waiting on Razorpay gets it from the payment verify /
       // webhook handler instead — never before the guest has paid.
       if (doc.status === 'confirmed') sendBookingConfirmation(doc);
+
+      // Close any abandoned checkout this booking came from.
+      background(() => import('@/lib/abandoned-checkouts').then(({ markCheckoutRecovered }) => markCheckoutRecovered({
+        draftId: body.checkoutDraftId, customerId: doc.customerId, phone: doc.contact?.phone, bookingId: doc.id,
+      })));
 
       doc.therapies = therapyLines;
       doc.schedule = schedule;

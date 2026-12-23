@@ -1,18 +1,21 @@
 'use client';
 
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-
-// Cloudflare Turnstile ("I'm not a robot" check). Shows nothing until
-// NEXT_PUBLIC_TURNSTILE_SITE_KEY is set.
-export const CAPTCHA_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
-const SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+// Google reCAPTCHA v3 — invisible: no box to tick. A token is fetched when the
+// form is sent and the server checks it with Google (score + action), see
+// lib/api/enquiries.js. Does nothing until NEXT_PUBLIC_RECAPTCHA_SITE_KEY is set.
+//
+// The script is loaded only once someone starts filling a form, so it never
+// slows down page loads. Google's floating badge is hidden (globals.css), which
+// Google allows when this notice is shown next to the form instead.
+export const CAPTCHA_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '';
 
 let loading;
 function loadScript() {
-  if (window.turnstile) return Promise.resolve();
+  if (window.grecaptcha?.execute) return Promise.resolve();
   loading ||= new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = SRC; s.async = true;
+    s.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(CAPTCHA_KEY)}`;
+    s.async = true;
     s.onload = resolve;
     s.onerror = () => { loading = null; s.remove(); reject(new Error('captcha_blocked')); };
     document.head.appendChild(s);
@@ -20,42 +23,30 @@ function loadScript() {
   return loading;
 }
 
-/** onToken gets the token, or '' when it expires. ref.reset() asks again. */
-const Captcha = forwardRef(function Captcha({ onToken, onError, compact = false }, ref) {
-  const box = useRef(null);
-  const id = useRef(null);
-  const handlers = useRef({});
-  handlers.current = { onToken, onError };
+/** Start loading early (call on first focus) so sending isn't delayed. */
+export function preloadCaptcha() {
+  if (CAPTCHA_KEY && typeof window !== 'undefined') loadScript().catch(() => {});
+}
 
-  useImperativeHandle(ref, () => ({
-    reset() {
-      handlers.current.onToken('');
-      if (id.current != null) window.turnstile?.reset(id.current);
-    },
-  }), []);
+/** Fresh token for one submit ('' when captcha isn't set up). Tokens last 2 minutes. */
+export async function getCaptchaToken(action) {
+  if (!CAPTCHA_KEY) return '';
+  await loadScript();
+  await new Promise((resolve) => window.grecaptcha.ready(resolve));
+  return window.grecaptcha.execute(CAPTCHA_KEY, { action });
+}
 
-  useEffect(() => {
-    if (!CAPTCHA_KEY) return undefined;
-    let gone = false;
-    loadScript().then(() => {
-      if (gone || !box.current) return;
-      id.current = window.turnstile.render(box.current, {
-        sitekey: CAPTCHA_KEY,
-        theme: 'light',
-        size: compact ? 'compact' : 'flexible',
-        callback: (t) => handlers.current.onToken(t),
-        'expired-callback': () => handlers.current.onToken(''),
-        'error-callback': () => { handlers.current.onToken(''); handlers.current.onError?.(); },
-      });
-    }).catch(() => handlers.current.onError?.());
-    return () => {
-      gone = true;
-      if (id.current != null) window.turnstile?.remove(id.current);
-      id.current = null;
-    };
-  }, []);
+/** reCAPTCHA action names allow letters, "/" and "_" only. */
+export const captchaAction = (source) => String(source || 'form').replace(/[^A-Za-z/_]/g, '_');
 
-  return CAPTCHA_KEY ? <div ref={box} className={compact ? 'min-h-[140px] w-[150px]' : 'min-h-[65px] w-full max-w-[400px]'} /> : null;
-});
-
-export default Captcha;
+/** Required wording when the badge is hidden. */
+export default function CaptchaNotice({ className = '' }) {
+  if (!CAPTCHA_KEY) return null;
+  return (
+    <p className={`text-[11px] leading-4 text-muted-foreground ${className}`}>
+      Protected by reCAPTCHA. Google&rsquo;s{' '}
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">Privacy Policy</a> and{' '}
+      <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" className="underline underline-offset-2">Terms</a> apply.
+    </p>
+  );
+}
