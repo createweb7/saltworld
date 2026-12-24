@@ -660,7 +660,19 @@ async function handle(req, method, segs) {
         const [smsOn, waConfigured] = await Promise.all([smsReadyFor('login_otp'), whatsappIsConfigured()]);
         if (smsOn || waConfigured) {
           const sends = [];
-          if (smsOn) sends.push(sendSms({ to: phone, templateKey: 'login_otp', context: { code: otp } }).then((r) => r.queued).catch(() => false));
+          // Record how the SMS went (never the code) so a failed send shows
+          // up in the communications log with the provider's reason.
+          if (smsOn) sends.push(sendSms({ to: phone, templateKey: 'login_otp', context: { code: otp } })
+            .catch((e) => ({ queued: false, error: String(e?.message || e) }))
+            .then(async (r) => {
+              try {
+                await supabase.from('communications').insert({
+                  id: randomUUID(), customer_id: null, channel: 'sms', status: r.queued ? 'sent' : 'failed', created_at: new Date().toISOString(),
+                  data: { event: 'login_otp', to: phone, providerRef: r.messageId || null, error: r.error || null, details: r.details ?? null },
+                });
+              } catch { /* logging must not block sign-in */ }
+              return r.queued;
+            }));
           if (waConfigured) {
             sends.push(sendWhatsappTemplate({
               to: phone,
