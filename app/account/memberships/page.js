@@ -7,6 +7,8 @@ import { toSubscription } from '@/lib/db-mappers';
 import { TopNav, SiteFooter } from '@/components/site/shell';
 import FreezeButton from './FreezeButton';
 import UnfreezeButton from './UnfreezeButton';
+import ComboBooker from './ComboBooker';
+import { visitBalances, therapyLabel } from '@/lib/plan-visit';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Memberships' };
@@ -84,6 +86,8 @@ function MembershipCard({ s, muted }) {
   const plan = s.planSnapshot || {};
   const remaining = plan.type === 'sessions' ? s.sessionsRemaining : null;
   const dLeft = daysLeft(s.endAt);
+  // Combo plans: a count per therapy instead of one shared count.
+  const balances = plan.visit?.packageSlug ? visitBalances(s) : null;
 
   return (
     <div className={`rounded-2xl border border-border p-5 md:p-6 ${muted ? 'bg-muted/30' : 'bg-card'}`}>
@@ -109,6 +113,12 @@ function MembershipCard({ s, muted }) {
         </div>
       )}
 
+      {balances ? (
+        <div className="mt-4 pt-4 border-t border-border text-[12px]">
+          <div className="text-muted-foreground">Days left</div>
+          <div className="font-mono font-semibold text-[18px] mt-0.5">{dLeft}</div>
+        </div>
+      ) : (
       <div className="mt-4 pt-4 border-t border-border grid grid-cols-3 gap-3 text-[12px]">
         <div>
           <div className="text-muted-foreground">Days left</div>
@@ -128,8 +138,18 @@ function MembershipCard({ s, muted }) {
           </div>
         </div>
       </div>
+      )}
 
-      {s.status === 'active' && plan.visit?.packageSlug && remaining > 0 && dLeft > 0 && !muted && (
+      {balances && (
+        <ComboBooker
+          packageSlug={plan.visit.packageSlug}
+          included={Number(s.sessionsIncluded) || 0}
+          balances={Object.entries(balances).map(([slug, left]) => ({ slug, left, label: therapyLabel(slug) }))}
+          canBook={s.status === 'active' && remaining > 0 && dLeft > 0 && !muted && Object.keys(balances).length > 1}
+        />
+      )}
+
+      {s.status === 'active' && plan.visit?.packageSlug && remaining > 0 && dLeft > 0 && !muted && !(balances && Object.keys(balances).length > 1) && (
         <Link href={`/book?package=${plan.visit.packageSlug}`} className="mt-4 h-10 px-4 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold inline-flex items-center gap-1.5">Book a session <ArrowRight className="h-3.5 w-3.5" /></Link>
       )}
 

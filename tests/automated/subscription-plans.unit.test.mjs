@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { PRICING_PACKAGES } from '../../lib/pricing-packages.js';
 import { PLAN_PRICES, allSubscriptionPlans } from '../../lib/subscription-plans.js';
 import { normalizePlan } from '../../lib/memberships.js';
-import { checkPlanVisit, sessionsForBooking, planEndDate, planValidityLabel } from '../../lib/plan-visit.js';
+import { checkPlanVisit, sessionsForBooking, planEndDate, planValidityLabel, visitKeysFor, visitBalances, visitShortfall, visitBalancesAfter } from '../../lib/plan-visit.js';
 
 const plans = allSubscriptionPlans().map(normalizePlan);
 const plan = (slug) => plans.find((p) => p.slug === slug);
@@ -65,12 +65,43 @@ test('Salt Cave: people decide Solo or Couple; groups and kids are not covered',
   assert.equal(checkPlanVisit(solo, { lines, children: 1 }).reason, 'party_not_covered');
 });
 
-test('a package visit uses one session, and Hot & Cold Contrast can be booked either way', () => {
+test('a combo plan books any of its therapies, and Hot & Cold Contrast either way', () => {
   const p = plan('solo-wellness-day-out-1-4-sessions');
-  assert.equal(sessionsForBooking(p, 4), 1);
-  assert.equal(checkPlanVisit(p, { lines: [L('salt-therapy'), F(60), L('infrared-sauna'), L('cold-plunge')] }).ok, true);
+  assert.deepEqual(checkPlanVisit(p, { lines: [L('salt-therapy'), F(60), L('infrared-sauna'), L('cold-plunge')] }).ok, true);
   assert.equal(checkPlanVisit(p, { lines: [L('salt-therapy'), F(60), L('hot-cold-contrast')] }).ok, true);
+  // Just part of the combo on a day is fine.
+  assert.deepEqual(checkPlanVisit(p, { lines: [L('salt-therapy')] }), { ok: true, keys: ['salt-therapy'] });
+  assert.equal(checkPlanVisit(p, { lines: [F(60)] }).ok, true);
+  assert.equal(checkPlanVisit(p, { lines: [F(90)] }).reason, 'float_length_differs');
+  // Something outside the combo is not covered.
+  assert.equal(checkPlanVisit(p, { lines: [L('salt-therapy'), L('red-light-therapy')] }).reason, 'different_therapies');
+  assert.equal(sessionsForBooking(p, 2), 2);
   assert.ok(p.applicableTherapies.includes('hot-cold-contrast'));
+});
+
+test('contrast keys: a plan with Contrast needs Sauna + Cold together', () => {
+  const p = { visit: { therapies: ['salt-therapy', 'hot-cold-contrast'] } };
+  assert.deepEqual(visitKeysFor(p, ['infrared-sauna', 'cold-plunge']), ['hot-cold-contrast']);
+  assert.equal(visitKeysFor(p, ['cold-plunge']), null);
+  const q = { visit: { therapies: ['cold-plunge', 'infrared-sauna'] } };
+  assert.deepEqual(visitKeysFor(q, ['hot-cold-contrast']).sort(), ['cold-plunge', 'infrared-sauna']);
+  assert.deepEqual(visitKeysFor(q, ['cold-plunge']), ['cold-plunge']);
+});
+
+test('each combo therapy has its own count', () => {
+  const sub = { sessionsRemaining: 11, planSnapshot: { type: 'sessions', visit: { therapies: ['salt-therapy', 'float-therapy', 'cold-plunge'] } } };
+  // No counts saved yet: every therapy starts at sessions_remaining.
+  assert.deepEqual(visitBalances(sub), { 'salt-therapy': 11, 'float-therapy': 11, 'cold-plunge': 11 });
+  const a = visitBalancesAfter(sub, ['salt-therapy']);
+  assert.deepEqual(a.therapyRemaining, { 'salt-therapy': 10, 'float-therapy': 11, 'cold-plunge': 11 });
+  assert.equal(a.sessionsRemaining, 11);
+  // Spent only when every therapy is at 0.
+  const last = { ...sub, sessionsRemaining: 1, therapyRemaining: { 'salt-therapy': 0, 'float-therapy': 1, 'cold-plunge': 0 } };
+  assert.deepEqual(visitShortfall(last, ['salt-therapy', 'float-therapy']), ['salt-therapy']);
+  assert.equal(visitBalancesAfter(last, ['float-therapy']).sessionsRemaining, 0);
+  // Admin +2 on one therapy.
+  assert.equal(visitBalancesAfter(last, ['cold-plunge'], 2).therapyRemaining['cold-plunge'], 2);
+  assert.equal(visitBalances({ planSnapshot: { type: 'sessions' } }), null);
 });
 
 test('older plans without a visit keep one session per therapy', () => {

@@ -13,6 +13,7 @@ import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { cn } from '@/components/ss/utils';
 import HeldSessions from '@/components/admin/held-sessions';
 import { heldStatus } from '@/lib/held-sessions';
+import { visitBalances, therapyLabel } from '@/lib/plan-visit';
 
 const TABS = [
   { key: 'overview',  label: 'Overview'  },
@@ -557,6 +558,8 @@ function SubscriptionRow({ sub, customerId, qc }) {
   };
 
   const daysLeft = Math.max(0, Math.ceil((new Date(sub.endAt) - Date.now()) / (1000 * 60 * 60 * 24)));
+  // Combo plans: each therapy has its own count (lib/plan-visit.js).
+  const balances = visitBalances(sub);
 
   return (
     <div className="rounded-xl border border-border bg-card p-4">
@@ -569,12 +572,21 @@ function SubscriptionRow({ sub, customerId, qc }) {
             </span>
           </div>
           <div className="text-[11.5px] text-muted-foreground mt-1">
-            {plan.type === 'sessions' && <>{sub.sessionsRemaining || 0} of {sub.sessionsIncluded || 0} sessions &middot; </>}
+            {plan.type === 'sessions' && !balances && <>{sub.sessionsRemaining || 0} of {sub.sessionsIncluded || 0} sessions &middot; </>}
             Started {new Date(sub.startAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
             {' \u00b7 '}
             ends {new Date(sub.endAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
             {sub.status === 'active' && <> ({daysLeft} days)</>}
           </div>
+          {balances && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {Object.entries(balances).map(([slug, left]) => (
+                <span key={slug} className={cn('inline-flex items-center gap-1 h-6 px-2 rounded-md border text-[11px]', left > 0 ? 'border-border' : 'border-red-300 text-red-700 dark:text-red-400')}>
+                  {therapyLabel(slug)} <b className="font-mono">{left}</b>{sub.sessionsIncluded ? <span className="text-muted-foreground font-mono">/{sub.sessionsIncluded}</span> : null}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center gap-2">
@@ -610,10 +622,10 @@ function SubscriptionRow({ sub, customerId, qc }) {
           }} />
       )}
       {dialog === 'adjust' && (
-        <AdjustSessionsDialog sub={sub} busy={busy === 'adjust'} onClose={() => setDialog(null)}
-          onSave={async (delta, note) => {
-            const left = (Number(sub.sessionsRemaining) || 0) + delta;
-            if (await call('adjust', { sessionsDelta: delta, walletDelta: 0, note: note || 'admin adjustment' }, `${delta > 0 ? 'Added' : 'Removed'} ${Math.abs(delta)} session${Math.abs(delta) === 1 ? '' : 's'}, ${left} left`)) setDialog(null);
+        <AdjustSessionsDialog sub={sub} balances={balances} busy={busy === 'adjust'} onClose={() => setDialog(null)}
+          onSave={async (delta, note, therapySlug, left) => {
+            const what = balances ? ` (${therapySlug ? therapyLabel(therapySlug) : 'every therapy'})` : '';
+            if (await call('adjust', { sessionsDelta: delta, walletDelta: 0, therapySlug: therapySlug || null, note: note || 'admin adjustment' }, `${delta > 0 ? 'Added' : 'Removed'} ${Math.abs(delta)} session${Math.abs(delta) === 1 ? '' : 's'}${what}, ${left} left`)) setDialog(null);
           }} />
       )}
     </div>
@@ -678,11 +690,15 @@ function ExtendDialog({ sub, busy, onClose, onSave }) {
   );
 }
 
-function AdjustSessionsDialog({ sub, busy, onClose, onSave }) {
+function AdjustSessionsDialog({ sub, balances = null, busy, onClose, onSave }) {
   const [dir, setDir] = useState('add');
   const [count, setCount] = useState(1);
   const [note, setNote] = useState('');
-  const have = Number(sub.sessionsRemaining) || 0;
+  // Combo plans: one therapy, or '' = every therapy (lowest count shown).
+  const [therapy, setTherapy] = useState('');
+  const have = balances
+    ? (therapy ? balances[therapy] : Math.min(...Object.values(balances)))
+    : Number(sub.sessionsRemaining) || 0;
   const n = Math.round(Number(count));
   const delta = dir === 'add' ? n : -n;
   const ok = n > 0 && have + delta >= 0;
@@ -690,7 +706,7 @@ function AdjustSessionsDialog({ sub, busy, onClose, onSave }) {
     <MiniDialog eyebrow="Adjust sessions" title={sub.planName || 'Membership'} onClose={onClose}
       footer={<>
         <button onClick={onClose} className="h-9 px-3 rounded-md text-[12.5px] font-medium border border-border hover:bg-muted">Cancel</button>
-        <button onClick={() => onSave(delta, note.trim())} disabled={!ok || busy} className="h-9 px-4 rounded-md text-[12.5px] font-semibold bg-foreground text-background disabled:opacity-40 hover:bg-foreground/90">
+        <button onClick={() => onSave(delta, note.trim(), therapy, have + delta)} disabled={!ok || busy} className="h-9 px-4 rounded-md text-[12.5px] font-semibold bg-foreground text-background disabled:opacity-40 hover:bg-foreground/90">
           {busy ? 'Saving…' : `${dir === 'add' ? 'Add' : 'Remove'} ${n > 0 ? n : ''} session${n === 1 ? '' : 's'}`}
         </button>
       </>}>
@@ -703,12 +719,21 @@ function AdjustSessionsDialog({ sub, busy, onClose, onSave }) {
           </button>
         ))}
       </div>
+      {balances && (
+        <div className="mt-3">
+          <label className={fieldLabel} htmlFor="adjustTherapy">Therapy</label>
+          <select id="adjustTherapy" value={therapy} onChange={(e) => setTherapy(e.target.value)} className={cn(fieldInput, 'text-[13px]')}>
+            <option value="">Every therapy in the plan</option>
+            {Object.entries(balances).map(([slug, left]) => <option key={slug} value={slug}>{therapyLabel(slug)} ({left} left)</option>)}
+          </select>
+        </div>
+      )}
       <div className="mt-3">
         <label className={fieldLabel} htmlFor="adjustCount">Sessions</label>
         <input id="adjustCount" type="number" min={1} value={count} onChange={(e) => setCount(e.target.value)} className={cn(fieldInput, 'font-mono')} />
       </div>
       <div className="mt-3 rounded-lg bg-muted/50 px-3 py-2.5 text-[12.5px]">
-        Sessions left <b>{have}</b>{n > 0 && <> → <b className={ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600'}>{have + delta}</b></>}
+        {balances && !therapy ? 'Lowest count' : 'Sessions left'} <b>{have}</b>{n > 0 && <> → <b className={ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600'}>{have + delta}</b></>}
         {!ok && n > 0 && <span className="block text-red-600 mt-0.5">Can&rsquo;t go below zero.</span>}
       </div>
       <div className="mt-3">

@@ -403,7 +403,7 @@ async function handle(req, method, segs) {
       const children  = Number(u.searchParams.get('children')) || 0;
       const lines = therapies.map((slug) => ({ slug, sessionMode, durationMin: slug === 'float-therapy' ? floatMin : null }));
 
-      const { checkPlanVisit, sessionsForBooking } = await import('@/lib/plan-visit');
+      const { checkPlanVisit, sessionsForBooking, visitShortfall, visitBalances } = await import('@/lib/plan-visit');
       const { validateForBooking } = await import('@/lib/memberships');
       const { data: activeRows } = await supabase.from('member_subscriptions').select('*')
         .eq('customer_id', customer.id).eq('status', 'active').order('expires_at', { ascending: true });
@@ -425,15 +425,21 @@ async function handle(req, method, segs) {
           perTherapy.push({ therapySlug: t, ...r });
           if (!r.ok) allOk = false;
         }
-        // For 'sessions' plans, ensure enough sessions are left for this booking.
+        // For 'sessions' plans, ensure enough sessions are left for this booking
+        // (package plans: one left of each booked therapy).
         const plan = sub.planSnapshot || {};
-        const willConsume = sessionsForBooking(plan, therapies.length);
-        if (plan.type === 'sessions' && (sub.sessionsRemaining || 0) < willConsume) {
+        const willConsume = sessionsForBooking(plan, visit ? visit.keys.length : therapies.length);
+        if (visit) {
+          for (const t of visitShortfall(sub, visit.keys)) {
+            allOk = false;
+            perTherapy.push({ therapySlug: t, ok: false, reason: 'no_sessions_remaining' });
+          }
+        } else if (plan.type === 'sessions' && (sub.sessionsRemaining || 0) < willConsume) {
           allOk = false;
           perTherapy.push({ therapySlug: '*', ok: false, reason: 'insufficient_sessions_for_journey' });
         }
         if (allOk) {
-          results.push({ subscription: sub, perTherapy, willConsume });
+          results.push({ subscription: { ...sub, therapyBalances: visitBalances(sub) }, perTherapy, willConsume });
         }
       }
       // Frozen plans aren't usable, but say so instead of hiding them silently.
@@ -649,16 +655,23 @@ async function handle(req, method, segs) {
         // ONLY when not configured. This must never happen in production —
         // handing the code back in the API response lets anyone "verify"
         // as any phone number without ever owning it.
-        const waConfigured = await whatsappIsConfigured();
-        if (waConfigured) {
-          await sendWhatsappTemplate({
-            to: phone,
-            templateKey: 'otp_login',
-            templateName: 'otp_login',
-            languageCode: 'en',
-            variables: { code: otp, minutes: '5' },
-            orderedVariables: ['code', 'minutes'],
-          }).catch(() => {});
+        // SMS (once the DLT template is approved) and WhatsApp, both when set up.
+        const { smsReadyFor, sendSms } = await import('@/lib/notifications/mysmsmantra');
+        const [smsOn, waConfigured] = await Promise.all([smsReadyFor('login_otp'), whatsappIsConfigured()]);
+        if (smsOn || waConfigured) {
+          const sends = [];
+          if (smsOn) sends.push(sendSms({ to: phone, templateKey: 'login_otp', context: { code: otp } }).then((r) => r.queued).catch(() => false));
+          if (waConfigured) {
+            sends.push(sendWhatsappTemplate({
+              to: phone,
+              templateKey: 'otp_login',
+              templateName: 'otp_login',
+              languageCode: 'en',
+              variables: { code: otp, minutes: '5' },
+              orderedVariables: ['code', 'minutes'],
+            }).then(() => true).catch(() => false));
+          }
+          await Promise.all(sends);
           return NextResponse.json({ ok: true, sent: true });
         }
         if (process.env.NODE_ENV !== 'production') {
@@ -1135,6 +1148,7 @@ async function handle(req, method, segs) {
               sessionsConsumed:quote.discounts.membership.sessionsConsumed,
               coveredSlugs:    quote.discounts.membership.coveredSlugs,
               perVisit:        quote.discounts.membership.perVisit,
+              visitKeys:       quote.discounts.membership.visitKeys || null,
             };
             doc.membershipSubscriptionId = membershipApplied.subscriptionId;
             doc.membershipApplied        = membershipApplied;
@@ -1219,11 +1233,20 @@ async function handle(req, method, segs) {
       // once we actually own the slot (allocateJourney succeeded above).
       if (membershipApplied) {
         try {
-          const { consumeForBooking } = await import('@/lib/memberships');
+          const { consumeForBooking, consumeVisitForBooking } = await import('@/lib/memberships');
           const { toSubscription } = await import('@/lib/db-mappers');
+          const { visitBalances } = await import('@/lib/plan-visit');
+          // Package plans: one of each booked therapy's own count, in one go.
+          const usedFor = membershipApplied.perVisit ? (membershipApplied.visitKeys || []) : therapySlugs;
+          if (membershipApplied.perVisit) {
+            const { data: subRow } = await supabase.from('member_subscriptions').select('*').eq('id', membershipApplied.subscriptionId).maybeSingle();
+            if (subRow) await consumeVisitForBooking({
+              subscription: toSubscription(subRow), bookingId: doc.id, keys: usedFor, slugs: therapySlugs, branchId,
+              atIso: startIso || new Date().toISOString(),
+            });
+          }
           // Re-fetch AFTER each consume so sessionsRemaining reflects prior calls.
-          const usedFor = membershipApplied.perVisit ? [therapySlugs.join(' + ')] : therapySlugs;
-          for (const t of usedFor) {
+          for (const t of membershipApplied.perVisit ? [] : usedFor) {
             const { data: subRow } = await supabase.from('member_subscriptions').select('*').eq('id', membershipApplied.subscriptionId).maybeSingle();
             if (!subRow) break;
             await consumeForBooking({
@@ -1241,6 +1264,10 @@ async function handle(req, method, segs) {
           const sub = after ? toSubscription(after) : null;
           if (sub && (sub.planSnapshot?.type || 'sessions') === 'sessions') {
             const n = usedFor.length;
+            // Package plans: what's left of each therapy just booked, e.g. "Salt Therapy 11, Float Therapy 10".
+            const bal = visitBalances(sub);
+            const nameOf = (slug) => slug.replace(/-/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+            const remainingDetail = bal ? Object.entries(bal).map(([k, v]) => `${nameOf(k)} ${v}`).join(', ') : null;
             background(() => import('@/lib/notifications').then(({ emit, NOTIFY_EVENTS }) => emit(NOTIFY_EVENTS.MEMBERSHIP_SESSION_USED, {
               to: { phone: doc.contact?.phone, email: doc.contact?.email, name: doc.contact?.name },
               customerId: doc.customerId, bookingId: doc.id, branchId: doc.branchId,
@@ -1249,7 +1276,8 @@ async function handle(req, method, segs) {
                 plan: sub.planName || sub.planSnapshot?.name || 'Salt World',
                 session: doc.therapyLabel || doc.outcomeLabel || '',
                 usedLabel: `${n} session${n === 1 ? '' : 's'}`,
-                remaining: Math.max(0, Number(sub.sessionsRemaining) || 0),
+                remaining: bal ? Object.values(bal).reduce((a, v) => a + v, 0) : Math.max(0, Number(sub.sessionsRemaining) || 0),
+                remainingDetail,
                 expiresAt: sub.endAt,
               },
             })));
@@ -1344,6 +1372,8 @@ async function handle(req, method, segs) {
       // Sessions booked from held ones go back to the original booking.
       const { returnHeldSessions } = await import('@/lib/held-rebook');
       const held = await returnHeldSessions(supabase, after).catch((e) => { console.error('return held sessions failed', e); return null; });
+      // Membership sessions used for it go back on the plan.
+      await import('@/lib/memberships').then(({ returnSessionsForBooking }) => returnSessionsForBooking(bid)).catch((e) => console.error('return membership sessions failed', e));
       // An unpaid hold being dropped was never a confirmed booking — no email.
       if (row.status !== 'payment_pending') {
         background(() => import('@/lib/booking-notices').then(({ notifyCancelled }) => notifyCancelled(cancelledDoc, { refundInr: refund?.amountInr || refund?.points || 0, held, cancelledBy: 'customer' })));

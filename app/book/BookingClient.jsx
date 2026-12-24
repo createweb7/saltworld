@@ -17,6 +17,7 @@ import { resolveComboPrice } from '@/lib/combo-pricing';
 import { groupConfig, kidsAllowed, GROUP_MIN_GUESTS, KIDS_SLOT_MAX_PEOPLE } from '@/lib/group-booking';
 import { isContrastPair, hasContrastPair, contrastBookingSlugs, CONTRAST_SLUG, SAUNA_SLUG, COLD_SLUG } from '@/lib/contrast';
 import { getPricingPackage } from '@/lib/pricing-packages';
+import { therapyLabel } from '@/lib/plan-visit';
 import { BOOKING_POLICY, POLICY_VERSION } from '@/lib/booking-policy';
 
 /* ------------------------------------------------------------------ */
@@ -1557,7 +1558,11 @@ function StepContact({ outcome, therapy, therapies = [], therapyMeta = {}, slot,
                         <div className="text-[14px] font-medium">{sub.planName || plan.name || 'Membership'}</div>
                         <div className="text-[11.5px] text-muted-foreground mt-0.5">
                           {plan.type === 'sessions' ? (
-                            <>{sub.sessionsRemaining || 0} sessions remaining &middot; will use {willConsume}</>
+                            sub.therapyBalances ? (
+                              <>Uses 1 of each therapy booked &middot; left: {Object.entries(sub.therapyBalances).map(([k, v]) => `${therapyMeta[k]?.name || therapyLabel(k)} ${v}`).join(' \u00b7 ')}</>
+                            ) : (
+                              <>{sub.sessionsRemaining || 0} sessions remaining &middot; will use {willConsume}</>
+                            )
                           ) : plan.type === 'unlimited' ? (
                             <>Unlimited access &middot; valid till {new Date(sub.endAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</>
                           ) : (
@@ -1943,6 +1948,9 @@ export default function BookingClient({ initialOutcome }) {
   // therapy-page booking is saved under the outcome's name.
   const [entryParams] = useState(() => ({
     therapy: searchParams.get('therapy'), outcome: searchParams.get('outcome'), package: searchParams.get('package'),
+    // `&pick=a,b` — only these therapies of the package (a combo membership
+    // booked one or two therapies at a time, from /account/memberships).
+    pick: searchParams.get('pick'),
     // Pre-filled "Anything we should know?" note, e.g. add-ons picked on /couple-float.
     note: (searchParams.get('note') || '').slice(0, 500),
   }));
@@ -1965,7 +1973,9 @@ export default function BookingClient({ initialOutcome }) {
 
   const initialResolvedOutcome = initialOutcome
     || (isDirectTherapyMode ? primaryOutcome?.slug : null);
-  const initialTherapies       = usePkg ? [...pkg.therapies]
+  const pkgPick                = usePkg && entryParams.pick
+    ? pkg.therapies.filter((t) => entryParams.pick.split(',').includes(t)) : [];
+  const initialTherapies       = usePkg ? (pkgPick.length ? pkgPick : [...pkg.therapies])
     : isDirectTherapyMode && rawTherapyParam ? (directContrast ? [SAUNA_SLUG, COLD_SLUG] : [rawTherapyParam]) : [];
 
   // Direct mode → start at step 0 of a 3-step wizard (Therapy).
@@ -2158,7 +2168,7 @@ export default function BookingClient({ initialOutcome }) {
     } catch { /* storage unavailable — Google flow will just land on /account instead */ }
     // Keep how the booking was started (package / therapy / outcome).
     const keep = new URLSearchParams();
-    for (const k of ['package', 'therapy', 'outcome', 'note']) if (entryParams[k]) keep.set(k, entryParams[k]);
+    for (const k of ['package', 'pick', 'therapy', 'outcome', 'note']) if (entryParams[k]) keep.set(k, entryParams[k]);
     keep.set('resume', '1');
     const returnTo = `${window.location.pathname}?${keep.toString()}`;
     window.location.href = `/api/customer/auth/google-start?return=${encodeURIComponent(returnTo)}`;
@@ -2270,7 +2280,7 @@ export default function BookingClient({ initialOutcome }) {
       const startAt = slot.startIso || `${slot.date}T${slot.time || '00:00'}:00+05:30`;
       const total = Number(quote?.payableInr ?? totalRupees) || 0;
       const keep = new URLSearchParams();
-      for (const k of ['package', 'therapy', 'outcome', 'note']) if (entryParams[k]) keep.set(k, entryParams[k]);
+      for (const k of ['package', 'pick', 'therapy', 'outcome', 'note']) if (entryParams[k]) keep.set(k, entryParams[k]);
       const snapshot = {
         outcome, therapies, slot, sessionMode, floatDurationMin, guests, children, bookingFor, payment, stepId,
         partyType, groupSize, kidsCount, kidsAdults, contrastOption,

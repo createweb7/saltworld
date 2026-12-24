@@ -5,7 +5,7 @@ import { SMS_TEMPLATES, renderSms, smsVar } from '../../lib/notifications/sms-te
 import { sendSms, smsReadyFor, normalizeIndianMobile, _resetSmsCache } from '../../lib/notifications/mysmsmantra.js';
 
 const ctx = { name: 'Asha K', ref: 'SW-2612-ABCD', outcome: 'Sleep Optimization & Mental Clarity', date: '2026-12-29', time: '18:00',
-  amount: 1000, expiresAt: '2026-12-29T06:00:00Z', plan: 'Salt Cave · 3 Months', remaining: 3, daysLeft: 11 };
+  amount: 1000, expiresAt: '2026-12-29T06:00:00Z', plan: 'Salt Cave · 3 Months', remaining: 3, daysLeft: 11, code: '482913' };
 
 test('sms wording — TRAI rules: at most 2 typed variables, not side by side, each within 40', () => {
   for (const [event, t] of Object.entries(SMS_TEMPLATES)) {
@@ -25,6 +25,7 @@ test('sms wording — TRAI rules: at most 2 typed variables, not side by side, e
   assert.equal(renderSms('booking_confirmation', { ...ctx, outcome: 'Salt Therapy' }),
     'Your Salt World booking SW-2612-ABCD is confirmed for Tue 29 Dec 2026 at 6:00 pm. Please arrive 30 minutes early. - Salt World');
   assert.match(renderSms('wallet_credit_expiry_2d', ctx), /worth Rs\.1000 expires on Tue 29 Dec 2026\./);
+  assert.equal(renderSms('login_otp', ctx), '482913 is your Salt World login OTP. It is valid for 5 minutes. Do not share it with anyone. - Salt World');
 });
 
 test('sms phones — Indian mobiles only', () => {
