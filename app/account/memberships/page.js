@@ -153,6 +153,11 @@ function MembershipCard({ s, muted }) {
         <Link href={`/book?package=${plan.visit.packageSlug}`} className="mt-4 h-10 px-4 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold inline-flex items-center gap-1.5">Book a session <ArrowRight className="h-3.5 w-3.5" /></Link>
       )}
 
+      {/* Unlimited and other non-package plans: book a therapy they cover. */}
+      {s.status === 'active' && !plan.visit?.packageSlug && (plan.type !== 'sessions' || remaining > 0) && dLeft > 0 && !muted && (
+        <Link href={plan.applicableTherapies?.length === 1 ? `/book?therapy=${plan.applicableTherapies[0]}` : '/book'} className="mt-4 h-10 px-4 rounded-full bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold inline-flex items-center gap-1.5">Book a session <ArrowRight className="h-3.5 w-3.5" /></Link>
+      )}
+
       {s.usage?.length > 0 && (
         <details className="mt-4 pt-4 border-t border-border">
           <summary className="text-[11.5px] uppercase tracking-[0.16em] font-semibold text-muted-foreground cursor-pointer hover:text-foreground">Usage history {' · '} {s.usage.length} recent</summary>

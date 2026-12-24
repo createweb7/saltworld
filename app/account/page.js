@@ -62,10 +62,13 @@ export default async function AccountHome() {
   // actually completes, so an abandoned/failed payment otherwise leaves a
   // "confirmed"-looking booking with nothing actually paid. Membership and
   // pay-at-visit bookings don't go through that gap, so they're unaffected.
-  const bookings = allBookings.filter((b) => b.status !== 'cancelled' && (b.payment !== 'online' || b.paymentStatus === 'paid'));
+  // Cancelled and no-show visits stay on the list (under Past); only an
+  // unpaid checkout that never went through (paymentFailed) is left out.
+  const bookings = allBookings.filter((b) => !b.paymentFailed && (b.payment !== 'online' || ['paid', 'captured'].includes(b.paymentStatus)));
 
   const today = new Date(new Date().toDateString());
-  const upcoming = bookings.filter((b) => b.startAt && new Date(b.startAt) >= today).slice(0, 5);
+  const closed = (b) => ['cancelled', 'no_show'].includes(b.status);
+  const upcoming = bookings.filter((b) => !closed(b) && b.startAt && new Date(b.startAt) >= today).slice(0, 5);
   const past     = bookings.filter((b) => !upcoming.includes(b)).slice(0, 5);
 
   return (
@@ -109,7 +112,7 @@ export default async function AccountHome() {
               value={activeSubs.length === 0 ? '—' : `${activeSubs.length}`}
               icon={ClipboardList}
               href="/account/memberships"
-              hint={activeSubs.length > 0 ? activeSubs.map((s) => s.membershipName || s.membershipId).join(', ') : 'Explore plans'}
+              hint={activeSubs.length > 0 ? activeSubs.map((s) => s.planName || s.planSnapshot?.name || 'Membership').join(', ') : 'Explore plans'}
             />
             <BalanceCard
               label="Recent activity"
@@ -185,6 +188,11 @@ function BalanceCard({ label, value, icon: Icon, href, hint }) {
 
 const STATUS_BADGE = {
   payment_pending: ['Awaiting payment', 'bg-orange-500/10 text-orange-700 dark:text-orange-400'],
+  cancelled:       ['Cancelled', 'bg-red-500/10 text-red-700 dark:text-red-400'],
+  no_show:         ['No show', 'bg-amber-500/15 text-amber-800 dark:text-amber-300'],
+  completed:       ['Completed', 'bg-muted text-foreground'],
+  checked_in:      ['Checked in', 'bg-blue-500/10 text-blue-700 dark:text-blue-400'],
+  in_session:      ['In session', 'bg-blue-500/10 text-blue-700 dark:text-blue-400'],
 };
 
 function BookingRow({ b, muted }) {

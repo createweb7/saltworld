@@ -15,12 +15,13 @@ test('sms wording — TRAI rules: at most 2 typed variables, not side by side, e
     assert.equal(t.sample.length, vals.length, `${event}: sample values`);
     assert.equal(vals.length, (t.dlt.match(/\{#\w+#\}/g) || []).length, event);
     (t.dlt.match(/\{#\w+#\}/g) || []).forEach((tag, i) => {
-      assert.match(tag, /^\{#(numeric|alphanumeric)#\}$/, event);
-      if (tag === '{#numeric#}') assert.match(smsVar(vals[i]), /^\d+$/, `${event}: numeric variable`);
+      assert.match(tag, /^\{#(num|alp)#\}$/, event);
+      if (tag === '{#num#}') assert.match(smsVar(vals[i]), /^\d+$/, `${event}: numeric variable`);
     });
     for (const v of vals) { const s = smsVar(v); assert.ok(s.length > 0 && s.length <= 40, `${event}: "${s}"`); }
     assert.match(renderSms(event, ctx), /^[\x20-\x7e]+$/, event);
     assert.match(t.dlt, /Salt World$/, event);
+    assert.match(t.templateId, /^\d{19}$/, `${event}: DLT template id`);
   }
   assert.equal(renderSms('booking_confirmation', { ...ctx, outcome: 'Salt Therapy' }),
     'Your Salt World booking SW-2612-ABCD is confirmed for Tue 29 Dec 2026 at 6:00 pm. Please arrive 30 minutes early. - Salt World');
