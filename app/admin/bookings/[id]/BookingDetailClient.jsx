@@ -90,8 +90,11 @@ export default function BookingDetailClient({ user, id, back = null }) {
                 ['Method', b.payment === 'carried-over' ? 'Prepaid (carried over)' : typeof b.payment === 'string' ? b.payment : b.payment?.method || '—'],
                 ['Total',  b.total ? '₹' + b.total.toLocaleString('en-IN') : '—'],
                 ['Status', b.paymentFailed && b.status === 'cancelled' ? 'Payment failed' : b.status],
+                ...(b.paidAtCounter ? [['Paid', `${'₹' + Number(b.paidAtCounter.amountInr || 0).toLocaleString('en-IN')} by ${String(b.paidAtCounter.method).toUpperCase()} · ${new Date(b.paidAtCounter.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`]] : []),
               ]} />
             </div>
+
+            <MarkPaid booking={b} onChanged={() => qc.invalidateQueries({ queryKey: ['booking', id] })} />
 
             <div className="mt-6">
               <div className="text-[11.5px] uppercase tracking-[0.14em] text-muted-foreground font-semibold mb-2">Actions</div>
@@ -256,7 +259,7 @@ function ComboUpgradeAdmin({ booking: b, onChanged }) {
   }
   if (!data.eligible || !data.options?.length) return null;
   const opt = data.options.find((o) => o.key === key);
-  const payAtVisit = b.payment === 'at-visit';
+  const payAtVisit = b.payment === 'at-visit' && b.paymentStatus !== 'paid';
 
   const confirm = async () => {
     if (!opt || !method) return;
@@ -434,6 +437,50 @@ function Card({ label, items }) {
           </div>
         ))}
       </dl>
+    </div>
+  );
+}
+
+// Pay-at-visit booking: staff record that the guest has paid at the counter.
+// Once marked, a cancellation refunds the amount to the guest's wallet.
+function MarkPaid({ booking: b, onChanged }) {
+  const [method, setMethod] = useState(null);
+  const [busy, setBusy] = useState(false);
+  if (b.payment !== 'at-visit' || b.paymentStatus === 'paid' || !(b.total > 0)) return null;
+  if (['cancelled', 'expired', 'payment_failed'].includes(b.status)) return null;
+  const save = async () => {
+    if (!method) return;
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/admin/bookings/${b.id}/mark-paid`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'failed');
+      toast.success(`Marked as paid by ${method.toUpperCase()}`);
+      setMethod(null);
+      onChanged();
+    } catch (e) {
+      toast.error(e.message === 'already_paid' ? 'This booking is already marked as paid.' : 'Could not mark as paid.');
+    } finally { setBusy(false); }
+  };
+  return (
+    <div className="mt-6">
+      <div className="text-[11.5px] uppercase tracking-[0.14em] text-muted-foreground font-semibold mb-2">Payment at the counter</div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[12.5px]">Guest paid <b>₹{b.total.toLocaleString('en-IN')}</b> by</span>
+        {['cash', 'card', 'upi'].map((m) => (
+          <button key={m} onClick={() => setMethod(m)}
+            className={cn('h-8 px-3 rounded-md border text-[12.5px] font-medium', method === m ? 'border-foreground bg-foreground text-background' : 'border-border hover:bg-muted')}>
+            {m.toUpperCase()}
+          </button>
+        ))}
+        <button onClick={save} disabled={!method || busy}
+          className="h-8 px-3 rounded-md bg-brand text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-40">
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Mark as paid
+        </button>
+      </div>
+      <div className="mt-1.5 text-[11.5px] text-muted-foreground">Only once the money is received. If the booking is cancelled later, this amount goes to the guest's wallet.</div>
     </div>
   );
 }

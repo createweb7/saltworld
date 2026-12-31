@@ -264,6 +264,8 @@ function PaymentPill({ booking: b }) {
       : ['Payment incomplete', 'bg-red-500/10 text-red-600 dark:text-red-400'];
   } else if (b.payment === 'carried-over') {
     [label, cls] = ['Prepaid (carried over)', 'bg-blue-500/10 text-blue-700 dark:text-blue-400'];
+  } else if (b.payment === 'at-visit' && b.paymentStatus === 'paid') {
+    [label, cls] = [`Paid by ${(b.paidAtCounter?.method || 'counter').toUpperCase()}`, 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'];
   } else if (b.payment === 'at-visit') {
     [label, cls] = ['Pay at visit', 'bg-muted text-muted-foreground'];
   } else {
