@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Lock, MessageCircle, Sparkles } from 'lucide-react';
+import { srcSet } from '@/lib/img';
 
 const STEPS = [
   { t: 'Book your first visit', d: 'Any experience, solo or together.' },
@@ -16,7 +17,7 @@ export function MembershipLocked({ name }) {
       <div className="max-w-[1180px] mx-auto px-5 md:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <div className="relative order-2 lg:order-1">
           <div className="relative aspect-[5/4] lg:aspect-[4/5] overflow-hidden rounded-[28px]">
-            <img src="/home/membership.webp" alt="A guest floating alone in the Salt World float pool"
+            <img src="/home/membership.webp" srcSet={srcSet('/home/membership.webp')} sizes="(min-width: 1024px) 45vw, 100vw" alt="A guest floating alone in the Salt World float pool"
               className="h-full w-full object-cover object-[78%_center]" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0b1a1f]/70 via-transparent to-transparent" />
             <div className="absolute left-5 bottom-5 md:left-7 md:bottom-7 inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md border border-white/25 px-4 h-10 text-white text-[13px] font-medium">

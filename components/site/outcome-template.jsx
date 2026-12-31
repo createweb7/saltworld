@@ -10,6 +10,7 @@ import {
 import { cn } from '@/components/ss/utils';
 import { TopNav, SiteFooter, StickyBookingBar, useRise } from './shell';
 import { getOutcome, getRelated, isGiftable } from '@/lib/outcomes';
+import { srcSet } from '@/lib/img';
 
 function Hero({ outcome }) {
   return (
@@ -130,7 +131,7 @@ function Protocol({ outcome }) {
         </div>
         <div className="md:col-span-6 order-1 md:order-2">
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
-            <img src={p.image} alt={`${outcome.title} protocol`} className="absolute inset-0 h-full w-full object-cover anim-kenburns" loading="lazy" />
+            <img src={p.image} srcSet={srcSet(p.image)} sizes="(min-width: 1024px) 50vw, 100vw" alt={`${outcome.title} protocol`} className="absolute inset-0 h-full w-full object-cover anim-kenburns" loading="lazy" />
           </div>
         </div>
       </div>

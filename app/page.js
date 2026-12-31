@@ -23,6 +23,7 @@ import SectionLink from '@/components/site/section-link';
 import { siteUrl } from '@/lib/site-url';
 import { BUSINESS } from '@/lib/business';
 import { withLegacySeo } from '@/lib/legacy-seo';
+import { srcSet } from '@/lib/img';
 
 // Home page. Everything on it is real: photos from the therapy landing pages,
 // prices from the live therapy catalog and package engine,
@@ -145,7 +146,7 @@ export default async function HomePage() {
                 <article key={e.page.slug}
                   className={`rise group relative overflow-hidden rounded-[28px] bg-[#0b1a1f] text-white min-h-[380px] lg:min-h-0 ${i === 0 ? 'md:col-span-2 lg:row-span-2' : ''}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={e.img} alt={`${e.name} at Salt World`} loading={i < 3 ? 'eager' : 'lazy'}
+                  <img src={e.img} srcSet={srcSet(e.img)} sizes={i === 0 ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw'} alt={`${e.name} at Salt World`} loading={i < 3 ? 'eager' : 'lazy'}
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.05]" style={e.pos ? { objectPosition: e.pos } : undefined} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b1a1f] via-[#0b1a1f]/60 to-[#0b1a1f]/0" />
                   <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0b1a1f]/80 to-transparent" />
@@ -177,7 +178,7 @@ export default async function HomePage() {
           <div className="grid lg:grid-cols-2 items-stretch">
             <div className="relative min-h-[340px] lg:min-h-[640px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/home/couple-float.webp" alt="A couple floating together at Salt World" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <img src="/home/couple-float.webp" srcSet={srcSet('/home/couple-float.webp')} sizes="(min-width: 1024px) 50vw, 100vw" alt="A couple floating together at Salt World" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-b lg:bg-gradient-to-r from-transparent via-transparent to-[#0b1a1f]" />
             </div>
             <div className="relative flex items-center">
@@ -348,7 +349,7 @@ export default async function HomePage() {
         {/* 11 · Visit us + final CTA ---------------------------------- */}
         <section className="relative overflow-hidden bg-[#0b1a1f] text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/home/salt-lounge.webp" alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+          <img src="/home/salt-lounge.webp" srcSet={srcSet('/home/salt-lounge.webp')} sizes="100vw" alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0b1a1f] via-[#0b1a1f]/80 to-[#0b1a1f]" />
           <div className="relative max-w-[1240px] mx-auto px-5 md:px-8 py-24 md:py-32">
             <div className="max-w-[820px]">

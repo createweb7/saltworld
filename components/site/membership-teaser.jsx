@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { srcSet } from '@/lib/img';
 
 // "Make it a habit" memberships teaser: no plans or prices, just how a guest
 // unlocks membership (after a first visit). Used on the home page and the
@@ -46,7 +47,7 @@ export default function MembershipTeaser({ rise = false }) {
 
         <div className={`${r}relative`}>
           <div className="relative aspect-[4/5] md:aspect-[5/4] lg:aspect-[4/5] overflow-hidden rounded-[28px]">
-            <img src="/home/membership.webp" alt="A guest floating alone in the Salt World float pool" loading="lazy"
+            <img src="/home/membership.webp" srcSet={srcSet('/home/membership.webp')} sizes="(min-width: 1024px) 45vw, 100vw" alt="A guest floating alone in the Salt World float pool" loading="lazy"
               className="h-full w-full object-cover object-[78%_center] transition-transform duration-1000 hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0b1a1f]/80 via-[#0b1a1f]/10 to-transparent" />
             <div className="absolute left-5 right-5 bottom-5 md:left-7 md:right-auto md:bottom-7 md:max-w-[340px] rounded-[20px] bg-white/12 backdrop-blur-md border border-white/20 p-5 text-white">

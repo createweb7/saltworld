@@ -1,0 +1,99 @@
+{
+ "/home/contrast.webp": {
+  "w": 1200,
+  "variants": [
+   480,
+   800
+  ]
+ },
+ "/home/couple-float.webp": {
+  "w": 1800,
+  "variants": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "/home/float.webp": {
+  "w": 1600,
+  "variants": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "/home/hero-mobile.webp": {
+  "w": 1200,
+  "variants": [
+   480,
+   800
+  ]
+ },
+ "/home/hero.webp": {
+  "w": 2200,
+  "variants": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "/home/ice.webp": {
+  "w": 1200,
+  "variants": [
+   480,
+   800
+  ]
+ },
+ "/home/kids-salt-cave.webp": {
+  "w": 1200,
+  "variants": [
+   480,
+   800
+  ]
+ },
+ "/home/membership.webp": {
+  "w": 1600,
+  "variants": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "/home/red-light.webp": {
+  "w": 1200,
+  "variants": [
+   480,
+   800
+  ]
+ },
+ "/home/salt-cave.webp": {
+  "w": 1200,
+  "variants": [
+   480,
+   800
+  ]
+ },
+ "/home/salt-lounge.webp": {
+  "w": 2000,
+  "variants": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "/home/sauna.webp": {
+  "w": 1200,
+  "variants": [
+   480,
+   800
+  ]
+ },
+ "/home/sore.webp": {
+  "w": 1600,
+  "variants": [
+   480,
+   800,
+   1200
+  ]
+ }
+}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { RatingBadges } from '@/components/site/rating-badges';
+import { srcSet, smallest } from '@/lib/img';
 
 const STEP_MS = 7000;
 
@@ -58,7 +59,7 @@ export default function Hero({ moods, facts }) {
       <div className="relative md:hidden aspect-[4/3]">
         {moods.map((x, i) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={x.key} src={x.mobile || x.img} alt={i === idx ? x.alt : ''} aria-hidden={i !== idx}
+          <img key={x.key} src={x.mobile || x.img} srcSet={srcSet(x.mobile || x.img)} sizes="100vw" alt={i === idx ? x.alt : ''} aria-hidden={i !== idx}
             loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} style={{ objectPosition: x.pos || 'center' }}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${i === idx ? 'opacity-100' : 'opacity-0'}`} />
         ))}
@@ -68,14 +69,14 @@ export default function Hero({ moods, facts }) {
       <div className="hidden md:block absolute inset-0 overflow-hidden" aria-hidden="true">
         {moods.map((x, i) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={x.key} src={x.img} alt="" loading={i ? 'lazy' : 'eager'}
+          <img key={x.key} src={smallest(x.img)} alt="" loading={i ? 'lazy' : 'eager'}
             className={`absolute inset-0 h-full w-full object-cover object-left scale-110 blur-2xl transition-opacity duration-700 ${i === idx ? 'opacity-70' : 'opacity-0'}`} />
         ))}
       </div>
       <div className="hidden md:block absolute inset-y-0 right-0 w-[62%] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_40%)]">
         {moods.map((x, i) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={x.key} src={x.img} alt={i === idx ? x.alt : ''} aria-hidden={i !== idx}
+          <img key={x.key} src={x.img} srcSet={srcSet(x.img)} sizes="62vw" alt={i === idx ? x.alt : ''} aria-hidden={i !== idx}
             loading={i ? 'lazy' : 'eager'} fetchPriority={i ? undefined : 'high'} style={{ objectPosition: x.pos || 'center' }}
             className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ease-out ${i === idx ? 'opacity-100 scale-100' : 'opacity-0 scale-105'}`} />
         ))}
@@ -140,7 +141,7 @@ function Suggestion({ m }) {
         <div className="min-w-0 flex-1 basis-[260px]">
           <p className="text-[10.5px] uppercase tracking-[0.18em] font-semibold text-[#9fe3dc]">
             {m.intro}
-            <span className="block sm:inline mt-0.5 sm:mt-0 normal-case tracking-normal font-normal text-[12px] text-white/55">
+            <span className="block sm:inline mt-0.5 sm:mt-0 normal-case tracking-normal font-normal text-[12px] text-white/75">
               {m.duration && <><span className="hidden sm:inline"> · </span>{m.duration}</>}{m.price && <> · {m.price}</>}
             </span>
           </p>

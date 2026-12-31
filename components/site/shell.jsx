@@ -146,7 +146,8 @@ export function Wordmark({ inverted }) {
     <Link href="/" className="flex items-center" aria-label="Salt World — home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/logo.png" alt="Salt World" width={488} height={108}
+        src="/brand/logo.png" srcSet="/brand/logo-360.png 360w, /brand/logo.png 488w" sizes="180px"
+        alt="Salt World" width={488} height={108}
         className="h-[40px] w-auto"
       />
     </Link>
