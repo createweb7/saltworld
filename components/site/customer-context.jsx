@@ -1,25 +1,34 @@
 'use client';
 
-// Customer identity, sourced once server-side (root layout reads the
-// session cookie) and handed down via context — so the header avatar
-// renders correct on first paint instead of flashing a loading skeleton
-// after a client-side /api/customer/me fetch. Sign-in/out both do a full
-// page navigation (see auth-widget.jsx + account/login), so this value is
-// always re-derived fresh from the server on the very next paint; no
-// client-side refetch is needed.
+// Customer identity for the header (avatar, "Sign in"). Loaded in the browser
+// from /api/customer/me once per full page load, so the pages themselves don't
+// read the session cookie and can be served from the cache. Sign-in and
+// sign-out both do a full page navigation (see auth-widget.jsx +
+// account/login), which loads it afresh.
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
-const CustomerContext = createContext(null);
+const CustomerContext = createContext({ customer: null, ready: false });
 
-export function CustomerProvider({ initialCustomer, children }) {
-  return (
-    <CustomerContext.Provider value={initialCustomer || null}>
-      {children}
-    </CustomerContext.Provider>
-  );
+export function CustomerProvider({ children }) {
+  const [state, setState] = useState({ customer: null, ready: false });
+  useEffect(() => {
+    let live = true;
+    fetch('/api/customer/me', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((j) => { if (live) setState({ customer: j?.customer || null, ready: true }); });
+    return () => { live = false; };
+  }, []);
+  return <CustomerContext.Provider value={state}>{children}</CustomerContext.Provider>;
 }
 
 export function useCustomer() {
-  return useContext(CustomerContext);
+  return useContext(CustomerContext).customer;
+}
+
+// False until /api/customer/me has answered: lets the header hold its place
+// instead of showing "Sign in" to someone who is signed in.
+export function useCustomerReady() {
+  return useContext(CustomerContext).ready;
 }

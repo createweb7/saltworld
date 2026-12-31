@@ -4,7 +4,6 @@ import { Providers } from './providers';
 import { Toaster } from 'sonner';
 import Analytics from '@/components/site/analytics';
 import { CustomerProvider } from '@/components/site/customer-context';
-import { getCurrentCustomer } from '@/lib/customer-auth';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
@@ -32,19 +31,12 @@ export const metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export default async function RootLayout({ children }) {
-  const customer = await getCurrentCustomer().catch(() => null);
-  const initialCustomer = customer ? {
-    id: customer.id, name: customer.name || '', email: customer.email || '',
-    phone: customer.phone || '', picture: customer.picture || '',
-    walletBalance: customer.walletBalance || 0,
-  } : null;
-
+export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${mono.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased bg-background text-foreground">
         <Providers>
-          <CustomerProvider initialCustomer={initialCustomer}>
+          <CustomerProvider>
             {children}
             <Analytics />
             <Toaster position="bottom-right" theme="system" richColors closeButton />

@@ -12,10 +12,11 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { User, LogOut, Wallet, ClipboardList, Users, LogIn, ChevronDown, Package, Gift } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useCustomer } from '@/components/site/customer-context';
+import { useCustomer, useCustomerReady } from '@/components/site/customer-context';
 
 export default function AuthWidget({ inverted = false }) {
   const customer = useCustomer();
+  const ready = useCustomerReady();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -36,6 +37,9 @@ export default function AuthWidget({ inverted = false }) {
     try { await fetch('/api/customer/auth/logout', { method: 'POST' }); }
     finally { window.location.assign('/'); }
   };
+
+  // Hold the space (same size as "Sign in") until we know who this is.
+  if (!ready) return <span aria-hidden className="inline-block h-5 w-[62px]" />;
 
   if (!customer) {
     return (

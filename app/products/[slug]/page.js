@@ -7,7 +7,9 @@ import { toProduct } from '@/lib/db-mappers';
 import AddToCartPanel from './AddToCartPanel';
 import { siteUrl } from '@/lib/site-url';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // rebuilt at most every 5 minutes, served from the cache in between
+// No paths at build time: each page is built on its first visit, then cached.
+export async function generateStaticParams() { return []; }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

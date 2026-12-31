@@ -14,7 +14,7 @@ import { siteUrl } from '@/lib/site-url';
 // Old site's best-selling page, same URL (saltworld.in/couple-float).
 // Prices come from the live therapy catalog via the same function /pricing
 // uses, so the page always matches checkout.
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // rebuilt at most every 5 minutes, served from the cache in between
 
 export const metadata = {
   title: { absolute: 'Couple Float Tank in Bengaluru | Float Therapy for Couples | SaltWorld' },

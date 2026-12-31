@@ -7,7 +7,9 @@ import { cleanBlogHtml, cleanBlogText } from '@/lib/blog-text';
 import { siteUrl } from '@/lib/site-url';
 import { blogPath, BLOG_INDEX } from '@/lib/blog-url';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // rebuilt at most every 5 minutes, served from the cache in between
+// No paths at build time: each page is built on its first visit, then cached.
+export async function generateStaticParams() { return []; }
 
 // Old-site address: /<slug>/<number>. Looked up by the number (the old post
 // id); a wrong or outdated slug is sent on to the right address.

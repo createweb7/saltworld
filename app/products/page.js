@@ -4,7 +4,7 @@ import { toProduct, toProductCategory } from '@/lib/db-mappers';
 import ProductsGrid from './ProductsGrid';
 import { siteUrl } from '@/lib/site-url';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // rebuilt at most every 5 minutes, served from the cache in between
 
 export const metadata = {
   // Old site's exact title (its description and keywords were empty).

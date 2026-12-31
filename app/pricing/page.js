@@ -4,7 +4,7 @@ import PricingClient from './PricingClient';
 import { siteUrl } from '@/lib/site-url';
 
 // Prices come from the live therapy catalog, so admin price changes show here.
-export const dynamic = 'force-dynamic';
+export const revalidate = 300; // rebuilt at most every 5 minutes, served from the cache in between
 
 export const metadata = {
   title: 'Pricing',
