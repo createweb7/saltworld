@@ -15,7 +15,8 @@ test('sms wording — TRAI rules: at most 2 typed variables, not side by side, e
     assert.equal(t.sample.length, vals.length, `${event}: sample values`);
     assert.equal(vals.length, (t.dlt.match(/\{#\w+#\}/g) || []).length, event);
     (t.dlt.match(/\{#\w+#\}/g) || []).forEach((tag, i) => {
-      assert.match(tag, /^\{#(num|alp)#\}$/, event);
+      assert.match(tag, /^\{#(num|alp|var)#\}$/, event);
+      if (tag === '{#var#}') assert.ok(smsVar(vals[i], 30).length <= 30, `${event}: var within 30`);
       if (tag === '{#num#}') assert.match(smsVar(vals[i]), /^\d+$/, `${event}: numeric variable`);
     });
     for (const v of vals) { const s = smsVar(v); assert.ok(s.length > 0 && s.length <= 40, `${event}: "${s}"`); }
@@ -27,6 +28,10 @@ test('sms wording — TRAI rules: at most 2 typed variables, not side by side, e
   assert.equal(renderSms('booking_confirmation', { ...ctx, outcome: 'Salt Therapy' }),
     'Your Salt World booking SW-2612-ABCD is confirmed for Tue 29 Dec 2026 at 6:00 pm. Please arrive 30 minutes early. - Salt World');
   assert.match(renderSms('wallet_credit_expiry_2d', ctx), /worth Rs\.1000 expires on Tue 29 Dec 2026\./);
+  assert.equal(renderSms('booking_cancelled', ctx),
+    'Your Salt World booking SW-2612-ABCD for Tue 29 Dec 2026 at 6:00 pm has been cancelled. Any refund is added to your Salt World wallet. - Salt World');
+  assert.equal(renderSms('gift_card_purchased', { amount: 2500, toName: 'A very long recipient name that goes on' }),
+    'Your Salt World gift card worth Rs.2500 for A very long recipient name tha is ready. The code and PIN are in your email. - Salt World');
   assert.equal(renderSms('login_otp', ctx), '482913 is your Salt World login OTP. It is valid for 5 minutes. Do not share it with anyone. - Salt World');
 });
 
