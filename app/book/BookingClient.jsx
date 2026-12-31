@@ -6,10 +6,12 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  ArrowLeft, ArrowRight, Check, Loader2, Clock, Calendar as Cal,
+  ArrowLeft, ArrowRight, Check, Loader2, Clock, Calendar as Cal, CalendarDays,
   MapPin, Sparkles, ChevronUp, ChevronDown, Users, ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/components/ss/utils';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Wordmark } from '@/components/site/shell';
 import { InlineSignIn } from '@/components/site/inline-sign-in';
 import { OUTCOMES, getOutcome, primaryOutcomeForTherapy } from '@/lib/outcomes';
@@ -556,6 +558,11 @@ function StepSlot({ isDirectMode = false, therapies, therapyMeta, value, onChang
     });
   }, []);
   const [date, setDate] = useState(value?.date || toIsoDay(days[0]));
+  // Bookable up to 3 months ahead: the strip shows the next 7 days, the calendar the rest.
+  const lastDay = useMemo(() => { const d = new Date(days[0]); d.setMonth(d.getMonth() + 3); return d; }, [days]);
+  const [calOpen, setCalOpen] = useState(false);
+  const selectedDay = useMemo(() => { const [y, m, dd] = String(date || '').split('-').map(Number); return y ? new Date(y, m - 1, dd) : null; }, [date]);
+  const stripDays = useMemo(() => (selectedDay && !days.some((d) => toIsoDay(d) === date) ? [...days, selectedDay] : days), [days, selectedDay, date]);
   const isMulti = therapies.length > 1;
   const [journeyData, setJourneyData] = useState(null); // full journey response for summary
   const [loading, setLoading] = useState(false);
@@ -829,7 +836,7 @@ function StepSlot({ isDirectMode = false, therapies, therapyMeta, value, onChang
       {/* Date strip */}
       <div className="mt-8 -mx-4 md:mx-0">
         <div className="flex gap-2 overflow-x-auto px-4 md:px-0 no-scrollbar pb-2">
-          {days.map((d) => {
+          {stripDays.map((d) => {
             const iso = toIsoDay(d);
             const isSel = date === iso;
             return (
@@ -844,6 +851,21 @@ function StepSlot({ isDirectMode = false, therapies, therapyMeta, value, onChang
               </button>
             );
           })}
+          <Popover open={calOpen} onOpenChange={setCalOpen}>
+            <PopoverTrigger asChild>
+              <button type="button" aria-label="Pick another date"
+                className="shrink-0 w-[86px] rounded-2xl border border-dashed border-border bg-card hover:border-foreground/40 py-3 flex flex-col items-center justify-center gap-1.5 transition-all">
+                <CalendarDays className="h-5 w-5 text-brand" />
+                <div className="text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground leading-tight text-center">More<br />dates</div>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-auto p-0">
+              <Calendar mode="single" selected={selectedDay || undefined} defaultMonth={selectedDay || days[0]}
+                startMonth={days[0]} endMonth={lastDay}
+                disabled={[{ before: days[0] }, { after: lastDay }]}
+                onSelect={(d) => { if (!d) return; setDate(toIsoDay(d)); onChange(null); setCalOpen(false); }} />
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
 
