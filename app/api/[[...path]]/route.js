@@ -2205,7 +2205,7 @@ async function handle(req, method, segs) {
             const { data: bookingRow } = await supabase.from('bookings').select('data, status').eq('id', rec.booking_id).maybeSingle();
             const { data: updated } = await supabase.from('bookings').update({
               status: bookingRow?.status === 'payment_pending' ? 'confirmed' : bookingRow?.status,
-              data: { ...bookingRow?.data, paymentStatus: 'captured' },
+              data: { ...bookingRow?.data, paymentStatus: 'paid', paymentProvider: 'razorpay', paymentId: entity.id, paymentCapturedAt: new Date().toISOString() },
             }).eq('id', rec.booking_id).eq('status', bookingRow?.status ?? 'payment_pending').select('*');
             if (bookingRow?.status === 'payment_pending' && updated?.[0]) sendBookingConfirmation(toBooking(updated[0]));
           }

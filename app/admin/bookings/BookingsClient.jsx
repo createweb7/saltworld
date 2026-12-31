@@ -88,7 +88,7 @@ export default function BookingsClient({ user }) {
         b.outcomeLabel || b.outcome || '',
         b.therapyLabel || b.therapy || '',
         b.total || 0,
-        b.payment === 'online' ? (b.paymentStatus === 'paid' ? 'Paid online' : 'Payment incomplete') : b.payment === 'membership' ? 'Membership' : 'Pay at visit',
+        b.payment === 'online' ? (['paid', 'captured'].includes(b.paymentStatus) ? 'Paid online' : 'Payment incomplete') : b.payment === 'membership' ? 'Membership' : 'Pay at visit',
         b.status || '',
         formatDate(b.createdAt),
       ]),
@@ -259,7 +259,7 @@ function PaymentPill({ booking: b }) {
   if (b.payment === 'membership') {
     [label, cls] = ['Membership', 'bg-blue-500/10 text-blue-700 dark:text-blue-400'];
   } else if (b.payment === 'online') {
-    [label, cls] = b.paymentStatus === 'paid'
+    [label, cls] = ['paid', 'captured'].includes(b.paymentStatus)
       ? ['Paid online', 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400']
       : ['Payment incomplete', 'bg-red-500/10 text-red-600 dark:text-red-400'];
   } else if (b.payment === 'carried-over') {

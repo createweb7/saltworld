@@ -114,7 +114,7 @@ export default async function BookingDetailPage({ params }) {
                     : 'Pay at visit'
                 } />
                 {booking.payment === 'online' && (
-                  <Row label="Status" value={booking.paymentStatus === 'paid' ? 'Paid' : 'Incomplete'} valueClass={booking.paymentStatus === 'paid' ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive'} />
+                  <Row label="Status" value={['paid', 'captured'].includes(booking.paymentStatus) ? 'Paid' : 'Incomplete'} valueClass={['paid', 'captured'].includes(booking.paymentStatus) ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive'} />
                 )}
                 {booking.paymentId && <Row label="Payment ID" value={booking.paymentId} mono />}
                 {booking.paymentProvider && <Row label="Provider" value={booking.paymentProvider} className="capitalize" />}
@@ -130,7 +130,7 @@ export default async function BookingDetailPage({ params }) {
               <div className="text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground font-semibold">Total</div>
               <div className="font-serif text-[32px] tracking-tight mt-1">₹{Number(booking.total || 0).toLocaleString('en-IN')}</div>
               <div className="text-[11.5px] text-muted-foreground mt-1">
-                {booking.payment === 'online' ? (booking.paymentStatus === 'paid' ? 'Paid online' : 'Payment incomplete') : booking.payment === 'membership' ? 'Covered by membership' : 'Pay at visit'}
+                {booking.payment === 'online' ? (['paid', 'captured'].includes(booking.paymentStatus) ? 'Paid online' : 'Payment incomplete') : booking.payment === 'membership' ? 'Covered by membership' : 'Pay at visit'}
               </div>
             </div>
             <div className="pt-3 border-t border-border flex items-start gap-2 text-[12px] text-muted-foreground">
