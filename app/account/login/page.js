@@ -5,16 +5,12 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { toast } from 'sonner';
-import { ArrowRight, Loader2, KeyRound, ArrowLeft, Phone, Apple, MessageCircle } from 'lucide-react';
+import { ArrowRight, Loader2, KeyRound, ArrowLeft, Phone, Apple, Smartphone } from 'lucide-react';
 import { Wordmark } from '@/components/site/shell';
+import CaptchaNotice, { getCaptchaToken, preloadCaptcha } from '@/components/site/captcha';
 
 const HERO_IMAGE = 'https://images.pexels.com/photos/1559192/pexels-photo-1559192.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1400&w=940';
 
-// WhatsApp OTP sign-in needs a real provider (Meta WhatsApp Cloud API —
-// business verification + an approved OTP template) that isn't set up yet.
-// Flip this back on once WHATSAPP_CLOUD_API_TOKEN / WHATSAPP_PHONE_NUMBER_ID
-// are configured — see lib/whatsapp.js.
-const WHATSAPP_LOGIN_ENABLED = false;
 
 const GoogleIcon = (props) => (
   <svg viewBox="0 0 48 48" width="18" height="18" {...props}>
@@ -43,7 +39,7 @@ export default function CustomerLoginPage() {
     const error = params.get('error');
     if (!error) return;
     const messages = {
-      google_not_configured: 'Google sign-in isn’t set up yet. Please use WhatsApp instead.',
+      google_not_configured: 'Google sign-in isn’t set up yet. Please use your phone number instead.',
       google_denied: 'Google sign-in was cancelled.',
       google_state_mismatch: 'Your sign-in session expired. Please try again.',
       account_disabled: 'This account has been disabled. Contact support.',
@@ -57,17 +53,19 @@ export default function CustomerLoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('/api/customer/auth/request-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) });
+      const captchaToken = await getCaptchaToken('login_otp').catch(() => '');
+      const res = await fetch('/api/customer/auth/request-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, captchaToken }) });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || 'failed');
       setMode('otp');
       if (j.devOtp) { setDevOtp(j.devOtp); toast.info(`Dev mode — OTP: ${j.devOtp}`); }
-      else toast.success('Code sent via WhatsApp');
+      else toast.success('Code sent by SMS');
     } catch (err) {
       toast.error(
-        err.message === 'invalid_phone' ? 'Enter a valid phone number' :
+        err.message === 'invalid_phone' ? 'Enter a valid Indian mobile number' :
+        err.message === 'captcha_failed' ? 'We couldn’t confirm you’re not a robot. Please try again, or use Google.' :
         err.message === 'otp_throttled' ? 'Please wait a few minutes before requesting another code' :
-        err.message === 'otp_delivery_not_configured' ? 'WhatsApp sign-in isn’t set up yet. Please use Google instead.' :
+        err.message === 'otp_delivery_not_configured' ? 'Phone sign-in isn’t available right now. Please use Google instead.' :
         'Could not send OTP',
       );
     } finally { setLoading(false); }
@@ -86,6 +84,7 @@ export default function CustomerLoginPage() {
       toast.error(
         err.message === 'wrong_otp' ? 'Wrong code. Try again.' :
         err.message === 'otp_expired' ? 'Code expired. Please request a new one.' :
+        err.message === 'too_many_attempts' ? 'Too many wrong codes. Please request a new one.' :
         err.message === 'account_disabled' ? 'This account has been disabled. Contact support.' :
         'Could not sign in',
       );
@@ -147,14 +146,14 @@ export default function CustomerLoginPage() {
             <h2 className="mt-2 font-serif text-[34px] md:text-[40px] leading-[1.05] tracking-tight text-balance">
               {mode === 'choice' && <>Welcome <em className="italic font-normal">back.</em></>}
               {mode === 'phone'  && <>Your phone, <em className="italic font-normal">please.</em></>}
-              {mode === 'otp'    && <>Check your <em className="italic font-normal">WhatsApp.</em></>}
+              {mode === 'otp'    && <>Check your <em className="italic font-normal">messages.</em></>}
             </h2>
             <p className="mt-3 text-[14px] text-muted-foreground leading-[1.6] max-w-[360px]">
               {mode === 'choice' && (nextPath.startsWith('/memberships')
                 ? 'Sign in to see the memberships open to you. They unlock after your first visit.'
                 : 'Sign in to book sessions, track credits, and manage memberships.')}
               {mode === 'phone'  && 'We’ll send a one-time code — no passwords, no fuss.'}
-              {mode === 'otp'    && <>Sent a six-digit code to <span className="font-mono">+{phone.replace(/^\+/, '')}</span>. It’s good for five minutes.</>}
+              {mode === 'otp'    && <>We sent a six-digit code by SMS to <span className="font-mono">{phone}</span>. It’s good for five minutes.</>}
             </p>
 
             {mode === 'choice' && (
@@ -163,12 +162,10 @@ export default function CustomerLoginPage() {
                   className="w-full h-12 rounded-xl bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold inline-flex items-center justify-center gap-3">
                   <GoogleIcon /> Continue with Google
                 </button>
-                {WHATSAPP_LOGIN_ENABLED && (
-                  <button onClick={() => setMode('phone')}
-                    className="w-full h-12 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-[14px] font-medium inline-flex items-center justify-center gap-2">
-                    <MessageCircle className="h-4 w-4" /> Continue with WhatsApp
-                  </button>
-                )}
+                <button onClick={() => { preloadCaptcha(); setMode('phone'); }}
+                  className="w-full h-12 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-[14px] font-medium inline-flex items-center justify-center gap-2">
+                  <Smartphone className="h-4 w-4" /> Continue with phone number
+                </button>
                 <button disabled title="Coming soon"
                   className="w-full h-12 rounded-xl border border-border bg-muted/40 text-muted-foreground text-[14px] font-medium inline-flex items-center justify-center gap-2 cursor-not-allowed">
                   <Apple className="h-4 w-4" /> Continue with Apple
@@ -191,7 +188,7 @@ export default function CustomerLoginPage() {
             {mode === 'phone' && (
               <form onSubmit={requestOtp} className="mt-8 space-y-4">
                 <div>
-                  <label htmlFor="phone" className="block text-[11.5px] font-medium mb-1.5 text-muted-foreground">Phone (with country code)</label>
+                  <label htmlFor="phone" className="block text-[11.5px] font-medium mb-1.5 text-muted-foreground">Mobile number</label>
                   <div className="relative">
                     <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <input
@@ -200,7 +197,7 @@ export default function CustomerLoginPage() {
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 76878 78793"
+                      placeholder="98765 43210"
                       className="w-full h-12 pl-10 pr-3.5 rounded-xl border border-border bg-background text-[15px] focus:outline-none focus:border-foreground/40 transition-colors"
                       required
                     />
@@ -213,6 +210,7 @@ export default function CustomerLoginPage() {
                 <button type="button" onClick={() => setMode('choice')} className="w-full h-10 text-[12.5px] text-muted-foreground hover:text-foreground transition-colors">
                   Try a different sign-in method
                 </button>
+                <CaptchaNotice className="text-center" />
               </form>
             )}
 
@@ -235,7 +233,7 @@ export default function CustomerLoginPage() {
                 </div>
                 {devOtp && (
                   <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2.5 text-[11.5px] text-amber-800 dark:text-amber-300 leading-[1.55]">
-                    <span className="font-semibold">Dev mode</span> — your OTP is <span className="font-mono font-semibold text-[13px]">{devOtp}</span>. In production this arrives on WhatsApp.
+                    <span className="font-semibold">Dev mode</span> — your OTP is <span className="font-mono font-semibold text-[13px]">{devOtp}</span>. In production this arrives by SMS.
                   </div>
                 )}
                 <button disabled={loading || otp.length !== 6}

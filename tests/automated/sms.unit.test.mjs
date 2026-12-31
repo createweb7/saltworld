@@ -21,7 +21,8 @@ test('sms wording — TRAI rules: at most 2 typed variables, not side by side, e
     for (const v of vals) { const s = smsVar(v); assert.ok(s.length > 0 && s.length <= 40, `${event}: "${s}"`); }
     assert.match(renderSms(event, ctx), /^[\x20-\x7e]+$/, event);
     assert.match(t.dlt, /Salt World$/, event);
-    assert.match(t.templateId, /^\d{19}$/, `${event}: DLT template id`);
+    // Empty = registered wording still awaiting DLT approval (not sent yet).
+    if (t.templateId) assert.match(t.templateId, /^\d{19}$/, `${event}: DLT template id`);
   }
   assert.equal(renderSms('booking_confirmation', { ...ctx, outcome: 'Salt Therapy' }),
     'Your Salt World booking SW-2612-ABCD is confirmed for Tue 29 Dec 2026 at 6:00 pm. Please arrive 30 minutes early. - Salt World');

@@ -54,6 +54,8 @@ function sendBookingConfirmation(doc) {
 
 const slugify = (s) => (s || 'page').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'page';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Site-wide cap on login codes (each is a paid SMS); real use is far lower.
+const OTP_MAX_PER_HOUR = 60;
 
 // The `next dev --hostname 0.0.0.0` bind address can leak into
 // `req.url`'s origin instead of the Host header the browser actually
@@ -650,7 +652,22 @@ async function handle(req, method, segs) {
     if (segs[2] === 'request-otp' && method === 'POST') {
       const body = await req.json().catch(() => ({}));
       try {
-        const { phone, otp } = await issueOtp(body.phone);
+        // Each OTP is a paid SMS, so guard against bots sending codes to
+        // many numbers: Indian mobiles only (the SMS route is India-only),
+        // reCAPTCHA, and a site-wide hourly cap on top of the 3-per-number
+        // limit in issueOtp.
+        const { normalizePhone } = await import('@/lib/customer-auth');
+        const np = normalizePhone(body.phone);
+        if (!np || !/^91[6-9][0-9]{9}$/.test(np)) return NextResponse.json({ error: 'invalid_phone' }, { status: 400 });
+        const { captchaPassed } = await import('@/lib/api/enquiries');
+        const ip = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || '';
+        if ((await captchaPassed(body.captchaToken, ip, 'login_otp')) === false) {
+          return NextResponse.json({ error: 'captcha_failed' }, { status: 400 });
+        }
+        const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+        const { count: recent } = await supabase.from('otp_codes').select('id', { count: 'exact', head: true }).gte('created_at', hourAgo);
+        if ((recent || 0) >= OTP_MAX_PER_HOUR) return NextResponse.json({ error: 'otp_throttled' }, { status: 429 });
+        const { phone, otp } = await issueOtp(np);
         // Try to send via WhatsApp; fall back to returning otp in LOCAL DEV
         // ONLY when not configured. This must never happen in production —
         // handing the code back in the API response lets anyone "verify"
@@ -897,6 +914,7 @@ async function handle(req, method, segs) {
       let blockedFrom = null;
       let blockedTo = null;
       let schedule = null;
+      let allocated = null; // allocateJourney result, for the post-insert slot check
       const bodyTherapies = Array.isArray(body.therapies) ? body.therapies : [];
       const therapySlugs = bodyTherapies.length > 0
         ? bodyTherapies.map((t) => t.slug).filter(Boolean)
@@ -1045,6 +1063,7 @@ async function handle(req, method, segs) {
             blockedFrom  = r.blockedFrom;
             blockedTo    = r.blockedTo;
             schedule     = r.schedule;
+            allocated    = r;
           } else {
             // Slot no longer available — do NOT create the booking. Suggest
             // alternatives so the customer can continue without restarting.
@@ -1227,6 +1246,30 @@ async function handle(req, method, segs) {
           id: randomUUID(), booking_id: bookingId, therapy_slug: s.therapySlug || null, resource_id: s.resourceId,
           starts_at: s.from, ends_at: s.to, position: spos++,
         });
+      }
+
+      // Double-check the slot now that this booking holds it: another guest
+      // may have booked the same slot in the same second (see
+      // confirmSlotAfterInsert). If we lose, remove this booking before any
+      // payment, wallet, coupon or membership step and offer other times.
+      if (allocated?.journey && schedule?.length) {
+        const { confirmSlotAfterInsert, suggestNextAvailableSlots } = await import('@/lib/scheduling');
+        const held = await confirmSlotAfterInsert({
+          bookingId, createdAt: doc.createdAt, journey: allocated.journey, therapies: allocated.therapies,
+          schedule, branchId, sessionMode,
+        }).catch((e) => { console.error('confirmSlotAfterInsert failed', e); return { ok: true }; });
+        if (!held.ok) {
+          const { error: delErr } = await supabase.from('bookings').delete().eq('id', bookingId);
+          if (delErr) {
+            console.error('slot race: delete failed, cancelling instead', delErr);
+            await supabase.from('bookings').update({ status: 'cancelled', updated_at: new Date().toISOString(),
+              data: { ...(doc || {}), cancelReason: 'slot_taken_same_moment' } }).eq('id', bookingId);
+          }
+          const suggestions = await suggestNextAvailableSlots({
+            therapySlugs, branchId, startIso, sessionMode, durationOverrides, guests: requestedGuests, children: requestedChildren, limit: 5,
+          }).catch(() => []);
+          return NextResponse.json({ error: 'slot_unavailable', reason: held.reason || 'slot_taken', suggestions }, { status: 409 });
+        }
       }
 
       // Commit wallet debit, gift card debit, and coupon redemption ledger.

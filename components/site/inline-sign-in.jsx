@@ -2,7 +2,7 @@
 
 // Reusable inline sign-in panel — used anywhere a customer needs to be
 // signed in to complete a paid action (booking checkout, membership
-// purchase, …) without losing whatever they'd already filled in. WhatsApp
+// purchase, …) without losing whatever they'd already filled in. Phone (SMS)
 // OTP is fully same-page (fetch calls, no navigation); Google still requires
 // a real redirect, so callers pass `onGoogleStart` to handle that (typically
 // persisting anything worth resuming, then navigating to
@@ -16,13 +16,8 @@
 // handlers directly; Enter in the inputs is wired manually.
 
 import { useState } from 'react';
-import { Loader2, KeyRound, LogIn, MessageCircle, Phone } from 'lucide-react';
-
-// WhatsApp OTP sign-in needs a real provider (Meta WhatsApp Cloud API —
-// business verification + an approved OTP template) that isn't set up yet.
-// Flip this back on once WHATSAPP_CLOUD_API_TOKEN / WHATSAPP_PHONE_NUMBER_ID
-// are configured — see lib/whatsapp.js.
-export const WHATSAPP_LOGIN_ENABLED = false;
+import { Loader2, KeyRound, LogIn, Smartphone, Phone } from 'lucide-react';
+import CaptchaNotice, { getCaptchaToken, preloadCaptcha } from '@/components/site/captcha';
 
 export const GoogleIcon = (props) => (
   <svg viewBox="0 0 48 48" width="16" height="16" {...props}>
@@ -49,16 +44,18 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
     if (loading || !phone) return;
     setErr(null); setLoading(true);
     try {
-      const res = await fetch('/api/customer/auth/request-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) });
+      const captchaToken = await getCaptchaToken('login_otp').catch(() => '');
+      const res = await fetch('/api/customer/auth/request-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, captchaToken }) });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || 'failed');
       setMode('otp');
       if (j.devOtp) setDevOtp(j.devOtp);
     } catch (e2) {
       setErr(
-        e2.message === 'invalid_phone' ? 'Enter a valid phone number' :
+        e2.message === 'invalid_phone' ? 'Enter a valid Indian mobile number' :
+        e2.message === 'captcha_failed' ? 'We couldn’t confirm you’re not a robot. Please try again, or use Google.' :
         e2.message === 'otp_throttled' ? 'Please wait a few minutes before requesting another code' :
-        e2.message === 'otp_delivery_not_configured' ? 'WhatsApp sign-in isn’t set up yet. Please use Google instead.' :
+        e2.message === 'otp_delivery_not_configured' ? 'Phone sign-in isn’t available right now. Please use Google instead.' :
         'Could not send OTP',
       );
     } finally { setLoading(false); }
@@ -76,6 +73,7 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
       setErr(
         e2.message === 'wrong_otp' ? 'Wrong code. Try again.' :
         e2.message === 'otp_expired' ? 'Code expired. Please request a new one.' :
+        e2.message === 'too_many_attempts' ? 'Too many wrong codes. Please request a new one.' :
         e2.message === 'account_disabled' ? 'This account has been disabled. Contact support.' :
         'Could not sign in',
       );
@@ -95,12 +93,10 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
             className="w-full min-h-10 px-3 py-2.5 rounded-lg bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
             <GoogleIcon className="shrink-0" /> <span>Continue with Google</span>
           </button>
-          {WHATSAPP_LOGIN_ENABLED && (
-            <button type="button" onClick={() => setMode('phone')}
-              className="w-full min-h-10 px-3 py-2.5 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-[13px] font-medium flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
-              <MessageCircle className="h-3.5 w-3.5 shrink-0" /> <span>Continue with WhatsApp</span>
-            </button>
-          )}
+          <button type="button" onClick={() => { preloadCaptcha(); setMode('phone'); }}
+            className="w-full min-h-10 px-3 py-2.5 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-[13px] font-medium flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
+            <Smartphone className="h-3.5 w-3.5 shrink-0" /> <span>Continue with phone number</span>
+          </button>
         </div>
       )}
 
@@ -111,7 +107,7 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
             <input
               autoFocus type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); requestOtp(); } }}
-              placeholder="+91 76878 78793"
+              placeholder="Mobile number"
               className="w-full h-10 pl-9 pr-3 rounded-lg border border-border bg-background text-[13.5px] focus:outline-none focus:border-foreground/40 transition-colors"
             />
           </div>
@@ -123,13 +119,14 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
           <button type="button" onClick={() => { setMode('choice'); setErr(null); }} className="w-full h-8 text-[11.5px] text-muted-foreground hover:text-foreground transition-colors">
             Back
           </button>
+          <CaptchaNotice className="text-center" />
         </div>
       )}
 
       {mode === 'otp' && (
         <div className="mt-3 space-y-2.5">
           <div className="text-[11.5px] text-muted-foreground">
-            Sent a six-digit code to <span className="font-mono">+{phone.replace(/^\+/, '')}</span>.
+            We sent a six-digit code by SMS to <span className="font-mono">{phone}</span>.
           </div>
           <input
             autoFocus inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
