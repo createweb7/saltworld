@@ -1272,6 +1272,16 @@ async function handle(req, method, segs) {
         }
       }
 
+      // Phone sign-in accounts start with no name or email: fill them from
+      // this booking's contact details (signed-in booker only, blanks only).
+      if (!doc.bookedForOther && doc.customerId) {
+        const { getCurrentCustomer: me, fillBlankProfile } = await import('@/lib/customer-auth');
+        const signedIn = await me().catch(() => null);
+        if (signedIn?.id === doc.customerId) {
+          await fillBlankProfile(signedIn.id, doc.contact || {}).catch((e) => console.error('fillBlankProfile failed', e));
+        }
+      }
+
       // Commit wallet debit, gift card debit, and coupon redemption ledger.
       // Gift-card and coupon side effects apply even to guest bookings; only
       // the wallet debit requires a signed-in customer (gated internally).
@@ -1786,6 +1796,8 @@ async function handle(req, method, segs) {
         console.error('order insert failed', orderInsertErr);
         return NextResponse.json({ error: 'order_create_failed' }, { status: 500 });
       }
+      await import('@/lib/customer-auth').then(({ fillBlankProfile }) => fillBlankProfile(customer.id, body.contact || {}))
+        .catch((e) => console.error('fillBlankProfile failed', e));
       for (const li of lineItems) {
         const { error: itemErr } = await supabase.from('order_items').insert({
           id: randomUUID(), order_id: id, product_id: li.productId, name: li.name, price: li.price, qty: li.qty,
