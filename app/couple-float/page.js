@@ -6,6 +6,7 @@ import { getSupabase } from '@/lib/supabase';
 import { toTherapy } from '@/lib/db-mappers';
 import { getPricingPackage, packagePrice } from '@/lib/pricing-packages';
 import BookingCard from './BookingCard';
+import FloatPrep from '@/components/site/landing/FloatPrep';
 import { ZEROS, WHY, BENEFITS, ADDONS, REVIEWS, REELS, FAQS, POLICY, SEO_SECTIONS } from './content';
 import SectionLink from '@/components/site/section-link';
 import { siteUrl } from '@/lib/site-url';
@@ -250,6 +251,8 @@ export default async function CoupleFloatPage() {
           </div>
         </div>
       </section>
+
+      <FloatPrep className="border-t border-border" />
 
       {/* FAQs + policy */}
       <section className="py-14 md:py-20 bg-card border-y border-border">

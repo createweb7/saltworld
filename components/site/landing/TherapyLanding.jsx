@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import FloatPrep from '@/components/site/landing/FloatPrep';
 import { AlertTriangle, ArrowRight, Check, ChevronDown, FlaskConical, Quote, Sparkles, Star } from 'lucide-react';
 import { TopNav, SiteFooter, WhatsAppFab } from '@/components/site/shell';
 import { loadTherapyMeta } from '@/lib/priced-packages';
@@ -358,6 +359,8 @@ export default async function TherapyLanding({ page }) {
           </div>
         </section>
       )}
+
+      {page.floatPrep && <FloatPrep headingTag={page.headings ? 'div' : 'h2'} className="border-t border-border" />}
 
       {/* FAQs */}
       <section className="py-14 md:py-20 bg-card border-y border-border">
