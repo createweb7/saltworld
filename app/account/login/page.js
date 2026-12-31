@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { toast } from 'sonner';
-import { ArrowRight, Loader2, KeyRound, ArrowLeft, Phone, Apple, Smartphone } from 'lucide-react';
+import { ArrowRight, Loader2, KeyRound, ArrowLeft, Phone, Smartphone } from 'lucide-react';
 import { Wordmark } from '@/components/site/shell';
 import CaptchaNotice, { getCaptchaToken, preloadCaptcha } from '@/components/site/captcha';
 
-const HERO_IMAGE = 'https://images.pexels.com/photos/1559192/pexels-photo-1559192.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1400&w=940';
+// Salt World's own float room (same photo as the home page hero).
+const HERO_IMAGE = '/home/hero.webp';
 
 
 const GoogleIcon = (props) => (
@@ -107,7 +108,7 @@ export default function CustomerLoginPage() {
           priority
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-black/20 to-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/55 to-black/75" />
         <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 text-white">
           <Wordmark inverted />
           <div className="max-w-[420px]">
@@ -158,18 +159,13 @@ export default function CustomerLoginPage() {
 
             {mode === 'choice' && (
               <div className="mt-8 space-y-3">
-                <button onClick={startGoogle}
-                  className="w-full h-12 rounded-xl bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold inline-flex items-center justify-center gap-3">
-                  <GoogleIcon /> Continue with Google
-                </button>
                 <button onClick={() => { preloadCaptcha(); setMode('phone'); }}
-                  className="w-full h-12 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-[14px] font-medium inline-flex items-center justify-center gap-2">
+                  className="w-full h-12 rounded-xl bg-cta text-white hover:bg-cta-hover transition-colors text-[14px] font-semibold inline-flex items-center justify-center gap-2">
                   <Smartphone className="h-4 w-4" /> Continue with phone number
                 </button>
-                <button disabled title="Coming soon"
-                  className="w-full h-12 rounded-xl border border-border bg-muted/40 text-muted-foreground text-[14px] font-medium inline-flex items-center justify-center gap-2 cursor-not-allowed">
-                  <Apple className="h-4 w-4" /> Continue with Apple
-                  <span className="ml-1 h-5 px-1.5 rounded-full bg-muted text-[9.5px] font-semibold uppercase tracking-[0.14em]">Soon</span>
+                <button onClick={startGoogle}
+                  className="w-full h-12 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-[14px] font-medium inline-flex items-center justify-center gap-3">
+                  <GoogleIcon /> Continue with Google
                 </button>
 
                 <div className="pt-4 flex items-center gap-3 text-[11.5px] text-muted-foreground">

@@ -89,13 +89,13 @@ export function InlineSignIn({ onSignedIn, onGoogleStart, title = 'Sign in to co
 
       {mode === 'choice' && (
         <div className="mt-3 space-y-2">
-          <button type="button" onClick={onGoogleStart}
-            className="w-full min-h-10 px-3 py-2.5 rounded-lg bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
-            <GoogleIcon className="shrink-0" /> <span>Continue with Google</span>
-          </button>
           <button type="button" onClick={() => { preloadCaptcha(); setMode('phone'); }}
-            className="w-full min-h-10 px-3 py-2.5 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-[13px] font-medium flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
+            className="w-full min-h-10 px-3 py-2.5 rounded-lg bg-cta text-white hover:bg-cta-hover transition-colors text-[13px] font-semibold flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
             <Smartphone className="h-3.5 w-3.5 shrink-0" /> <span>Continue with phone number</span>
+          </button>
+          <button type="button" onClick={onGoogleStart}
+            className="w-full min-h-10 px-3 py-2.5 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-[13px] font-medium flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center leading-snug">
+            <GoogleIcon className="shrink-0" /> <span>Continue with Google</span>
           </button>
         </div>
       )}
