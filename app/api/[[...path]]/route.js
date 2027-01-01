@@ -386,7 +386,14 @@ async function handle(req, method, segs) {
   if (segs[0] === 'customer' && segs[1] === 'subscriptions') {
     const { getCurrentCustomer } = await import('@/lib/customer-auth');
     const { toSubscription } = await import('@/lib/db-mappers');
-    const customer = await getCurrentCustomer();
+    let customer = await getCurrentCustomer();
+    // Staff booking from /admin/bookings/new: a signed-in admin checks a
+    // customer's eligible memberships with ?customerId= (eligibility only).
+    const asCustomerId = segs[2] === 'eligible' ? new URL(req.url).searchParams.get('customerId') : null;
+    if (asCustomerId && UUID_RE.test(asCustomerId)) {
+      const { getCurrentUser } = await import('@/lib/auth');
+      if (await getCurrentUser().catch(() => null)) customer = { id: asCustomerId };
+    }
     if (!customer) return NextResponse.json({ error: 'not_signed_in' }, { status: 401 });
     if (segs.length === 2 && method === 'GET') {
       const { data: rows } = await supabase.from('member_subscriptions').select('*').eq('customer_id', customer.id).order('starts_at', { ascending: false });

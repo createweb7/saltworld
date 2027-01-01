@@ -163,7 +163,7 @@ export default function MembershipsClient({ user }) {
         {tab === 'plans' && (
           <>
           <div className="mb-3 max-w-sm"><Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search plans, e.g. couple float 8" aria-label="Search plans" /></div>
-          <SimpleTable columns={planColumns} rows={plans.filter((p) => find.toLowerCase().split(/\s+/).every((w) => p.name.toLowerCase().includes(w)))} isLoading={loadingPlans} empty="No plans yet. Create your first plan to start selling memberships." />
+          <SimpleTable columns={planColumns} rows={plans.filter((p) => find.toLowerCase().split(/\s+/).every((w) => p.name.toLowerCase().includes(w)))} isLoading={loadingPlans} onRowClick={(r) => setEditing(r)} empty="No plans yet. Create your first plan to start selling memberships." />
           </>
         )}
         {tab === 'subs' && (

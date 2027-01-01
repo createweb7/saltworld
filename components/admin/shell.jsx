@@ -10,7 +10,7 @@ import {
   Waves, Sparkles, Gift, Package, Truck, IndianRupee, BarChart3, Megaphone, Ticket,
   FileText, BellDot, Bot, Settings, Search, Sun, Moon, LogOut,
   ChevronsLeft, ChevronsRight, Command, ChevronDown, User as UserIcon,
-  CircleUser, Building2, MapPin, Check,
+  CircleUser, Building2, MapPin, Check, Menu,
 } from 'lucide-react';
 import { cn } from '@/components/ss/utils';
 import CommandPalette from './command-palette';
@@ -67,8 +67,21 @@ export default function AdminShell({ user, children, title, actions, tabs, right
   const router = useRouter();
   const path = usePathname();
   const { theme, setTheme } = useTheme();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsedPref, setCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // Phones (< md): the menu is a slide-out drawer, closed by default, instead
+  // of a fixed 240px column that squeezed every page off the screen.
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const on = () => { setIsMobile(mq.matches); if (!mq.matches) setMobileOpen(false); };
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  useEffect(() => { setMobileOpen(false); }, [path]);
+  const collapsed = collapsedPref && !isMobile;
 
   // Load collapse pref
   useEffect(() => {
@@ -114,11 +127,14 @@ export default function AdminShell({ user, children, title, actions, tabs, right
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
       {/* ============ Sidebar ============ */}
+      {mobileOpen && <div className="md:hidden fixed inset-0 z-40 bg-foreground/30" onClick={() => setMobileOpen(false)} aria-hidden="true" />}
       <aside
         className={cn(
-          'no-print sticky top-0 h-screen shrink-0 border-r border-border bg-card/40',
-          'flex flex-col transition-[width] duration-200 ease-out',
-          collapsed ? 'w-[64px]' : 'w-[240px]'
+          'no-print h-screen shrink-0 border-r border-border flex flex-col',
+          'fixed inset-y-0 left-0 z-50 w-[260px] bg-background transition-transform duration-200 ease-out',
+          mobileOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full',
+          'md:sticky md:top-0 md:z-auto md:translate-x-0 md:shadow-none md:bg-card/40 md:transition-[width]',
+          collapsed ? 'md:w-[64px]' : 'md:w-[240px]'
         )}
       >
         {/* Brand */}
@@ -211,10 +227,17 @@ export default function AdminShell({ user, children, title, actions, tabs, right
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top bar */}
         <header className="no-print sticky top-0 z-30 bg-background/85 backdrop-blur border-b border-border">
-          <div className="h-14 flex items-center gap-4 px-5">
+          <div className="h-14 flex items-center gap-2 md:gap-4 px-3 md:px-5">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="md:hidden h-8 w-8 -ml-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted flex items-center justify-center shrink-0"
+              aria-label="Open menu"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
             <button
               onClick={toggleCollapse}
-              className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted flex items-center justify-center"
+              className="hidden md:flex h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted items-center justify-center"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={`${collapsed ? 'Expand' : 'Collapse'} · ⌘B`}
             >

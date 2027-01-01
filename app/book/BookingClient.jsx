@@ -1958,7 +1958,9 @@ function CouponInput({ subtotalInr, therapies, customerId, branchId, phone, valu
 /* Admin confirm step (staff booking inside /admin): customer details, how it
    is paid, and whether the customer gets the confirmation message. */
 function AdminConfirm({ customer, packageName, names, sessionMode, floatDurationMin, guests, children, slot, totalInr,
-  contact, setContact, pay, setPay, notify, setNotify, submitting, error, onSubmit, slotConflict, onPickSuggestion }) {
+  contact, setContact, pay, setPay, notify, setNotify, submitting, error, onSubmit, slotConflict, onPickSuggestion,
+  memberships = [], frozenMemberships = [], membershipId = null, onMembership = () => {} }) {
+  const usingPlan = memberships.find((m) => m.subscription?.id === membershipId) || null;
   const when = slot?.date ? `${new Date(slot.date + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} at ${slot.time}` : '—';
   const field = 'w-full h-10 px-3 rounded-md border border-input bg-background text-[14px] focus:outline-none focus:ring-2 focus:ring-ring';
   const party = sessionMode === 'couple' ? 'Couple' : guests > 1 ? `${guests} adults` : 'Solo';
@@ -1985,6 +1987,41 @@ function AdminConfirm({ customer, packageName, names, sessionMode, floatDuration
           {customer?.id && <div className="mt-2 text-[11.5px] text-muted-foreground">Saved on {customer.name}&rsquo;s account.</div>}
         </div>
 
+        {(memberships.length > 0 || frozenMemberships.length > 0) && (
+          <div className="rounded-xl border border-border bg-card p-5">
+            <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">Membership</div>
+            <div className="mt-3 space-y-2">
+              {memberships.map((m) => {
+                const sub = m.subscription || {};
+                const bal = sub.therapyBalances ? Object.entries(sub.therapyBalances).map(([k, v]) => `${therapyLabel(k)} ${v} left`).join(' · ')
+                  : sub.planSnapshot?.type === 'sessions' ? `${sub.sessionsRemaining ?? 0} sessions left` : 'Unlimited';
+                const on = membershipId === sub.id;
+                return (
+                  <button key={sub.id} type="button" onClick={() => onMembership(sub.id)}
+                    className={cn('w-full text-left rounded-lg border px-3 py-2.5 flex items-center gap-3', on ? 'border-brand bg-brand-soft' : 'border-border hover:bg-muted')}>
+                    <span className={cn('h-4 w-4 rounded-full border-2 shrink-0', on ? 'border-brand bg-brand' : 'border-border')} />
+                    <span className="min-w-0">
+                      <span className="block text-[13.5px] font-medium">Use {sub.planName || sub.planSnapshot?.name || 'membership'}</span>
+                      <span className="block text-[12px] text-muted-foreground">{bal}{m.willConsume ? ` · this booking uses ${m.willConsume}` : ''}</span>
+                    </span>
+                  </button>
+                );
+              })}
+              {memberships.length > 0 && (
+                <button type="button" onClick={() => onMembership(null)}
+                  className={cn('w-full text-left rounded-lg border px-3 py-2.5 flex items-center gap-3', !membershipId ? 'border-brand bg-brand-soft' : 'border-border hover:bg-muted')}>
+                  <span className={cn('h-4 w-4 rounded-full border-2 shrink-0', !membershipId ? 'border-brand bg-brand' : 'border-border')} />
+                  <span className="text-[13.5px] font-medium">Don&rsquo;t use membership — charge normally</span>
+                </button>
+              )}
+              {frozenMemberships.map((f) => (
+                <div key={f.id} className="text-[12px] text-muted-foreground">{f.name} is frozen, so it can&rsquo;t be used.</div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {(!usingPlan || totalInr > 0) && (
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">Payment</div>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -2010,6 +2047,7 @@ function AdminConfirm({ customer, packageName, names, sessionMode, floatDuration
             {pay.paidNow ? `₹${totalInr.toLocaleString('en-IN')} is recorded in Payments as paid by ${pay.method.toUpperCase()}.` : 'Collect at reception, then use “Mark as paid” on the booking.'}
           </p>
         </div>
+        )}
 
         <label className="flex items-start gap-3 rounded-xl border border-border bg-card p-5 cursor-pointer">
           <input type="checkbox" className="mt-0.5 h-4 w-4" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
@@ -2028,6 +2066,7 @@ function AdminConfirm({ customer, packageName, names, sessionMode, floatDuration
           <div className="flex justify-between gap-3"><span className="text-muted-foreground">When</span><span className="text-right">{when}</span></div>
           <div className="flex justify-between gap-3"><span className="text-muted-foreground">Session</span><span>{party}{children ? ` + ${children} child${children > 1 ? 'ren' : ''}` : ''}</span></div>
           {floatDurationMin ? <div className="flex justify-between gap-3"><span className="text-muted-foreground">Float</span><span>{floatDurationMin} min</span></div> : null}
+          {usingPlan && <div className="flex justify-between gap-3"><span className="text-muted-foreground">Paid by</span><span className="text-right">{usingPlan.subscription?.planName || 'Membership'}</span></div>}
           <div className="flex justify-between gap-3 pt-2 border-t border-border"><span className="font-medium">Total</span><span className="font-mono font-semibold">₹{totalInr.toLocaleString('en-IN')}</span></div>
         </div>
         {error && <div className="mt-4 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-[12.5px] text-red-700 dark:text-red-300">{error}</div>}
@@ -2116,6 +2155,8 @@ export default function BookingClient({ initialOutcome, admin = null }) {
   // Admin confirm step: how it's paid, and whether the customer is messaged.
   const [adminPay, setAdminPay] = useState({ paidNow: false, method: 'cash' });
   const [adminNotify, setAdminNotify] = useState(true);
+  const adminMemberOff = useRef(false); // staff chose "Don't use membership"
+
   const [payment, setPayment] = useState('online');
   // Friend's referral code from /book?ref=CODE — remembered for 30 days so it
   // survives the Google sign-in round trip and a later visit.
@@ -2536,7 +2577,7 @@ export default function BookingClient({ initialOutcome, admin = null }) {
   // selection changes. Sends the therapy slugs so the server can filter to
   // subscriptions that actually cover the whole journey.
   useEffect(() => {
-    if (!customerId || admin || bookTherapies.length === 0) {
+    if (!customerId || bookTherapies.length === 0) {
       setEligibleMemberships([]);
       setFrozenMemberships([]);
       setSelectedMembershipId(null);
@@ -2550,6 +2591,7 @@ export default function BookingClient({ initialOutcome, admin = null }) {
     qs.set('floatDurationMin', String(floatDurationMin));
     qs.set('guests', String(guests));
     qs.set('children', String(children));
+    if (admin) qs.set('customerId', customerId); // staff: this customer's plans, not the browser's login
     fetch(`/api/customer/subscriptions/eligible?${qs.toString()}`)
       .then((r) => (r.ok ? r.json() : { eligible: [] }))
       .then((d) => {
@@ -2559,7 +2601,8 @@ export default function BookingClient({ initialOutcome, admin = null }) {
         setFrozenMemberships(Array.isArray(d?.frozen) ? d.frozen : []);
         // If the user had already ticked one and it no longer qualifies, clear.
         setSelectedMembershipId((prev) => {
-          if (!prev) return prev;
+          // Staff: use the customer's membership by default (they can switch it off).
+          if (!prev) return admin && !adminMemberOff.current && list[0]?.subscription?.id ? list[0].subscription.id : prev;
           return list.some((x) => x.subscription?.id === prev) ? prev : null;
         });
       })
@@ -2768,6 +2811,7 @@ export default function BookingClient({ initialOutcome, admin = null }) {
           contact: { name: contact.name.trim(), phone: phoneV, email: emailV, notes: contact.notes || '' },
           payment: 'at-visit',
           customerId,
+          membershipSubscriptionId: selectedMembershipId || null,
           total: totalRupees,
           guests: Number(guests) || 1,
           children: Number(children) || 0,
@@ -2991,6 +3035,9 @@ export default function BookingClient({ initialOutcome, admin = null }) {
             contact={contact} setContact={setContact}
             pay={adminPay} setPay={setAdminPay}
             notify={adminNotify} setNotify={setAdminNotify}
+            memberships={eligibleMemberships} frozenMemberships={frozenMemberships}
+            membershipId={selectedMembershipId}
+            onMembership={(id) => { adminMemberOff.current = !id; setSelectedMembershipId(id); }}
             submitting={submitting} error={error} onSubmit={adminSubmit}
             slotConflict={slotConflict}
             onPickSuggestion={(sg) => {

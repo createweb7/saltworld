@@ -10,7 +10,9 @@ import { Loader2 } from 'lucide-react';
  */
 export function SimpleTable({ columns, rows, isLoading, empty = 'No records yet.', onRowClick, className }) {
   return (
-    <div className={cn('rounded-lg border border-border bg-card overflow-hidden', className)}>
+    // overflow-x-auto: on a phone the wide tables scroll sideways instead of
+    // cutting off their last columns (e.g. the edit / delete buttons).
+    <div className={cn('rounded-lg border border-border bg-card overflow-x-auto', className)}>
       <table className="w-full text-left">
         <thead className="bg-muted/40">
           <tr className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground font-semibold">
