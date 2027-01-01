@@ -32,6 +32,8 @@ function sendBookingConfirmation(doc) {
         .then((r) => { if (!r?.applied) console.log('referral not applied', doc.ref, r?.reason); })));
   }
   import('@/lib/google-calendar').then(({ syncBookingSoon }) => syncBookingSoon(doc?.id, background)).catch(() => {});
+  // Staff booked it from the admin with "Send confirmation" unticked.
+  if (doc?.notifySkipped) return;
   background(() => import('@/lib/notifications')
     .then(({ emit, NOTIFY_EVENTS }) =>
       emit(NOTIFY_EVENTS.BOOKING_CONFIRMATION, {
@@ -1205,6 +1207,16 @@ async function handle(req, method, segs) {
       // confirmed immediately — nothing will ever "verify" them otherwise.
       // Referral code from a friend's /book?ref=CODE link — kept on the booking
       // and rewarded once the booking is confirmed (sendBookingConfirmation).
+      // Booked by staff from /admin/bookings/new — recorded on the booking; only a
+      // signed-in admin may switch the customer confirmation off.
+      if (body.staffBooking) {
+        const { getCurrentUser } = await import('@/lib/auth');
+        const staff = await getCurrentUser().catch(() => null);
+        if (staff) {
+          doc.createdByStaff = { id: staff.id, name: staff.name || staff.email || '' };
+          if (body.notify === false) doc.notifySkipped = true;
+        }
+      }
       const refCode = String(body.referralCode || '').trim().toUpperCase();
       if (/^[A-Z0-9-]{3,24}$/.test(refCode)) doc.referralCode = refCode;
       doc.status = (doc.payment === 'online' && doc.total > 0 && await razorpayIsConfigured())

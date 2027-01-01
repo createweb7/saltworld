@@ -59,6 +59,7 @@ test('12-hour reminder — due only inside the window, once per start time, not 
     b({ ref: 'rescheduled', start_at: at(8), data: { reminder12h: { forStartAt: at(-30) } } }),
     b({ ref: 'booked-late', start_at: at(5), created_at: at(-2) }),
     b({ ref: 'exactly-12h', start_at: at(12) }),
+    b({ ref: 'holding-no-notify', start_at: at(6), data: { notifySkipped: true } }),
   ];
   assert.deepEqual(bookingsDueReminder(rows, now).map((r) => r.ref), ['in-window', 'rescheduled', 'exactly-12h']);
 });

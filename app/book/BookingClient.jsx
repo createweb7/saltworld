@@ -56,7 +56,7 @@ function toIsoDay(d) {
 /* Header  — progress                                                 */
 /* ------------------------------------------------------------------ */
 
-function BookingHeader({ stepIdx, onBack, summary, steps = STEPS }) {
+function BookingHeader({ stepIdx, onBack, summary, steps = STEPS, homeHref = '/', admin = false }) {
   const progress = ((stepIdx + 1) / steps.length) * 100;
   return (
     <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl border-b border-border">
@@ -68,12 +68,12 @@ function BookingHeader({ stepIdx, onBack, summary, steps = STEPS }) {
               <ArrowLeft className="h-4 w-4" />
             </button>
           ) : (
-            <Link href="/" aria-label="Back to home"
+            <Link href={homeHref} aria-label={admin ? 'Back' : 'Back to home'}
               className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors shrink-0">
               <ArrowLeft className="h-4 w-4" />
             </Link>
           )}
-          <div className="hidden md:block"><Wordmark /></div>
+          {!admin && <div className="hidden md:block"><Wordmark /></div>}
         </div>
         <div className="flex-1 md:hidden text-center text-[11px] uppercase tracking-[0.16em] font-semibold text-muted-foreground">
           {steps[stepIdx].label} · {stepIdx + 1}/{steps.length}
@@ -277,7 +277,7 @@ function PartyPicker({ options, hasSessionMode, hasFloatOnly, sessionMode, sessi
   );
 }
 
-function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta = {}, isDirectMode = false, sessionMode, setSessionMode, sessionModeTouched, setSessionModeTouched, totalRupees = 0, party = {}, floatDurationMin = 90, setFloatDurationMin = () => {} }) {
+function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta = {}, isDirectMode = false, sessionMode, setSessionMode, sessionModeTouched, setSessionModeTouched, totalRupees = 0, party = {}, floatDurationMin = 90, setFloatDurationMin = () => {}, changeHref = '/book' }) {
   const o = getOutcome(outcome);
   // Prefer DB override (admin-configurable), fall back to static outcome data.
   const therapies = mappingOverride?.length ? mappingOverride : (o?.protocol?.therapies || []);
@@ -354,7 +354,7 @@ function StepTherapy({ outcome, values, onChange, mappingOverride, therapyMeta =
                 <div className="mt-1 text-[13px] text-muted-foreground">{durationFor(primary)} min &middot; single session</div>
                 {String(primary.slug).includes('float') && <FloatDurationPicker value={floatDurationMin} onChange={setFloatDurationMin} />}
               </div>
-              <Link href="/book" className="text-[12.5px] font-medium text-brand hover:underline">
+              <Link href={changeHref} className="text-[12.5px] font-medium text-brand hover:underline">
                 Change therapy &rarr;
               </Link>
             </div>
@@ -1955,7 +1955,105 @@ function CouponInput({ subtotalInr, therapies, customerId, branchId, phone, valu
 /* Client root                                                        */
 /* ------------------------------------------------------------------ */
 
-export default function BookingClient({ initialOutcome }) {
+/* Admin confirm step (staff booking inside /admin): customer details, how it
+   is paid, and whether the customer gets the confirmation message. */
+function AdminConfirm({ customer, packageName, names, sessionMode, floatDurationMin, guests, children, slot, totalInr,
+  contact, setContact, pay, setPay, notify, setNotify, submitting, error, onSubmit, slotConflict, onPickSuggestion }) {
+  const when = slot?.date ? `${new Date(slot.date + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} at ${slot.time}` : '—';
+  const field = 'w-full h-10 px-3 rounded-md border border-input bg-background text-[14px] focus:outline-none focus:ring-2 focus:ring-ring';
+  const party = sessionMode === 'couple' ? 'Couple' : guests > 1 ? `${guests} adults` : 'Solo';
+  return (
+    <div className="grid md:grid-cols-[1fr_340px] gap-6 items-start">
+      <div className="space-y-5">
+        <div className="rounded-xl border border-border bg-card p-5">
+          <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">Customer</div>
+          <div className="mt-3 grid sm:grid-cols-3 gap-3">
+            <label className="text-[12px] text-muted-foreground">Name
+              <input className={cn(field, 'mt-1 text-foreground')} value={contact.name || ''} onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))} />
+            </label>
+            <label className="text-[12px] text-muted-foreground">Phone
+              <input className={cn(field, 'mt-1 text-foreground')} value={contact.phone || ''} placeholder="Optional" onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))} />
+            </label>
+            <label className="text-[12px] text-muted-foreground">Email
+              <input className={cn(field, 'mt-1 text-foreground')} value={contact.email || ''} placeholder="Optional" onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))} />
+            </label>
+          </div>
+          <label className="mt-3 block text-[12px] text-muted-foreground">Note for the team (optional)
+            <textarea rows={2} className="mt-1 w-full px-3 py-2 rounded-md border border-input bg-background text-[14px] text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              value={contact.notes || ''} onChange={(e) => setContact((c) => ({ ...c, notes: e.target.value.slice(0, 500) }))} />
+          </label>
+          {customer?.id && <div className="mt-2 text-[11.5px] text-muted-foreground">Saved on {customer.name}&rsquo;s account.</div>}
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-5">
+          <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">Payment</div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[{ k: false, l: 'Pay at visit' }, { k: true, l: 'Paid now' }].map((o) => (
+              <button key={String(o.k)} type="button" onClick={() => setPay((p) => ({ ...p, paidNow: o.k }))}
+                className={cn('h-9 px-4 rounded-md border text-[13px] font-medium', pay.paidNow === o.k ? 'border-foreground bg-foreground text-background' : 'border-border hover:bg-muted')}>
+                {o.l}
+              </button>
+            ))}
+          </div>
+          {pay.paidNow && (
+            <div className="mt-3 flex flex-wrap gap-2 items-center">
+              <span className="text-[12.5px] text-muted-foreground mr-1">Paid by</span>
+              {['cash', 'card', 'upi'].map((m) => (
+                <button key={m} type="button" onClick={() => setPay((p) => ({ ...p, method: m }))}
+                  className={cn('h-8 px-3 rounded-md border text-[12.5px] font-medium uppercase', pay.method === m ? 'border-brand bg-brand-soft text-foreground' : 'border-border hover:bg-muted')}>
+                  {m}
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-[12px] text-muted-foreground">
+            {pay.paidNow ? `₹${totalInr.toLocaleString('en-IN')} is recorded in Payments as paid by ${pay.method.toUpperCase()}.` : 'Collect at reception, then use “Mark as paid” on the booking.'}
+          </p>
+        </div>
+
+        <label className="flex items-start gap-3 rounded-xl border border-border bg-card p-5 cursor-pointer">
+          <input type="checkbox" className="mt-0.5 h-4 w-4" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+          <span>
+            <span className="block text-[14px] font-medium">Send confirmation to the customer</span>
+            <span className="block text-[12.5px] text-muted-foreground">SMS, WhatsApp and email. Untick for holding bookings (e.g. dates booked on the old website) — nothing is sent.</span>
+          </span>
+        </label>
+      </div>
+
+      <div className="rounded-xl border border-border bg-card p-5 md:sticky md:top-20">
+        <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">Booking</div>
+        {packageName && <div className="mt-2 text-[16px] font-semibold">{packageName}</div>}
+        <div className={cn(packageName ? 'mt-1 text-[13px] text-muted-foreground' : 'mt-2 text-[16px] font-semibold')}>{names.join(' + ')}</div>
+        <div className="mt-3 space-y-1.5 text-[13px]">
+          <div className="flex justify-between gap-3"><span className="text-muted-foreground">When</span><span className="text-right">{when}</span></div>
+          <div className="flex justify-between gap-3"><span className="text-muted-foreground">Session</span><span>{party}{children ? ` + ${children} child${children > 1 ? 'ren' : ''}` : ''}</span></div>
+          {floatDurationMin ? <div className="flex justify-between gap-3"><span className="text-muted-foreground">Float</span><span>{floatDurationMin} min</span></div> : null}
+          <div className="flex justify-between gap-3 pt-2 border-t border-border"><span className="font-medium">Total</span><span className="font-mono font-semibold">₹{totalInr.toLocaleString('en-IN')}</span></div>
+        </div>
+        {error && <div className="mt-4 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-[12.5px] text-red-700 dark:text-red-300">{error}</div>}
+        {slotConflict?.suggestions?.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {slotConflict.suggestions.slice(0, 6).map((sg) => (
+              <button key={`${sg.date}-${sg.time}`} type="button" onClick={() => onPickSuggestion(sg)}
+                className="h-8 px-3 rounded-md border border-border text-[12.5px] hover:bg-muted">{sg.time}{sg.date !== slot?.date ? ` · ${sg.date}` : ''}</button>
+            ))}
+          </div>
+        )}
+        <button type="button" onClick={onSubmit} disabled={submitting}
+          className="mt-5 w-full h-11 rounded-md bg-foreground text-background text-[14px] font-semibold hover:bg-foreground/90 disabled:opacity-50 inline-flex items-center justify-center gap-2">
+          {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+          {submitting ? 'Booking…' : 'Confirm booking'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// `admin` — set by /admin/bookings/new: staff booking for a known customer
+// inside the admin ({ customer: {id,name,phone,email}, homeHref }). Skips the
+// customer-only parts (sign-in, wallet, policy checkbox, online payment) and
+// ends on an admin confirm step (pay at visit / paid now, send confirmation).
+export default function BookingClient({ initialOutcome, admin = null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   // -----------------------------------------------------------------
@@ -2010,8 +2108,14 @@ export default function BookingClient({ initialOutcome }) {
   const steps = isDirectTherapyMode ? STEPS_DIRECT : STEPS;
   const stepId = steps[stepIdx]?.id;
   const [slot, setSlot] = useState(null);
-  const [contact, setContact] = useState(() => (entryParams.note ? { notes: entryParams.note } : {}));
-  const [customerId, setCustomerId] = useState(null);
+  const [contact, setContact] = useState(() => ({
+    ...(entryParams.note ? { notes: entryParams.note } : {}),
+    ...(admin?.customer ? { name: admin.customer.name || '', phone: admin.customer.phone || '', email: admin.customer.email || '' } : {}),
+  }));
+  const [customerId, setCustomerId] = useState(admin?.customer?.id || null);
+  // Admin confirm step: how it's paid, and whether the customer is messaged.
+  const [adminPay, setAdminPay] = useState({ paidNow: false, method: 'cash' });
+  const [adminNotify, setAdminNotify] = useState(true);
   const [payment, setPayment] = useState('online');
   // Friend's referral code from /book?ref=CODE — remembered for 30 days so it
   // survives the Google sign-in round trip and a later visit.
@@ -2030,7 +2134,7 @@ export default function BookingClient({ initialOutcome }) {
   }, [searchParams]);
   // Staff mode — enabled via `?staff=1` on the URL (set by admin's "New booking"
   // launcher). Only staff see the "Pay at reception" option and can skip Razorpay.
-  const isStaff = searchParams.get('staff') === '1';
+  const isStaff = !!admin || searchParams.get('staff') === '1';
   // Once we detect staff mode, default to "at-visit" so admins don't have to
   // fight the customer-facing Razorpay flow.
   useEffect(() => { if (isStaff) setPayment('at-visit'); }, [isStaff]);
@@ -2328,7 +2432,7 @@ export default function BookingClient({ initialOutcome }) {
 
   // Load signed-in customer's wallet balance so we can show wallet redemption.
   useEffect(() => {
-    if (!customerId) { setWalletAvailableInr(0); return; }
+    if (!customerId || admin) { setWalletAvailableInr(0); return; }
     fetch('/api/customer/wallet')
       .then((r) => r.ok ? r.json() : null)
       .then((d) => {
@@ -2403,6 +2507,7 @@ export default function BookingClient({ initialOutcome }) {
   // values (staff-launched flow) take precedence — we only fill blanks.
   useEffect(() => {
     let cancelled = false;
+    if (admin) return undefined; // staff's own browser session is not the customer
     fetch('/api/customer/me')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -2431,7 +2536,7 @@ export default function BookingClient({ initialOutcome }) {
   // selection changes. Sends the therapy slugs so the server can filter to
   // subscriptions that actually cover the whole journey.
   useEffect(() => {
-    if (!customerId || bookTherapies.length === 0) {
+    if (!customerId || admin || bookTherapies.length === 0) {
       setEligibleMemberships([]);
       setFrozenMemberships([]);
       setSelectedMembershipId(null);
@@ -2627,6 +2732,81 @@ export default function BookingClient({ initialOutcome }) {
     rzp.open();
   });
 
+  // Staff booking from the admin: same booking API, pay at visit (optionally
+  // recorded as paid straight away via mark-paid), no policy checkbox, and the
+  // customer confirmation only when "Send confirmation" is ticked.
+  const adminSubmit = async () => {
+    setError(null);
+    if ((contact.name || '').trim().length < 2) { setError('Please enter the customer name.'); return; }
+    const phoneV = (contact.phone || '').trim();
+    if (phoneV && !/^[0-9+\-\s]{7,15}$/.test(phoneV)) { setError('Please check the phone number.'); return; }
+    const emailV = (contact.email || '').trim();
+    if (emailV && !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(emailV)) { setError('Please check the email address.'); return; }
+    if (!slot?.date || !slot?.time) { setError('Please pick a date and time.'); return; }
+    setSubmitting(true);
+    try {
+      const o = getOutcome(outcome);
+      const merged = (outcomeMap?.therapies?.length ? outcomeMap.therapies : (o?.protocol?.therapies || []));
+      const selected = bookedLines(merged);
+      const primary = selected.find((t) => String(t.role || '').toLowerCase() === 'primary') || selected[0];
+      const bookedNames = bookTherapies.map((s) => therapyMeta[s]?.name || selected.find((t) => t.slug === s)?.label || s);
+      const contrastLabel = !isContrast ? null
+        : isContrastPair(therapies)
+          ? (contrastOption === 'alternate' ? 'Hot & Cold Contrast (Contrast Experience)' : 'Hot & Cold Contrast (Separate Sessions)')
+          : `${bookedNames.join(' + ')}${contrastOption === 'alternate' ? '' : ' (Sauna + Cold Plunge as Separate Sessions)'}`;
+      // Named like a website booking of the same therapies, so reports group them together.
+      const label = contrastLabel || bookedNames.join(' + ');
+      const r = await fetch('/api/bookings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          outcome: null, outcomeLabel: label,
+          therapy: primary?.slug || null, therapyLabel: primary?.label || null,
+          therapies: selected.map((t) => ({ slug: t.slug, label: t.label, role: t.role })),
+          sessionMode: bookTherapies.some((s) => Array.isArray(therapyMeta[s]?.durationOptions) && therapyMeta[s].durationOptions.length > 0) ? sessionMode : null,
+          floatDurationMin: bookTherapies.some((s) => String(s).includes('float')) ? floatDurationMin : null,
+          slotDate: slot.date, slotTime: slot.time, startAt: slot.startIso || null, plan: slot.plan || null,
+          contact: { name: contact.name.trim(), phone: phoneV, email: emailV, notes: contact.notes || '' },
+          payment: 'at-visit',
+          customerId,
+          total: totalRupees,
+          guests: Number(guests) || 1,
+          children: Number(children) || 0,
+          bookedForOther: false,
+          staffBooking: true,
+          notify: adminNotify,
+        }),
+      });
+      if (r.status === 409) {
+        const j = await r.json().catch(() => ({}));
+        setSlotConflict({ reason: j.reason || 'slot_unavailable', suggestions: j.suggestions || [] });
+        setError('This slot was just taken. Pick one of the nearby times below, or go back and choose another.');
+        setSubmitting(false);
+        return;
+      }
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        setError(j?.error === 'slot_in_past' ? 'This slot is in the past. Please pick a future time.' : (j?.message || `Could not create the booking (${j?.error || r.status}).`));
+        setSubmitting(false);
+        return;
+      }
+      const doc = await r.json();
+      if (adminPay.paidNow && Number(doc.total) > 0) {
+        const mp = await fetch(`/api/admin/bookings/${doc.id}/mark-paid`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: adminPay.method }),
+        }).catch(() => null);
+        if (!mp?.ok) {
+          // The booking exists; only the payment record failed — say so on the booking page.
+          router.push(`/admin/bookings/${doc.id}?paidFailed=1`);
+          return;
+        }
+      }
+      router.push(`/admin/bookings/${doc.id}${admin?.customer?.id ? `?customer=${admin.customer.id}&tab=visits` : ''}`);
+    } catch (e) {
+      setError(e.message || 'Something went wrong.');
+      setSubmitting(false);
+    }
+  };
+
   const submit = async () => {
     setError(null);
     // Inline field validation — mirrors each field's own onBlur check, so a
@@ -2779,14 +2959,14 @@ export default function BookingClient({ initialOutcome }) {
       {payCfg.configured && (
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       )}
-      <BookingHeader stepIdx={stepIdx} onBack={back} steps={steps} />
+      <BookingHeader stepIdx={stepIdx} onBack={back} steps={steps} admin={!!admin} homeHref={admin?.homeHref || '/'} />
 
-      <main className="max-w-[1200px] mx-auto px-4 md:px-8 pt-10 md:pt-14 pb-28 md:pb-16">
+      <main className={cn('max-w-[1200px] mx-auto px-4 md:px-8', admin ? 'pt-6 pb-8' : 'pt-10 md:pt-14 pb-28 md:pb-16')}>
         {stepId === 'outcome' && <StepOutcome value={outcome} onChange={(v) => { setOutcome(v); setTherapies([]); setOutcomeMap(null); const couple = v === 'couple-activities'; setSessionMode(couple ? 'couple' : 'single'); setPartyType(couple ? 'couple' : 'solo'); setFloatDurationMin(90); }} />}
         {stepId === 'therapy' && <StepTherapy outcome={outcome} values={therapies} onChange={setTherapies} mappingOverride={outcomeMap?.therapies} therapyMeta={therapyMeta} isDirectMode={isDirectTherapyMode}
           sessionMode={sessionMode} setSessionMode={setSessionMode} sessionModeTouched={sessionModeTouched} setSessionModeTouched={setSessionModeTouched} party={party}
           floatDurationMin={floatDurationMin} setFloatDurationMin={(m) => { setFloatDurationMin(m); setSlot(null); }}
-          totalRupees={totalRupees} />}
+          totalRupees={totalRupees} changeHref={admin?.homeHref || '/book'} />}
         {stepId === 'slot'    && <StepSlot isDirectMode={isDirectTherapyMode} therapies={bookTherapies} contrast={isContrast} contrastOption={contrastOption}
           setContrastOption={(v) => { setContrastOption(v); setSlot(null); }} therapyMeta={therapyMeta} value={slot} onChange={setSlot} sessionMode={sessionMode}
           floatDurationMin={floatDurationMin} setFloatDurationMin={setFloatDurationMin} guests={guests} setGuests={setGuests} children={children} setChildren={setChildren} totalRupees={totalRupees} partyType={partyType}
@@ -2801,7 +2981,25 @@ export default function BookingClient({ initialOutcome }) {
             setSlot(null);
           }}
         />}
-        {stepId === 'contact' && (
+        {stepId === 'contact' && admin && (
+          <AdminConfirm
+            customer={admin.customer} packageName={admin.packageName}
+            names={bookTherapies.map((s) => therapyMeta[s]?.name || s)}
+            sessionMode={sessionMode} floatDurationMin={bookTherapies.some((s) => String(s).includes('float')) ? floatDurationMin : null}
+            guests={guests} children={children} slot={slot}
+            totalInr={Number(quote?.payableInr ?? totalRupees) || 0}
+            contact={contact} setContact={setContact}
+            pay={adminPay} setPay={setAdminPay}
+            notify={adminNotify} setNotify={setAdminNotify}
+            submitting={submitting} error={error} onSubmit={adminSubmit}
+            slotConflict={slotConflict}
+            onPickSuggestion={(sg) => {
+              setSlot({ date: sg.date, time: sg.time, startIso: sg.startIso, visitFromIso: sg.visitFromIso, visitToIso: sg.visitToIso, plan: sg.plan || [] });
+              setSlotConflict(null); setError(null);
+            }}
+          />
+        )}
+        {stepId === 'contact' && !admin && (
           <StepContact
             outcome={outcome} therapy={therapy} slot={slot}
             therapies={bookTherapies} therapyMeta={therapyMeta}
@@ -2860,7 +3058,7 @@ export default function BookingClient({ initialOutcome }) {
 
       {/* Sticky footer with primary action — hidden on the final Confirm step */}
       {stepId !== 'contact' && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-xl">
+        <div className={cn(admin ? 'sticky' : 'fixed inset-x-0', 'bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-xl')}>
           <div className="max-w-[1200px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-3">
             <div className="hidden md:block text-[12.5px] text-muted-foreground">
               {stepId === 'outcome' && (outcome ? `→ ${getOutcome(outcome)?.title}` : 'Choose the outcome you want')}

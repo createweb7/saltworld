@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Calendar as CalIcon, ArrowRight, Loader2, Download } from 'lucide-react';
+import { Search, Calendar as CalIcon, ArrowRight, Loader2, Download, Plus } from 'lucide-react';
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { cn } from '@/components/ss/utils';
 import { formatDate, formatTime, rangeFromChip } from '@/lib/date';
@@ -122,6 +122,10 @@ export default function BookingsClient({ user }) {
           >
             <Download className="h-3.5 w-3.5" /> Export CSV
           </button>
+          <Link href="/admin/bookings/new"
+            className="h-8 px-3 rounded-md bg-foreground text-background text-[12.5px] font-semibold hover:bg-foreground/90 inline-flex items-center gap-1.5">
+            <Plus className="h-3.5 w-3.5" /> New booking
+          </Link>
           <Link href="/admin/bookings/calendar" className="h-8 px-3 rounded-md border border-border text-[12.5px] font-medium hover:bg-muted inline-flex items-center gap-1.5">
             <CalIcon className="h-3.5 w-3.5" /> Calendar
           </Link>

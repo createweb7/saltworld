@@ -48,17 +48,11 @@ export default function CustomerDetailClient({ user, id, initialTab }) {
 
   const initials = (c?.name || 'U').split(' ').map((s) => s[0]).join('').slice(0, 2).toUpperCase();
 
+  // Staff booking inside the admin (therapy / package picker → Date & time →
+  // admin confirm), not the customer website.
   const startNewBooking = () => {
     if (!c) return;
-    const params = new URLSearchParams();
-    if (c.name)  params.set('name',  c.name);
-    if (c.phone) params.set('phone', c.phone);
-    if (c.email) params.set('email', c.email);
-    params.set('customerId', c.id);
-    // Flag the flow as staff-driven so BookingClient re-enables the
-    // "Pay at reception" option (customers-only get pay-online).
-    params.set('staff', '1');
-    router.push(`/book?${params.toString()}`);
+    router.push(`/admin/bookings/new?customerId=${c.id}`);
   };
 
   return (
