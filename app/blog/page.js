@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen } from 'lucide-react';
 import { TopNav, SiteFooter, StickyBookingBar } from '@/components/site/shell';
-import { getSupabase } from '@/lib/supabase';
-import { cleanBlogText } from '@/lib/blog-text';
 import { siteUrl } from '@/lib/site-url';
-import { blogPath } from '@/lib/blog-url';
 import { withLegacySeo } from '@/lib/legacy-seo';
+import { loadBlogPage, BLOG_PAGE_SIZE } from '@/lib/blog-list';
+import PostCard from '@/components/site/blog/PostCard';
+import LoadMore from '@/components/site/blog/LoadMore';
 
 // Each page of the list is its own address; otherwise Google treats page 2
 // onwards as copies of page 1.
@@ -27,37 +27,11 @@ const BLOG_META = {
 
 export const dynamic = 'force-dynamic';
 
-const PAGE_SIZE = 15;
-
-async function loadPublishedPosts(page = 1) {
-  try {
-    const supabase = getSupabase();
-    const from = (page - 1) * PAGE_SIZE;
-    const to = from + PAGE_SIZE - 1;
-    const { data: rows, count } = await supabase.from('blog_posts').select('*', { count: 'exact' }).eq('status', 'published').order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, to);
-    return {
-      posts: (rows || []).map((r) => ({ ...r.data, id: r.id, slug: r.slug, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at })),
-      total: count || 0,
-    };
-  } catch {
-    return { posts: [], total: 0 };
-  }
-}
-
-function formatDate(iso) {
-  if (!iso) return '';
-  try {
-    return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' });
-  } catch {
-    return '';
-  }
-}
-
 export default async function JournalIndex({ searchParams }) {
   const sp = await searchParams;
   const page = Math.max(1, Number(sp?.page) || 1);
-  const { posts, total } = await loadPublishedPosts(page);
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const { posts, total } = await loadBlogPage(page);
+  const totalPages = Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE));
 
   return (
     <div className="min-h-screen bg-background">
@@ -90,69 +64,20 @@ export default async function JournalIndex({ searchParams }) {
               </p>
             </div>
           ) : (
-            <div className="grid gap-8 md:gap-10 md:grid-cols-2 lg:grid-cols-3">
-              {posts.map((p) => (
-                <article key={p.id} className="group">
-                  {p.coverUrl ? (
-                    // Square card to match the (mostly square) cover artwork;
-                    // object-contain so portrait/landscape covers aren't cropped.
-                    <Link href={blogPath(p)} tabIndex={-1} aria-hidden="true" className="block aspect-square rounded-2xl overflow-hidden bg-muted">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={p.coverUrl}
-                        alt={p.title}
-                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                      />
-                    </Link>
-                  ) : (
-                    <Link href={blogPath(p)} tabIndex={-1} aria-hidden="true" className="aspect-square rounded-2xl bg-gradient-to-br from-brand/10 to-muted flex items-center justify-center">
-                      <BookOpen className="h-8 w-8 text-brand/40" />
-                    </Link>
-                  )}
-                  <div className="mt-5 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground font-semibold">
-                    {p.category || 'Wellness'} · {formatDate(p.publishedAt || p.createdAt)}
-                  </div>
-                  <Link
-                    href={blogPath(p)}
-                    className="block mt-2 font-serif text-[24px] md:text-[28px] leading-[1.08] tracking-tight hover:underline underline-offset-4 decoration-2 decoration-brand/40"
-                  >
-                    <h2>{p.title}</h2>
-                  </Link>
-                  {p.excerpt && (
-                    <p className="mt-3 text-[14px] leading-[1.6] text-muted-foreground line-clamp-3">
-                      {cleanBlogText(p.excerpt)}
-                    </p>
-                  )}
-                  <Link
-                    href={blogPath(p)}
-                    className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium hover:gap-1.5 transition-all"
-                  >
-                    Read the essay <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </article>
-              ))}
-            </div>
+            <>
+              {page > 1 && (
+                <Link href={page > 2 ? `/blog?page=${page - 1}` : '/blog'}
+                  className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Newer articles
+                </Link>
+              )}
+              <div className="grid gap-8 md:gap-10 md:grid-cols-2 lg:grid-cols-3">
+                {posts.map((p) => <PostCard key={p.id} p={p} />)}
+              </div>
+              <LoadMore key={page} startPage={page} totalPages={totalPages} total={total} pageSize={BLOG_PAGE_SIZE} />
+            </>
           )}
 
-          {totalPages > 1 && (
-            <nav className="mt-14 md:mt-20 flex items-center justify-center gap-2" aria-label="Blog pagination">
-              <Link
-                href={page > 1 ? `/blog?page=${page - 1}` : '#'}
-                aria-disabled={page <= 1}
-                className={`h-9 px-4 rounded-full border border-border text-[13px] font-medium inline-flex items-center gap-1 transition-colors ${page <= 1 ? 'pointer-events-none opacity-40' : 'hover:bg-muted'}`}
-              >
-                Previous
-              </Link>
-              <span className="text-[12.5px] text-muted-foreground px-2">Page {page} of {totalPages}</span>
-              <Link
-                href={page < totalPages ? `/blog?page=${page + 1}` : '#'}
-                aria-disabled={page >= totalPages}
-                className={`h-9 px-4 rounded-full border border-border text-[13px] font-medium inline-flex items-center gap-1 transition-colors ${page >= totalPages ? 'pointer-events-none opacity-40' : 'hover:bg-muted'}`}
-              >
-                Next
-              </Link>
-            </nav>
-          )}
         </div>
       </section>
 

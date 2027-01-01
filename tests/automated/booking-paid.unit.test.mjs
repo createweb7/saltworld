@@ -15,3 +15,15 @@ test('bookingPaidInr — online paid, counter-marked, and unpaid', () => {
   assert.equal(bookingPaidInr({ payment: 'offline', total: 960 }), 0); // old-site import
   assert.equal(bookingPaidInr(null), 0);
 });
+
+import { bookingEarnCount } from '../../lib/loyalty.js';
+
+test('bookingEarnCount — one ₹500 coupon per full ₹3,000', () => {
+  assert.equal(bookingEarnCount(2999, 3000), 0);
+  assert.equal(bookingEarnCount(3000, 3000), 1);
+  assert.equal(bookingEarnCount(5999, 3000), 1);
+  assert.equal(bookingEarnCount(6420, 3000), 2);
+  assert.equal(bookingEarnCount(9000, 3000), 3);
+  assert.equal(bookingEarnCount(0, 3000), 0);
+  assert.equal(bookingEarnCount(6000, 0), 0);
+});
