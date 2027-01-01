@@ -39,7 +39,7 @@ export default function CustomersClient({ user }) {
     )},
     { key: 'tags', label: 'Tags', render: (r) => (
       <div className="flex flex-wrap gap-1">
-        {(r.tags || []).length === 0 && <span className="text-muted-foreground">\u2014</span>}
+        {(r.tags || []).length === 0 && <span className="text-muted-foreground">—</span>}
         {(r.tags || []).slice(0, 3).map((t) => (
           <span key={t} className="h-5 px-2 rounded-full bg-muted text-[10.5px] font-medium text-muted-foreground inline-flex items-center">{t}</span>
         ))}
@@ -68,7 +68,7 @@ export default function CustomersClient({ user }) {
         <div className="flex items-center gap-2 mb-4">
           <div className="relative flex-1 max-w-md">
             <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or phone\u2026"
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or phone…"
               className="w-full h-9 pl-9 pr-3 rounded-md border border-input bg-background text-[13px] focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
           <div className="text-[12px] text-muted-foreground">{data.length} result{data.length === 1 ? '' : 's'}</div>
@@ -162,7 +162,7 @@ function NewCustomerDrawer({ onClose, onCreated }) {
             <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </Field>
           <Field label="Phone">
-            <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91\u2026" />
+            <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91…" />
           </Field>
         </div>
         <Field label="Tags (comma-separated)">

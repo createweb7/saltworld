@@ -1231,6 +1231,27 @@ async function handle(req, method, segs) {
         console.error('booking insert failed', insertErr);
         return NextResponse.json({ error: 'booking_insert_failed' }, { status: 500 });
       }
+      // The customer's own booking: copy its phone/email onto their customer
+      // record where that is still empty (e.g. staff added the customer with
+      // only a name, then typed the contact details into the booking). Never
+      // overwrites, and not for bookings made for someone else.
+      if (doc.customerId && !doc.bookedForOther && (doc.contact?.phone || doc.contact?.email)) {
+        try {
+          const { data: cust } = await supabase.from('customers').select('phone, email').eq('id', doc.customerId).maybeSingle();
+          // Placeholders staff type when the guest gives none (9999999999, dummy@dummy.com) stay on the booking only.
+          const phone = String(doc.contact?.phone || '').trim();
+          const email = String(doc.contact?.email || '').trim().toLowerCase();
+          const realPhone = phone && !/^(\d)\1{9}$/.test(phone.replace(/\D/g, '').slice(-10));
+          const realEmail = email && !/(dummy|example\.|^test@|noemail|no-email)/.test(email);
+          const fill = {};
+          if (cust && !cust.phone && realPhone) fill.phone = phone;
+          if (cust && !cust.email && realEmail) fill.email = email;
+          if (Object.keys(fill).length) {
+            const { error: fillErr } = await supabase.from('customers').update({ ...fill, updated_at: new Date().toISOString() }).eq('id', doc.customerId);
+            if (fillErr) console.error('customer contact fill failed', fillErr);
+          }
+        } catch (e) { console.error('customer contact fill failed', e); }
+      }
       let pos = 0;
       for (const t of therapyLines) {
         if (!t?.slug) continue;
