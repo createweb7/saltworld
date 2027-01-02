@@ -5,10 +5,11 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, LogIn, Play, Square, XCircle, UserX, Loader2, Users, Calendar, PauseCircle, X, Sparkles, Copy } from 'lucide-react';
+import { ArrowLeft, Check, LogIn, Play, Square, XCircle, UserX, Loader2, Users, Calendar, PauseCircle, X, Sparkles, Copy, Zap } from 'lucide-react';
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { cn } from '@/components/ss/utils';
 import RescheduleDialog from '@/components/booking/RescheduleDialog';
+import MoveNowDialog, { canOverride, movable } from '@/components/admin/move-now-dialog';
 import HeldSessions from '@/components/admin/held-sessions';
 import { sessionValues } from '@/lib/held-sessions';
 
@@ -31,6 +32,7 @@ export default function BookingDetailClient({ user, id, back = null }) {
   const { data: b, isLoading } = useQuery({ queryKey: ['booking', id], queryFn: () => fetchBooking(id) });
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
   const [holdOpen, setHoldOpen] = useState(false);
+  const [moveNowOpen, setMoveNowOpen] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ['booking', id] });
   // Moving between linked bookings keeps the way back to the customer.
   const bookingHref = (bid) => `/admin/bookings/${bid}${back ? `?customer=${back.customerId}${back.tab ? `&tab=${back.tab}` : ''}` : ''}`;
@@ -131,6 +133,12 @@ export default function BookingDetailClient({ user, id, back = null }) {
                     <Calendar className="h-3.5 w-3.5" /> Reschedule
                   </button>
                 )}
+                {canOverride(user) && movable(b) && (
+                  <button onClick={() => setMoveNowOpen(true)}
+                    className="h-9 px-3 rounded-md border border-border text-[12.5px] font-medium inline-flex items-center gap-1.5 hover:bg-muted transition-colors">
+                    <Zap className="h-3.5 w-3.5" /> Move to now (Override)
+                  </button>
+                )}
                 {!['cancelled', 'no_show'].includes(b.status) && (b.therapies || []).length > 1 && (
                   <button onClick={() => setHoldOpen(true)}
                     className="h-9 px-3 rounded-md border border-border text-[12.5px] font-medium inline-flex items-center gap-1.5 hover:bg-muted transition-colors">
@@ -153,6 +161,13 @@ export default function BookingDetailClient({ user, id, back = null }) {
                   </button>
                 )}
               </div>
+              {b.staffOverride && (
+                <div className="mt-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-[12.5px]">
+                  <b>Moved by manager override</b> — {new Date(b.staffOverride.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                  {b.staffOverride.byName ? ` by ${b.staffOverride.byName}` : ''}: {b.staffOverride.from ? new Date(b.staffOverride.from).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '?'} → {new Date(b.staffOverride.to).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}
+                  {b.staffOverride.roomReady ? ' · room marked ready' : ''}{b.staffOverride.reason ? ` · “${b.staffOverride.reason}”` : ''}{b.staffOverride.notified ? ' · guest messaged' : ' · guest not messaged'}.
+                </div>
+              )}
               {b.createdInError && (
                 <div className="mt-3 rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2 text-[12.5px]">
                   <b>Created in error</b> — {new Date(b.createdInError.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' })}
@@ -173,6 +188,10 @@ export default function BookingDetailClient({ user, id, back = null }) {
           </AdminSection>
 
           {holdOpen && <HoldDialog booking={b} onClose={() => setHoldOpen(false)} onDone={() => { setHoldOpen(false); refresh(); }} />}
+          {moveNowOpen && (
+            <MoveNowDialog booking={b} onClose={() => setMoveNowOpen(false)}
+              onDone={() => { setMoveNowOpen(false); refresh(); }} />
+          )}
           {rescheduleOpen && (
             <RescheduleDialog
               booking={b}

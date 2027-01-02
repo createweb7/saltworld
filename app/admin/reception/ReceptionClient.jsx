@@ -6,10 +6,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   LogIn, Play, Check, XCircle, IndianRupee, Loader2, Phone, MessageCircle,
-  ClipboardList, ArrowRight, CheckCircle2,
+  ClipboardList, ArrowRight, CheckCircle2, Zap,
 } from 'lucide-react';
 import AdminShell, { PageHeader, AdminSection } from '@/components/admin/shell';
 import { cn } from '@/components/ss/utils';
+import MoveNowDialog, { canOverride, movable } from '@/components/admin/move-now-dialog';
 
 async function fetchQueue() {
   const res = await fetch('/api/admin/bookings?');
@@ -21,6 +22,7 @@ export default function ReceptionClient({ user }) {
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery({ queryKey: ['reception'], queryFn: fetchQueue, refetchInterval: 15_000 });
   const [selectedId, setSelectedId] = useState(null);
+  const [moveNow, setMoveNow] = useState(null);
 
   const today = new Date().toISOString().slice(0, 10);
   const todayBookings = data.filter((b) => (b.slotDate || '').startsWith(today));
@@ -75,6 +77,9 @@ export default function ReceptionClient({ user }) {
                   <ActionBtn onClick={() => doAction(selected, 'start')}    disabled={['in_session','completed'].includes(selected.status)}               icon={Play}    label="Start" />
                   <ActionBtn onClick={() => doAction(selected, 'complete')} disabled={selected.status === 'completed'}                                    icon={Check}   label="Complete" />
                   <ActionBtn onClick={() => doAction(selected, 'no-show')}  disabled={selected.status === 'completed'}                                    icon={XCircle} label="No-show" variant="danger" />
+                  {canOverride(user) && movable(selected) && (
+                    <ActionBtn onClick={() => setMoveNow(selected)} icon={Zap} label="Move to now (Override)" />
+                  )}
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-border">
@@ -114,6 +119,10 @@ export default function ReceptionClient({ user }) {
           </div>
         </div>
       </AdminSection>
+      {moveNow && (
+        <MoveNowDialog booking={moveNow} onClose={() => setMoveNow(null)}
+          onDone={() => { setMoveNow(null); qc.invalidateQueries({ queryKey: ['reception'] }); }} />
+      )}
     </AdminShell>
   );
 }
