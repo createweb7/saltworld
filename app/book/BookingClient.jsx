@@ -2805,7 +2805,7 @@ export default function BookingClient({ initialOutcome, admin = null }) {
           outcome: null, outcomeLabel: label,
           therapy: primary?.slug || null, therapyLabel: primary?.label || null,
           therapies: selected.map((t) => ({ slug: t.slug, label: t.label, role: t.role })),
-          sessionMode: bookTherapies.some((s) => Array.isArray(therapyMeta[s]?.durationOptions) && therapyMeta[s].durationOptions.length > 0) ? sessionMode : null,
+          sessionMode: (partyType === 'couple' || bookTherapies.some((s) => Array.isArray(therapyMeta[s]?.durationOptions) && therapyMeta[s].durationOptions.length > 0)) ? sessionMode : null, // Couple Salt Cave too (priced per person, no Solo/Couple matrix)
           floatDurationMin: bookTherapies.some((s) => String(s).includes('float')) ? floatDurationMin : null,
           slotDate: slot.date, slotTime: slot.time, startAt: slot.startIso || null, plan: slot.plan || null,
           contact: { name: contact.name.trim(), phone: phoneV, email: emailV, notes: contact.notes || '' },
@@ -2902,7 +2902,7 @@ export default function BookingClient({ initialOutcome, admin = null }) {
           therapy: primary?.slug || null,
           therapyLabel: primary?.label || null,
           therapies: selected.map((t) => ({ slug: t.slug, label: t.label, role: t.role })),
-          sessionMode: bookTherapies.some((s) => Array.isArray(therapyMeta[s]?.durationOptions) && therapyMeta[s].durationOptions.length > 0) ? sessionMode : null,
+          sessionMode: (partyType === 'couple' || bookTherapies.some((s) => Array.isArray(therapyMeta[s]?.durationOptions) && therapyMeta[s].durationOptions.length > 0)) ? sessionMode : null, // Couple Salt Cave too (priced per person, no Solo/Couple matrix)
           floatDurationMin: bookTherapies.some((s) => String(s).includes('float')) ? floatDurationMin : null,
           slotDate: slot.date, slotTime: slot.time,
           startAt: slot.startIso || null,
