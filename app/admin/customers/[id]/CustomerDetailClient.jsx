@@ -554,6 +554,17 @@ function SubscriptionRow({ sub, customerId, qc }) {
   const daysLeft = Math.max(0, Math.ceil((new Date(sub.endAt) - Date.now()) / (1000 * 60 * 60 * 24)));
   // Combo plans: each therapy has its own count (lib/plan-visit.js).
   const balances = visitBalances(sub);
+  // "Book a session" — the admin booking with this plan's therapies and
+  // Solo / Couple already chosen, so the Confirm step offers the membership.
+  const left = balances ? Object.entries(balances).filter(([, n]) => n > 0).map(([k]) => k) : null;
+  const canBookPlan = sub.status === 'active' && daysLeft > 0
+    && (plan.type !== 'sessions' || (balances ? left.length > 0 : (sub.sessionsRemaining || 0) > 0));
+  const bookHref = !canBookPlan ? null
+    : plan.visit?.packageSlug
+      ? `/admin/bookings/new?customerId=${customerId}&package=${encodeURIComponent(plan.visit.packageSlug)}${left && left.length < Object.keys(balances).length ? `&pick=${encodeURIComponent(left.join(','))}` : ''}`
+      : plan.applicableTherapies?.length === 1
+        ? `/admin/bookings/new?customerId=${customerId}&therapy=${encodeURIComponent(plan.applicableTherapies[0])}`
+        : `/admin/bookings/new?customerId=${customerId}`;
 
   return (
     <div className="rounded-xl border border-border bg-card p-4">
@@ -584,6 +595,11 @@ function SubscriptionRow({ sub, customerId, qc }) {
         </div>
       </div>
       <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center gap-2">
+        {bookHref && (
+          <Link href={bookHref} className="h-8 px-3 rounded-md bg-foreground text-background text-[12px] font-semibold hover:bg-foreground/90 inline-flex items-center gap-1.5">
+            <CalendarPlus className="h-3.5 w-3.5" /> Book a session
+          </Link>
+        )}
         {sub.status === 'active' && (
           <ActionBtn icon={Snowflake} label="Freeze" busy={busy === 'freeze'}
             onClick={() => { const r = prompt('Reason (optional):') || ''; call('freeze', { reason: r }); }} />
