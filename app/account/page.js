@@ -41,7 +41,8 @@ async function loadDashboard(customerId, phone) {
     heldQuery,
   ]);
   return {
-    bookings: (bookingRows || []).map(toBooking),
+    // Bookings staff marked "created in error" (e.g. made for the wrong customer) aren't theirs.
+    bookings: (bookingRows || []).filter((r) => !r.data?.createdInError).map(toBooking),
     activeSubs: (subRows || []).map(toSubscription),
     recentTxs,
     heldBookings: (heldRows || []).map(toBooking),

@@ -35,6 +35,23 @@ export default function BookingDetailClient({ user, id, back = null }) {
   // Moving between linked bookings keeps the way back to the customer.
   const bookingHref = (bid) => `/admin/bookings/${bid}${back ? `?customer=${back.customerId}${back.tab ? `&tab=${back.tab}` : ''}` : ''}`;
 
+  // Booked by mistake (e.g. wrong customer): cancel quietly — no wallet
+  // refund, no held sessions back, no message; its coupons are removed.
+  const markCreatedInError = async () => {
+    const reason = prompt(`Mark ${b.ref} as created in error?\n\nThe booking is cancelled and its slot freed, but:\n• no wallet refund and no held sessions are given back\n• the customer is not messaged\n• coupons it earned are removed\n• membership sessions it used go back on the plan\n\nReason (e.g. booked for the wrong customer):`);
+    if (reason === null) return;
+    try {
+      const res = await fetch(`/api/admin/bookings/${b.id}/created-in-error`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || 'failed');
+      toast.success(`Marked as created in error${j.couponsRemovedInr ? ` · ₹${j.couponsRemovedInr} coupon removed` : ''}`);
+      if (j.paidNotRefundedInr > 0) toast.warning(`₹${j.paidNotRefundedInr} was paid for this booking and has not been refunded — settle it with the guest separately.`, { duration: 10000 });
+      qc.invalidateQueries({ queryKey: ['booking', id] });
+    } catch (e) { toast.error(`Could not update: ${e.message}`); }
+  };
+
   const doAction = async (key) => {
     try {
       const res = await fetch(`/api/admin/bookings/${b.id}/${key}`, { method: 'POST' });
@@ -74,7 +91,12 @@ export default function BookingDetailClient({ user, id, back = null }) {
             )}
             <div className="grid md:grid-cols-3 gap-4">
               <Card label="Customer" items={[
-                ['Name',  b.contact?.name],
+                ['Name',  b.customerId ? (
+                  // Open this customer's page (Visits tab), e.g. to see their membership or wallet.
+                  <Link href={`/admin/customers/${b.customerId}?tab=visits`} className="text-brand hover:underline inline-flex items-center gap-1">
+                    {b.contact?.name || 'Customer'} <span aria-hidden="true">→</span>
+                  </Link>
+                ) : b.contact?.name],
                 ['Phone', b.contact?.phone],
                 ['Email', b.contact?.email],
               ]} />
@@ -89,7 +111,11 @@ export default function BookingDetailClient({ user, id, back = null }) {
               <Card label="Payment" items={[
                 ['Method', b.payment === 'carried-over' ? 'Prepaid (carried over)' : typeof b.payment === 'string' ? b.payment : b.payment?.method || '—'],
                 ['Total',  b.total ? '₹' + b.total.toLocaleString('en-IN') : '—'],
-                ['Status', b.paymentFailed && b.status === 'cancelled' ? 'Payment failed' : b.status],
+                ['Status', (() => {
+                  const label = b.createdInError ? 'created in error' : b.paymentFailed && b.status === 'cancelled' ? 'Payment failed' : b.status;
+                  const cls = b.createdInError ? 'text-muted-foreground line-through' : ['cancelled', 'no_show'].includes(b.status) ? 'text-red-600 dark:text-red-400' : b.status === 'confirmed' ? 'text-emerald-600 dark:text-emerald-400' : '';
+                  return <span className={cls}>{label}</span>;
+                })()],
                 ...(b.paidAtCounter ? [['Paid', `${'₹' + Number(b.paidAtCounter.amountInr || 0).toLocaleString('en-IN')} by ${String(b.paidAtCounter.method).toUpperCase()} · ${new Date(b.paidAtCounter.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`]] : []),
               ]} />
             </div>
@@ -120,7 +146,20 @@ export default function BookingDetailClient({ user, id, back = null }) {
                     <a.icon className="h-3.5 w-3.5" /> {a.label}
                   </button>
                 ))}
+                {!['cancelled', 'expired'].includes(b.status) && (
+                  <button onClick={markCreatedInError}
+                    className="h-9 px-3 rounded-md border border-red-500/40 text-red-600 text-[12.5px] font-medium inline-flex items-center gap-1.5 hover:bg-red-500/10 transition-colors">
+                    <X className="h-3.5 w-3.5" /> Created in error
+                  </button>
+                )}
               </div>
+              {b.createdInError && (
+                <div className="mt-3 rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2 text-[12.5px]">
+                  <b>Created in error</b> — {new Date(b.createdInError.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                  {b.createdInError.byName ? ` by ${b.createdInError.byName}` : ''}{b.createdInError.reason ? ` · “${b.createdInError.reason}”` : ''}.
+                  {' '}No refund or held sessions were given back and the customer wasn&rsquo;t messaged.
+                </div>
+              )}
             </div>
 
             <SessionsList booking={b} />

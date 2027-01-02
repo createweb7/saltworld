@@ -221,7 +221,7 @@ export default function BookingsClient({ user }) {
                   </td>
                   <td className="px-4 py-3 font-mono text-[12.5px]">{b.total ? '₹' + b.total.toLocaleString('en-IN') : '—'}</td>
                   <td className="px-4 py-3"><PaymentPill booking={b} /></td>
-                  <td className="px-4 py-3"><StatusPill status={b.paymentFailed && b.status === 'cancelled' ? 'payment_failed' : b.status} /></td>
+                  <td className="px-4 py-3"><StatusPill status={b.createdInError ? 'created_in_error' : b.paymentFailed && b.status === 'cancelled' ? 'payment_failed' : b.status} /></td>
                   <td className="px-4 py-3 text-right">
                     <Link href={`/admin/bookings/${b.id || b.ref}`} className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">
                       Open <ArrowRight className="h-3 w-3" />
@@ -247,8 +247,9 @@ function StatusPill({ status }) {
     in_session:  ['In session','bg-purple-500/10 text-purple-700 dark:text-purple-400'],
     completed:   ['Done',      'bg-muted text-muted-foreground'],
     no_show:     ['No-show',   'bg-red-500/10 text-red-600 dark:text-red-400'],
-    cancelled:   ['Cancelled', 'bg-muted text-muted-foreground'],
+    cancelled:   ['Cancelled', 'bg-red-500/10 text-red-600 dark:text-red-400'],
     payment_failed: ['Payment failed', 'bg-red-500/10 text-red-600 dark:text-red-400'],
+    created_in_error: ['Created in error', 'bg-muted text-muted-foreground line-through decoration-1'],
   };
   const [label, cls] = map[status] || ['—', 'bg-muted text-muted-foreground'];
   return <span className={cn('inline-flex items-center h-5 px-2 rounded-full text-[10.5px] font-semibold', cls)}>{label}</span>;

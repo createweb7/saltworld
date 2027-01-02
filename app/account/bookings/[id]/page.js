@@ -30,7 +30,7 @@ async function loadBooking(id, customer) {
     ? query.or(`customer_id.eq.${customer.id},contact_phone.eq.${customer.phone}`)
     : query.eq('customer_id', customer.id);
   const { data: row } = await query.maybeSingle();
-  if (!row) return null;
+  if (!row || row.data?.createdInError) return null; // made for the wrong customer by staff
   const booking = await toBookingFull(supabase, row);
   const { data: invRow } = await supabase.from('invoices').select('*').eq('booking_id', row.id).maybeSingle();
   return { booking, invoice: invRow ? { number: invRow.number, id: invRow.id, total: Number(invRow.amount) || 0 } : null };

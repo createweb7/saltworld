@@ -28,6 +28,18 @@ const TABS = [
   { key: 'comms',     label: 'Comms'     },
 ];
 
+// Visits tab status colours: cancelled red, confirmed green.
+const VISIT_STATUS_CLS = {
+  confirmed: 'text-emerald-600 dark:text-emerald-400',
+  checked_in: 'text-amber-600 dark:text-amber-400',
+  in_session: 'text-purple-600 dark:text-purple-400',
+  completed: 'text-muted-foreground',
+  cancelled: 'text-red-600 dark:text-red-400',
+  no_show: 'text-red-600 dark:text-red-400',
+  payment_pending: 'text-orange-600 dark:text-orange-400',
+  created_in_error: 'text-muted-foreground line-through',
+};
+
 async function fetchCustomer(id) {
   const res = await fetch(`/api/admin/customers/${id}`);
   if (!res.ok) throw new Error('failed');
@@ -283,7 +295,9 @@ function VisitsTab({ visits = [], bookingHref = (bid) => `/admin/bookings/${bid}
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <div className="text-[12.5px] font-medium">₹{Number(v.total || 0).toLocaleString('en-IN')}</div>
-            <span className="text-[10.5px] uppercase tracking-[0.12em] font-semibold text-muted-foreground">{(v.status || '').replace(/_/g, ' ')}</span>
+            <span className={cn('text-[10.5px] uppercase tracking-[0.12em] font-semibold', VISIT_STATUS_CLS[v.createdInError ? 'created_in_error' : v.status] || 'text-muted-foreground')}>
+              {v.createdInError ? 'Created in error' : (v.status || '').replace(/_/g, ' ')}
+            </span>
           </div>
         </Link>
       ))}
