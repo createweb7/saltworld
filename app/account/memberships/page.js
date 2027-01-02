@@ -16,7 +16,8 @@ export const metadata = { title: 'Memberships' };
 async function loadMemberships(customerId) {
   const supabase = getSupabase();
   const { data: subRows } = await supabase.from('member_subscriptions').select('*').eq('customer_id', customerId).order('starts_at', { ascending: false });
-  const withUsage = await Promise.all((subRows || []).map(async (row) => {
+  // Memberships staff added by mistake aren't the customer's.
+  const withUsage = await Promise.all((subRows || []).filter((row) => !row.data?.createdInError).map(async (row) => {
     const s = toSubscription(row);
     const { data: usageRows } = await supabase.from('membership_usage').select('*').eq('subscription_id', s.id).order('consumed_at', { ascending: false }).limit(10);
     const usage = (usageRows || []).map((u) => ({ ...u.data, id: u.id, subscriptionId: u.subscription_id, bookingId: u.booking_id, therapySlug: u.therapy_slug, consumedAt: u.consumed_at }));

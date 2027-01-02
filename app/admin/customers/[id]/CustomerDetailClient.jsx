@@ -545,7 +545,13 @@ function SubscriptionRow({ sub, customerId, qc }) {
   : sub.status === 'pending_payment' ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
   : 'bg-muted text-muted-foreground';
 
-  const DONE = { freeze: 'Membership frozen', unfreeze: 'Membership unfrozen', 'mark-paid': 'Membership marked as paid', cancel: 'Membership cancelled' };
+  const DONE = { freeze: 'Membership frozen', unfreeze: 'Membership unfrozen', 'mark-paid': 'Membership marked as paid', cancel: 'Membership cancelled', 'created-in-error': 'Membership marked as created in error' };
+  // Added by mistake: cancelled quietly, only while no session has been used.
+  const markCreatedInError = () => {
+    const r = prompt(`Mark "${sub.planName || plan.name || 'this membership'}" as created in error?\n\nUse this only if it was added by mistake (wrong customer or wrong plan). It is cancelled and hidden from the customer. No refund is made \u2014 settle any money separately.\nOnly possible while no session has been used from it.\n\nReason:`);
+    if (r === null) return;
+    call('created-in-error', { reason: r.trim() || 'Added by mistake' });
+  };
   const call = async (action, body = {}, doneMsg) => {
     setBusy(action);
     try {
@@ -554,7 +560,7 @@ function SubscriptionRow({ sub, customerId, qc }) {
         body: JSON.stringify(body),
       });
       const j = await res.json();
-      if (!res.ok) throw new Error(j.error || 'failed');
+      if (!res.ok) throw new Error(j.message || j.error || 'failed');
       toast.success(doneMsg || DONE[action] || 'Membership updated');
       // Show the new end date / session count straight away.
       await qc.invalidateQueries({ queryKey: ['customer', customerId] });
@@ -587,7 +593,7 @@ function SubscriptionRow({ sub, customerId, qc }) {
           <div className="flex items-center gap-2">
             <div className="text-[14px] font-semibold truncate">{sub.planName || plan.name || 'Membership'}</div>
             <span className={cn('inline-flex items-center h-5 px-2 rounded-full text-[10px] font-semibold uppercase tracking-[0.12em]', badgeCls)}>
-              {sub.status === 'pending_payment' ? 'Payment pending' : sub.status}
+              {sub.createdInError ? 'Created in error' : sub.status === 'pending_payment' ? 'Payment pending' : sub.status}
             </span>
           </div>
           <div className="text-[11.5px] text-muted-foreground mt-1">
@@ -633,11 +639,21 @@ function SubscriptionRow({ sub, customerId, qc }) {
             {plan.type === 'sessions' && (
               <ActionBtn icon={Sliders} label="Adjust sessions" busy={busy === 'adjust'} onClick={() => setDialog('adjust')} />
             )}
-            <ActionBtn icon={X} label="Cancel" busy={busy === 'cancel'} tone="danger"
-              onClick={() => { if (!confirm('Cancel this membership? This cannot be undone.')) return; const r = prompt('Reason:') || 'admin cancellation'; call('cancel', { reason: r }); }} />
+            {/* A paid membership can't be cancelled; one added by mistake is marked created in error. */}
+            <ActionBtn icon={X} label="Created in error" busy={busy === 'created-in-error'} tone="danger" onClick={markCreatedInError} />
           </>
         )}
+        {sub.status === 'pending_payment' && (
+          <ActionBtn icon={X} label="Cancel" busy={busy === 'cancel'} tone="danger"
+            onClick={() => { if (!confirm('Cancel this membership? This cannot be undone.')) return; const r = prompt('Reason:') || 'admin cancellation'; call('cancel', { reason: r }); }} />
+        )}
       </div>
+      {sub.createdInError && (
+        <div className="mt-3 rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2 text-[12px]">
+          <b>Created in error</b> &mdash; {new Date(sub.createdInError.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' })}
+          {sub.createdInError.byName ? ` by ${sub.createdInError.byName}` : ''}{sub.createdInError.reason ? ` \u00b7 \u201c${sub.createdInError.reason}\u201d` : ''}. Hidden from the customer; no refund was made.
+        </div>
+      )}
       {dialog === 'extend' && (
         <ExtendDialog sub={sub} busy={busy === 'extend'} onClose={() => setDialog(null)}
           onSave={async (days, note) => {

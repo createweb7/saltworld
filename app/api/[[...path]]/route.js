@@ -397,7 +397,7 @@ async function handle(req, method, segs) {
     if (!customer) return NextResponse.json({ error: 'not_signed_in' }, { status: 401 });
     if (segs.length === 2 && method === 'GET') {
       const { data: rows } = await supabase.from('member_subscriptions').select('*').eq('customer_id', customer.id).order('starts_at', { ascending: false });
-      return NextResponse.json((rows || []).map(toSubscription));
+      return NextResponse.json((rows || []).filter((r) => !r.data?.createdInError).map(toSubscription));
     }
     // Membership-aware booking: return subscriptions that cover the requested
     // therapies + branch, still active, with remaining sessions. Used by the
