@@ -634,7 +634,7 @@ function SubscriptionRow({ sub, customerId, qc }) {
         )}
         {['active', 'frozen', 'expired'].includes(sub.status) && (
           <>
-            <ActionBtn icon={CalendarPlus} label="Extend" busy={busy === 'extend'} onClick={() => setDialog('extend')} />
+            <ActionBtn icon={CalendarPlus} label="Adjust validity" busy={busy === 'extend'} onClick={() => setDialog('extend')} />
             {/* Sessions only: the wallet has its own tab. Unlimited plans have no count to adjust. */}
             {plan.type === 'sessions' && (
               <ActionBtn icon={Sliders} label="Adjust sessions" busy={busy === 'adjust'} onClick={() => setDialog('adjust')} />
@@ -658,7 +658,8 @@ function SubscriptionRow({ sub, customerId, qc }) {
         <ExtendDialog sub={sub} busy={busy === 'extend'} onClose={() => setDialog(null)}
           onSave={async (days, note) => {
             const newEnd = new Date(new Date(sub.endAt).getTime() + days * 86400000);
-            if (await call('extend', { days, note: note || 'admin extension' }, `Extended by ${days} day${days === 1 ? '' : 's'}, now ends ${fmtDate(newEnd)}`)) setDialog(null);
+            const abs = Math.abs(days);
+            if (await call('extend', { days, note: note || (days > 0 ? 'admin extension' : 'admin reduction') }, `${days > 0 ? 'Extended' : 'Reduced'} by ${abs} day${abs === 1 ? '' : 's'}, now ends ${fmtDate(newEnd)}`)) setDialog(null);
           }} />
       )}
       {dialog === 'adjust' && (
@@ -696,20 +697,34 @@ const fieldLabel = 'text-[10.5px] uppercase tracking-[0.16em] font-semibold text
 const fieldInput = 'mt-1 w-full h-10 rounded-md border border-border bg-background px-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-brand/40';
 
 function ExtendDialog({ sub, busy, onClose, onSave }) {
+  const [dir, setDir] = useState('add');
   const [days, setDays] = useState(30);
   const [note, setNote] = useState('');
   const n = Math.round(Number(days));
-  const ok = n > 0 && n <= 3650;
-  const newEnd = ok ? new Date(new Date(sub.endAt).getTime() + n * 86400000) : null;
+  const delta = dir === 'add' ? n : -n;
+  const endMs = n > 0 ? new Date(sub.endAt).getTime() + delta * 86400000 : null;
+  // Reducing can't end the plan before today.
+  const tooShort = dir === 'remove' && endMs != null && (endMs < Date.now() || endMs <= new Date(sub.startAt).getTime());
+  const ok = n > 0 && n <= 3650 && !tooShort;
+  const newEnd = endMs != null ? new Date(endMs) : null;
   return (
-    <MiniDialog eyebrow="Extend validity" title={sub.planName || 'Membership'} onClose={onClose}
+    <MiniDialog eyebrow="Adjust validity" title={sub.planName || 'Membership'} onClose={onClose}
       footer={<>
         <button onClick={onClose} className="h-9 px-3 rounded-md text-[12.5px] font-medium border border-border hover:bg-muted">Cancel</button>
-        <button onClick={() => onSave(n, note.trim())} disabled={!ok || busy} className="h-9 px-4 rounded-md text-[12.5px] font-semibold bg-foreground text-background disabled:opacity-40 hover:bg-foreground/90">
-          {busy ? 'Saving…' : `Extend ${ok ? `${n} day${n === 1 ? '' : 's'}` : ''}`}
+        <button onClick={() => onSave(delta, note.trim())} disabled={!ok || busy} className="h-9 px-4 rounded-md text-[12.5px] font-semibold bg-foreground text-background disabled:opacity-40 hover:bg-foreground/90">
+          {busy ? 'Saving…' : `${dir === 'add' ? 'Extend' : 'Reduce'} ${n > 0 ? `${n} day${n === 1 ? '' : 's'}` : ''}`}
         </button>
       </>}>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {[['add', '+ Extend'], ['remove', '\u2212 Reduce']].map(([d, label]) => (
+          <button key={d} type="button" onClick={() => setDir(d)}
+            className={cn('h-10 rounded-md border text-[12.5px] font-semibold transition-colors',
+              dir === d ? (d === 'add' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'border-red-500 bg-red-500/10 text-red-700 dark:text-red-400') : 'border-border text-muted-foreground hover:text-foreground')}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
         {[7, 15, 30, 60, 90].map((d) => (
           <button key={d} type="button" onClick={() => setDays(d)}
             className={cn('h-8 px-3 rounded-full border text-[12.5px] font-medium', n === d ? 'border-foreground bg-foreground text-background' : 'border-border hover:bg-muted')}>{d} days</button>
@@ -720,11 +735,12 @@ function ExtendDialog({ sub, busy, onClose, onSave }) {
         <input id="extendDays" type="number" min={1} max={3650} value={days} onChange={(e) => setDays(e.target.value)} className={cn(fieldInput, 'font-mono')} />
       </div>
       <div className="mt-3 rounded-lg bg-muted/50 px-3 py-2.5 text-[12.5px]">
-        Ends <b>{fmtDate(sub.endAt)}</b>{newEnd && <> → <b className="text-emerald-700 dark:text-emerald-400">{fmtDate(newEnd)}</b></>}
+        Ends <b>{fmtDate(sub.endAt)}</b>{newEnd && <> → <b className={ok ? (dir === 'add' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600') : 'text-red-600'}>{fmtDate(newEnd)}</b></>}
+        {tooShort && <span className="block text-red-600 mt-0.5">Can&rsquo;t end before today.</span>}
       </div>
       <div className="mt-3">
         <label className={fieldLabel} htmlFor="extendNote">Reason (optional)</label>
-        <input id="extendNote" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="e.g. travel, medical leave" className={cn(fieldInput, 'text-[13px]')} />
+        <input id="extendNote" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder={dir === 'add' ? 'e.g. travel, medical leave' : 'e.g. extended by mistake'} className={cn(fieldInput, 'text-[13px]')} />
       </div>
     </MiniDialog>
   );
