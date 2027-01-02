@@ -127,6 +127,7 @@ export default function BookingDetailClient({ user, id, back = null }) {
             {['checked_in', 'in_session', 'completed'].includes(b.status) && <ComboUpgradeAdmin booking={b} onChanged={refresh} />}
             {(b.heldSessions || []).length > 0 && <HeldSessions booking={b} onChanged={refresh} bookingHref={bookingHref} />}
 
+            <MembershipUpgradeAdmin booking={b} onChanged={refresh} />
             {!['cancelled', 'completed', 'no_show'].includes(b.status) && b.sessionMode !== 'couple' && (
               <ConvertToCoupleAdmin booking={b} onConverted={() => qc.invalidateQueries({ queryKey: ['booking', id] })} />
             )}
@@ -443,6 +444,87 @@ function Card({ label, items }) {
 
 // Pay-at-visit booking: staff record that the guest has paid at the counter.
 // Once marked, a cancellation refunds the amount to the guest's wallet.
+// Upgrade this visit to a session-pack membership at the counter: collect the
+// plan price less what was paid for this booking; this visit is session 1.
+function MembershipUpgradeAdmin({ booking: b, onChanged }) {
+  const { data: q, refetch } = useQuery({
+    queryKey: ['booking-membership-upgrade', b.id, b.payment, b.status],
+    queryFn: async () => (await fetch(`/api/admin/bookings/${b.id}/membership-upgrade`)).json(),
+  });
+  const [planId, setPlanId] = useState(null);
+  const [method, setMethod] = useState(null);
+  const [busy, setBusy] = useState(false);
+  if (b.membershipUpgrade) {
+    const u = b.membershipUpgrade;
+    return (
+      <div className="mt-6">
+        <div className="text-[11.5px] uppercase tracking-[0.14em] text-muted-foreground font-semibold mb-2">Upgraded to membership</div>
+        <div className="text-[12.5px]">
+          {u.planName} — collected ₹{Number(u.collectedInr || 0).toLocaleString('en-IN')}{u.method ? ` by ${String(u.method).toUpperCase()}` : ''}
+          {u.paidBeforeInr ? ` (₹${Number(u.paidBeforeInr).toLocaleString('en-IN')} already paid for this visit counted)` : ''}. This visit used 1 session.
+        </div>
+      </div>
+    );
+  }
+  const options = q?.ok ? q.options || [] : [];
+  if (!options.length) return null;
+  const pick = options.find((o) => o.planId === planId) || null;
+  const save = async () => {
+    if (!pick || !method) return;
+    if (!confirm(`Create "${pick.name}" for this customer, collect ₹${pick.collectInr.toLocaleString('en-IN')} by ${method.toUpperCase()}, and use this visit as session 1?`)) return;
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/admin/bookings/${b.id}/membership-upgrade`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planId: pick.planId, method }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'failed');
+      toast.success(`Upgraded to ${pick.name} — ${pick.sessions - 1} sessions left`);
+      setPlanId(null); setMethod(null);
+      onChanged(); refetch();
+    } catch (e) {
+      toast.error(`Could not upgrade: ${e.message}`);
+    } finally { setBusy(false); }
+  };
+  return (
+    <div className="mt-6">
+      <div className="text-[11.5px] uppercase tracking-[0.14em] text-muted-foreground font-semibold mb-2">Upgrade to membership</div>
+      <div className="rounded-lg border border-border divide-y divide-border">
+        {options.map((o) => (
+          <label key={o.planId} className={cn('flex items-center gap-3 px-3 py-2.5 cursor-pointer', planId === o.planId ? 'bg-brand-soft' : 'hover:bg-muted/40')}>
+            <input type="radio" name="mu-plan" checked={planId === o.planId} onChange={() => setPlanId(o.planId)} />
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] font-medium">{o.name}</div>
+              <div className="text-[11.5px] text-muted-foreground">
+                Plan ₹{o.priceInr.toLocaleString('en-IN')}{o.paidInr ? ` − ₹${o.paidInr.toLocaleString('en-IN')} already paid` : ''} · this visit is session 1, {o.sessions - 1} left after
+              </div>
+            </div>
+            <div className="font-mono text-[13px] font-semibold">₹{o.collectInr.toLocaleString('en-IN')}</div>
+          </label>
+        ))}
+      </div>
+      {pick && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-[12.5px]">Collect <b>₹{pick.collectInr.toLocaleString('en-IN')}</b> by</span>
+          {['cash', 'card', 'upi'].map((m) => (
+            <button key={m} onClick={() => setMethod(m)}
+              className={cn('h-8 px-3 rounded-md border text-[12.5px] font-medium', method === m ? 'border-foreground bg-foreground text-background' : 'border-border hover:bg-muted')}>
+              {m.toUpperCase()}
+            </button>
+          ))}
+          <button onClick={save} disabled={!method || busy}
+            className="h-8 px-3 rounded-md bg-brand text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-40">
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Create membership
+          </button>
+        </div>
+      )}
+      <div className="mt-1.5 text-[11.5px] text-muted-foreground">
+        {q?.paidInr ? `What the guest already paid for this visit (₹${q.paidInr.toLocaleString('en-IN')}) counts toward the plan.` : 'This visit isn’t paid yet, so the full plan price is collected — it covers this visit too.'}
+      </div>
+    </div>
+  );
+}
+
 function MarkPaid({ booking: b, onChanged }) {
   const [method, setMethod] = useState(null);
   const [busy, setBusy] = useState(false);
