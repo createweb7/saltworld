@@ -296,7 +296,7 @@ function VisitsTab({ visits = [], bookingHref = (bid) => `/admin/bookings/${bid}
           <div className="flex items-center gap-3 shrink-0">
             <div className="text-[12.5px] font-medium">₹{Number(v.total || 0).toLocaleString('en-IN')}</div>
             <span className={cn('text-[10.5px] uppercase tracking-[0.12em] font-semibold', VISIT_STATUS_CLS[v.createdInError ? 'created_in_error' : v.status] || 'text-muted-foreground')}>
-              {v.createdInError ? 'Created in error' : (v.status || '').replace(/_/g, ' ')}
+              {v.createdInError ? 'Created in error' : v.status === 'cancelled' && v.paymentFailed ? 'Payment failed' : v.status === 'payment_pending' ? 'Booking in progress' : (v.status || '').replace(/_/g, ' ')}
             </span>
           </div>
         </Link>

@@ -216,6 +216,7 @@ export default function CalendarClient({ user }) {
 
         <div className="mt-4 flex items-center gap-4 text-[11.5px] text-muted-foreground flex-wrap">
           <LegendDot cls="bg-blue-500/70" label="Confirmed" />
+          <LegendDot cls="bg-orange-500/20 border border-dashed border-orange-500" label="Booking in progress (not paid)" />
           <LegendDot cls="bg-amber-500/80" label="Checked in" />
           <LegendDot cls="bg-purple-500/80" label="In session" />
           <LegendDot cls="bg-muted" label="Completed" />
@@ -290,12 +291,12 @@ function FragmentRow({ r, layout }) {
                       statusClasses(b.status)
                     )}
                     style={{ width: `calc(${sessionSpan * 100}% - 4px)`, top, height: itemHeight }}
-                    title={`${b.contact?.name || 'Guest'} \u00b7 ${step.therapyName || ''}${guests > 1 ? ` \u00b7 ${guests} guests` : ''}${children > 0 ? ` + ${children} child${children > 1 ? 'ren' : ''}` : ''}`}
+                    title={`${b.status === 'payment_pending' ? 'Booking in progress (payment not completed) \u00b7 ' : ''}${b.contact?.name || 'Guest'} \u00b7 ${step.therapyName || ''}${guests > 1 ? ` \u00b7 ${guests} guests` : ''}${children > 0 ? ` + ${children} child${children > 1 ? 'ren' : ''}` : ''}`}
                   >
                     <div className="font-semibold truncate">
                       {b.contact?.name || 'Guest'}{(guests > 1 || children > 0) && <span className="opacity-70"> {'\u00d7'}{guests}{children > 0 ? `+${children}` : ''}</span>}
                     </div>
-                    <div className="opacity-80 truncate">{step.therapyName || '\u2014'}</div>
+                    <div className="opacity-80 truncate">{b.status === 'payment_pending' ? 'In progress · not paid' : (step.therapyName || '\u2014')}</div>
                     {/* Explicit start\u2013end, so the session's real boundary never
                         depends on eyeballing which grid column a rounded card
                         edge lands in \u2014 labels are center-aligned in their
@@ -335,6 +336,8 @@ function statusClasses(s) {
     case 'completed':  return 'bg-muted text-muted-foreground ring-1 ring-border';
     case 'no_show':    return 'bg-red-500/15 text-red-800 dark:text-red-300 ring-1 ring-red-500/30';
     case 'cancelled':  return 'bg-red-500/10 text-red-700/70 dark:text-red-400/70 line-through ring-1 ring-red-500/20';
+    // Online checkout started but not paid yet (held up to 15 min) — not a booking yet.
+    case 'payment_pending': return 'bg-orange-500/10 text-orange-800 dark:text-orange-300 border border-dashed border-orange-500/60';
     default:           return 'bg-blue-500/15 text-blue-800 dark:text-blue-300 ring-1 ring-blue-500/30';
   }
 }
